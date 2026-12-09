@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.settings
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,9 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.cointrend.presentation.commoncomposables.SectionTitle
 import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.Screen
-import com.cointrend.presentation.theme.StocksDarkBackgroundTranslucent
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import dev.olshevski.navigation.reimagined.navigate
@@ -75,7 +73,7 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Filled.Info,
                             contentDescription = "Go to About Screen",
-                            tint = StocksDarkPrimaryText
+                            tint = CoinTrendTheme.colors.primaryText
                         )
                     }
                 }
@@ -103,7 +101,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .padding(horizontal = 8.dp, vertical = 8.dp)
                         .background(
-                            color = StocksDarkBackgroundTranslucent,
+                            color = CoinTrendTheme.colors.cardBackground,
                             shape = MaterialTheme.shapes.large
                         )
                         .selectableGroup(),
@@ -121,6 +119,42 @@ fun SettingsScreen(
                             name = item.uiString,
                             selected = item == viewModel.state.selectedPriceChangePeriod,
                             showDivider = index != priceChangePeriodOptions.lastIndex
+                        )
+                    }
+                }
+            }
+
+            item {
+                SectionTitle(
+                    title = "Appearance",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .background(
+                            color = CoinTrendTheme.colors.cardBackground,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .selectableGroup(),
+                ) {
+
+                    val themeModeOptions = viewModel.state.themeModeOptions
+
+                    themeModeOptions.forEachIndexed { index, item ->
+                        SectionSettingItem(
+                            modifier = Modifier.selectable(
+                                selected = item == viewModel.state.selectedThemeMode,
+                                onClick = { viewModel.onThemeModeSelected(themeModeUi = item) },
+                                role = Role.RadioButton
+                            ),
+                            name = item.uiString,
+                            selected = item == viewModel.state.selectedThemeMode,
+                            showDivider = index != themeModeOptions.lastIndex
                         )
                     }
                 }
@@ -146,7 +180,7 @@ fun SectionSettingItem(
         Text(
             text = name,
             fontWeight = FontWeight.SemiBold,
-            color = StocksDarkPrimaryText,
+            color = CoinTrendTheme.colors.primaryText,
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -155,8 +189,8 @@ fun SectionSettingItem(
         RadioButton(
             selected = selected,
             colors = RadioButtonDefaults.colors(
-                unselectedColor = StocksDarkSecondaryText,
-                selectedColor = StocksDarkPrimaryText
+                unselectedColor = CoinTrendTheme.colors.secondaryText,
+                selectedColor = CoinTrendTheme.colors.primaryText
             ),
             onClick = null // null recommended for accessibility with screenreaders
         )
@@ -168,7 +202,7 @@ fun SectionSettingItem(
             modifier = Modifier
                 .padding(horizontal = 8.dp)
                 .alpha(.2f),
-            color = StocksDarkSecondaryText
+            color = CoinTrendTheme.colors.secondaryText
         )
     }
 }

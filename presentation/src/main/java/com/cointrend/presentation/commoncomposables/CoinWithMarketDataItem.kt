@@ -42,7 +42,6 @@ import com.cointrend.presentation.models.CoinWithShimmeringMarketDataUiItem
 import com.cointrend.presentation.models.DataPoint
 import com.cointrend.presentation.theme.CoinTrendTheme
 import com.cointrend.presentation.theme.PositiveTrend
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -82,7 +81,7 @@ fun CoinWithMarketDataItem(
             }
         },
         colors = CardDefaults.cardColors(
-            contentColor = StocksDarkPrimaryText
+            contentColor = CoinTrendTheme.colors.primaryText
         ),
         shape = MaterialTheme.shapes.large
     ) {

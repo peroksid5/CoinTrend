@@ -7,7 +7,12 @@ import android.view.animation.AccelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import com.cointrend.domain.models.ThemeMode
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -40,10 +45,6 @@ import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.CoinsListUiState
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.theme.CoinTrendTheme
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
-import com.cointrend.presentation.theme.StocksDarkSelectedCard
-import com.cointrend.presentation.theme.StocksDarkTopAppBarCollapsed
 import com.cointrend.presentation.ui.about.AboutScreen
 import com.cointrend.presentation.ui.coindetail.CoinDetailScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListScreen
@@ -98,7 +99,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            CoinTrendTheme {
+            val themeMode by viewModel.themeMode.collectAsState()
+            val isSystemDark = isSystemInDarkTheme()
+            val darkTheme = when (themeMode) {
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+                ThemeMode.System, null -> isSystemDark
+            }
+
+            // Updates the status and navigation bar icons to match the selected theme
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        lightScrim = android.graphics.Color.TRANSPARENT,
+                        darkScrim = android.graphics.Color.TRANSPARENT,
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        lightScrim = LightNavigationBarScrim,
+                        darkScrim = DarkNavigationBarScrim,
+                    ) { darkTheme },
+                )
+                onDispose {}
+            }
+
+            CoinTrendTheme(darkTheme = darkTheme) {
 
                 val navController = rememberNavController<Screen>(
                     startDestination = Screen.CoinsList
@@ -138,7 +162,7 @@ class MainActivity : ComponentActivity() {
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
                         NavigationBar(
-                            containerColor = StocksDarkTopAppBarCollapsed
+                            containerColor = CoinTrendTheme.colors.navigationBar
                         ) {
                             BottomNavigationItem.entries.forEach { item ->
                                 NavigationBarItem(
@@ -151,8 +175,8 @@ class MainActivity : ComponentActivity() {
                                     label = { Text(stringResource(id = item.title)) },
                                     selected = item.route == currentDestination,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = StocksDarkPrimaryText,
-                                        indicatorColor = StocksDarkSelectedCard
+                                        selectedIconColor = CoinTrendTheme.colors.primaryText,
+                                        indicatorColor = CoinTrendTheme.colors.selectedCard
                                     ),
                                     onClick = {
                                         if (item.route != currentDestination) {
@@ -283,7 +307,7 @@ private fun PlayStoreReviewAlert(
 
                     }
                     .padding(end = 8.dp),
-                color = StocksDarkSecondaryText
+                color = CoinTrendTheme.colors.secondaryText
             )
         },
         dismissButton = {
@@ -294,22 +318,26 @@ private fun PlayStoreReviewAlert(
                         onDismissClick()
                     }
                     .padding(end = 8.dp),
-                color = StocksDarkSecondaryText
+                color = CoinTrendTheme.colors.secondaryText
             )
         },
         title = { Text(text = "What would you like to see in the next update?") },
         text = {
             Text(
                 text = "Let us know by leaving a rate and a review on Google Play Store.",
-                color = StocksDarkPrimaryText
+                color = CoinTrendTheme.colors.primaryText
             )
         },
         icon = {
             Icon(
                 imageVector = Icons.Outlined.TipsAndUpdates,
                 contentDescription = null,
-                tint = StocksDarkPrimaryText
+                tint = CoinTrendTheme.colors.primaryText
             )
         }
     )
 }
+
+// Default scrims used by enableEdgeToEdge() for the 3-button navigation bar
+private val LightNavigationBarScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DarkNavigationBarScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)

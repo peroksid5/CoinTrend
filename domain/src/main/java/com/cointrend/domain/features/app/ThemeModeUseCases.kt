@@ -1,0 +1,25 @@
+package com.cointrend.domain.features.app
+
+import com.cointrend.domain.models.ThemeMode
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+
+class GetThemeModeFlowUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    operator fun invoke(): Flow<ThemeMode> {
+        return repository.getThemeModeFlow()
+    }
+
+}
+
+class SetThemeModeUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    suspend operator fun invoke(themeMode: ThemeMode) {
+        repository.setThemeMode(themeMode)
+    }
+
+}

@@ -206,6 +206,7 @@ limitations under the License.
 
 package com.cointrend.presentation.customcomposables
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -262,10 +263,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.cointrend.presentation.theme.StocksDarkBackground
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
-import com.cointrend.presentation.theme.StocksDarkSelectedCard
 import kotlinx.collections.immutable.ImmutableList
 
 
@@ -273,8 +270,6 @@ private const val NO_SEGMENT_INDEX = -1
 
 /** Padding inside the track. */
 private val TRACK_PADDING = 2.dp
-
-private val TRACK_COLOR = StocksDarkBackground
 
 /** Additional padding to inset segments and the thumb when pressed. */
 private val PRESSED_TRACK_PADDING = 1.dp
@@ -315,9 +310,9 @@ fun <T : Any> SegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .then(state.inputModifier)
-            .background(TRACK_COLOR, BACKGROUND_SHAPE)
+            .background(CoinTrendTheme.colors.background, BACKGROUND_SHAPE)
             .padding(TRACK_PADDING)
-            .border(1.dp, color = StocksDarkSelectedCard, BACKGROUND_SHAPE)
+            .border(1.dp, color = CoinTrendTheme.colors.selectedCard, BACKGROUND_SHAPE)
     ) { measurables, constraints ->
         val (thumbMeasurable, dividersMeasurable, segmentsMeasurable) = measurables
 
@@ -358,7 +353,7 @@ fun <T : Any> SegmentedControl(
  */
 @Composable
 fun SegmentText(text: String) {
-    Text(text, maxLines = 1, overflow = Ellipsis, color = StocksDarkPrimaryText)
+    Text(text, maxLines = 1, overflow = Ellipsis, color = CoinTrendTheme.colors.primaryText)
 }
 
 /**
@@ -375,7 +370,7 @@ private fun Thumb(state: SegmentedControlState) {
                 )
             )
             .shadow(4.dp, BACKGROUND_SHAPE)
-            .background(StocksDarkSelectedCard, BACKGROUND_SHAPE)
+            .background(CoinTrendTheme.colors.selectedCard, BACKGROUND_SHAPE)
     )
 }
 
@@ -390,6 +385,8 @@ private fun Dividers(state: SegmentedControlState) {
         animateFloatAsState(if (selectionAdjacent) 0f else 1f)
     }
 
+    val dividerColor = CoinTrendTheme.colors.secondaryText
+
     Canvas(Modifier.fillMaxSize()) {
         val segmentWidth = size.width / state.segmentCount
         val dividerPadding = TRACK_PADDING + PRESSED_TRACK_PADDING
@@ -399,7 +396,7 @@ private fun Dividers(state: SegmentedControlState) {
 
             val x = i * segmentWidth
             drawLine(
-                StocksDarkSecondaryText,
+                dividerColor,
                 alpha = alpha.value,
                 start = Offset(x, dividerPadding.toPx()),
                 end = Offset(x, size.height - dividerPadding.toPx())

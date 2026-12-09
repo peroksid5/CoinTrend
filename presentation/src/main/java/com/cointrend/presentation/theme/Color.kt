@@ -22,3 +22,13 @@ val StocksDarkSelectedChip = Color(0xFF3B3B3D)
 val StocksDarkSelectedCard = Color(0xFF565656)
 val StocksDarkBackgroundTranslucent = Color(0xFF262626)
 
+
+// Stocks Light Theme
+val StocksLightBackground = Color(0xFFF2F2F7)
+val StocksLightPrimaryText = Color(0xFF1C1C1E)
+val StocksLightSecondaryText = Color(0xFF6C6C70)
+val StocksLightTopAppBarCollapsed = Color(0xFFFFFFFF)
+val StocksLightSelectedChip = Color(0xFFE5E5EA)
+val StocksLightSelectedCard = Color(0xFFD1D1D6)
+val StocksLightBackgroundTranslucent = Color(0xFFFFFFFF)
+val StocksLightCard = Color(0xFFFFFFFF)

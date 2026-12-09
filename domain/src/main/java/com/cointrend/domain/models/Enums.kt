@@ -25,3 +25,9 @@ enum class TimeRange {
     Year,
     Max
 }
+
+enum class ThemeMode {
+    System,
+    Light,
+    Dark
+}

@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.portfolio
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,8 +47,6 @@ import com.cointrend.presentation.models.HoldingUiItem
 import com.cointrend.presentation.models.PortfolioSummaryUiData
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.theme.MainHorizontalPadding
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import com.cointrend.presentation.ui.favouritecoins.LastUpdateDateText
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
@@ -181,7 +180,7 @@ private fun PortfolioSummaryCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            contentColor = StocksDarkPrimaryText
+            contentColor = CoinTrendTheme.colors.primaryText
         ),
         shape = MaterialTheme.shapes.large
     ) {
@@ -192,7 +191,7 @@ private fun PortfolioSummaryCard(
             Text(
                 text = "Total value",
                 style = MaterialTheme.typography.bodyMedium,
-                color = StocksDarkSecondaryText
+                color = CoinTrendTheme.colors.secondaryText
             )
 
             Text(
@@ -218,7 +217,7 @@ private fun PortfolioSummaryCard(
                 Text(
                     text = summary.note,
                     style = MaterialTheme.typography.bodySmall,
-                    color = StocksDarkSecondaryText
+                    color = CoinTrendTheme.colors.secondaryText
                 )
             }
         }
@@ -235,7 +234,7 @@ private fun HoldingItem(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         colors = CardDefaults.cardColors(
-            contentColor = StocksDarkPrimaryText
+            contentColor = CoinTrendTheme.colors.primaryText
         ),
         shape = MaterialTheme.shapes.large
     ) {
@@ -261,7 +260,7 @@ private fun HoldingItem(
                 Text(
                     text = item.amount,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = StocksDarkSecondaryText,
+                    color = CoinTrendTheme.colors.secondaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -287,7 +286,7 @@ private fun HoldingItem(
                     modifier = Modifier.shimmer(visible = item.isMarketDataMissing),
                     text = pnlText.ifEmpty { "@ ${item.price}" },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (pnlText.isEmpty()) StocksDarkSecondaryText else item.trendColor,
+                    color = if (pnlText.isEmpty()) CoinTrendTheme.colors.secondaryText else item.trendColor,
                     maxLines = 1
                 )
             }
@@ -308,13 +307,13 @@ private fun EmptyPortfolioMessage() {
             text = "No holdings yet",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
-            color = StocksDarkPrimaryText,
+            color = CoinTrendTheme.colors.primaryText,
             textAlign = TextAlign.Center
         )
         Text(
             text = "Open a coin and tap the wallet icon to add how much you own.",
             style = MaterialTheme.typography.bodyMedium,
-            color = StocksDarkSecondaryText,
+            color = CoinTrendTheme.colors.secondaryText,
             textAlign = TextAlign.Center
         )
     }

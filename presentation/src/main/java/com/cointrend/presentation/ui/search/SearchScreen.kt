@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.search
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,8 +42,6 @@ import com.cointrend.presentation.commoncomposables.LoadingItem
 import com.cointrend.presentation.models.COINS_LIST_SCREEN_KEY
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.models.SearchUiState
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import dev.olshevski.navigation.reimagined.navigate
@@ -101,7 +100,7 @@ fun SearchScreen(
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = null,
-                        tint = StocksDarkSecondaryText
+                        tint = CoinTrendTheme.colors.secondaryText
                     )
 
                 },
@@ -111,24 +110,24 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Default.Cancel,
                                 contentDescription = "Cancel",
-                                tint = StocksDarkSecondaryText
+                                tint = CoinTrendTheme.colors.secondaryText
                             )
                         }
                     }
                 },
                 textStyle = TextStyle(
-                    color = StocksDarkPrimaryText
+                    color = CoinTrendTheme.colors.primaryText
                 ),
                 placeholder = {
                     Text(
-                        color = StocksDarkSecondaryText,
+                        color = CoinTrendTheme.colors.secondaryText,
                         text = viewModel.searchTextFieldState.placeholderText
                     )
                 },
                 shape = MaterialTheme.shapes.large,
                 colors = TextFieldDefaults.colors(
-                    cursorColor = StocksDarkPrimaryText,
-                    //containerColor = StocksDarkSelectedChip,
+                    cursorColor = CoinTrendTheme.colors.primaryText,
+                    //containerColor = CoinTrendTheme.colors.selectedChip,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent
                 )

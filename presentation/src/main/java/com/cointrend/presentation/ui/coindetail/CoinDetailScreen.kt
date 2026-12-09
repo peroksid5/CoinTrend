@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coindetail
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Grade
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
@@ -78,9 +80,6 @@ import com.cointrend.presentation.models.CoinMarketDataState
 import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.models.HoldingDetailUiData
 import com.cointrend.presentation.models.Screen
-import com.cointrend.presentation.theme.StocksDarkBackgroundTranslucent
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import dev.olshevski.navigation.reimagined.pop
@@ -152,7 +151,7 @@ fun CoinDetailScreen(
                         Icon(
                             imageVector = if (viewModel.state.holding != null) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet,
                             contentDescription = if (viewModel.state.holding != null) "Edit your holding of this coin" else "Add this coin to your portfolio",
-                            tint = StocksDarkPrimaryText
+                            tint = CoinTrendTheme.colors.primaryText
                         )
                     }
 
@@ -164,7 +163,7 @@ fun CoinDetailScreen(
                         Icon(
                             imageVector = if (viewModel.state.isFavourite) Icons.Filled.Grade else Icons.Outlined.Grade,
                             contentDescription = if (viewModel.state.isFavourite) "Remove this coin from favourites" else "Add this coin to favourites",
-                            tint = StocksDarkPrimaryText
+                            tint = CoinTrendTheme.colors.primaryText
                         )
                     }
                 }
@@ -222,7 +221,7 @@ fun CoinDetailScreen(
                                         text = "Price ${state.data.startPriceDate}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         textAlign = TextAlign.Start,
-                                        color = StocksDarkSecondaryText,
+                                        color = CoinTrendTheme.colors.secondaryText,
                                         maxLines = 1
                                     )
 
@@ -230,7 +229,7 @@ fun CoinDetailScreen(
                                         text = state.data.startPrice,
                                         style = MaterialTheme.typography.bodyMedium,
                                         textAlign = TextAlign.Start,
-                                        color = StocksDarkPrimaryText,
+                                        color = CoinTrendTheme.colors.primaryText,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1
                                     )
@@ -298,7 +297,7 @@ fun CoinDetailScreen(
                                     .fillMaxWidth()
                                     .wrapContentHeight(align = Alignment.CenterVertically)
                                     .padding(16.dp),
-                                color = StocksDarkPrimaryText,
+                                color = CoinTrendTheme.colors.primaryText,
                                 textAlign = TextAlign.Center
                             )
 
@@ -350,7 +349,7 @@ fun CoinDetailScreen(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .background(
-                            color = StocksDarkBackgroundTranslucent,
+                            color = CoinTrendTheme.colors.cardBackground,
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {
@@ -374,7 +373,7 @@ fun CoinDetailScreen(
                                     .fillMaxWidth()
                                     .wrapContentHeight(align = Alignment.CenterVertically)
                                     .padding(16.dp),
-                                color = StocksDarkPrimaryText,
+                                color = CoinTrendTheme.colors.primaryText,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -429,7 +428,7 @@ fun SectionInfoItem(
     ) {
         Text(
             text = name,
-            color = StocksDarkSecondaryText,
+            color = CoinTrendTheme.colors.secondaryText,
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -438,7 +437,7 @@ fun SectionInfoItem(
         Text(
             text = value,
             fontWeight = FontWeight.SemiBold,
-            color = StocksDarkPrimaryText,
+            color = CoinTrendTheme.colors.primaryText,
             style = MaterialTheme.typography.bodyMedium
         )
     }
@@ -448,7 +447,7 @@ fun SectionInfoItem(
             modifier = Modifier
                 .padding(horizontal = 8.dp)
                 .alpha(.2f),
-            color = StocksDarkSecondaryText
+            color = CoinTrendTheme.colors.secondaryText
         )
     }
 }
@@ -466,7 +465,7 @@ fun PriceText(
         text = price ?: "000000000",
         style = MaterialTheme.typography.headlineLarge,
         fontWeight = FontWeight.Medium,
-        color = StocksDarkPrimaryText,
+        color = CoinTrendTheme.colors.primaryText,
         maxLines = 1
     )
 }
@@ -497,13 +496,13 @@ fun Header(coinDetailMainUiData: CoinUiItem) {
                 text = coinDetailMainUiData.name,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = StocksDarkPrimaryText
+                color = CoinTrendTheme.colors.primaryText
             )
             Text(
                 text = coinDetailMainUiData.symbol,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = StocksDarkSecondaryText
+                color = CoinTrendTheme.colors.secondaryText
             )
         }
 
@@ -553,6 +552,14 @@ private fun HoldingDialog(
         else -> null
     }
 
+    // The Material primary color matches the background in this app's themes,
+    // so the focused state uses the text color to stay visible.
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = CoinTrendTheme.colors.primaryText,
+        focusedLabelColor = CoinTrendTheme.colors.primaryText,
+        cursorColor = CoinTrendTheme.colors.primaryText
+    )
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = if (holding != null) "Edit holding" else "Add to portfolio") },
@@ -567,6 +574,7 @@ private fun HoldingDialog(
                     label = { Text("Amount ($coinSymbol)") },
                     singleLine = true,
                     isError = showError,
+                    colors = textFieldColors,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Next
@@ -582,6 +590,7 @@ private fun HoldingDialog(
                     label = { Text("Average buy price ($currencyLabel, optional)") },
                     singleLine = true,
                     isError = showError,
+                    colors = textFieldColors,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Done
@@ -600,18 +609,18 @@ private fun HoldingDialog(
                     }
                 }
             ) {
-                Text(text = "Save", color = StocksDarkPrimaryText)
+                Text(text = "Save", color = CoinTrendTheme.colors.primaryText)
             }
         },
         dismissButton = {
             Row {
                 if (holding != null) {
                     TextButton(onClick = onRemove) {
-                        Text(text = "Remove", color = StocksDarkSecondaryText)
+                        Text(text = "Remove", color = CoinTrendTheme.colors.secondaryText)
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(text = "Cancel", color = StocksDarkSecondaryText)
+                    Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
                 }
             }
         }

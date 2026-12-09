@@ -7,31 +7,59 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-/*
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+/**
+ * App specific colors that are not covered by the Material color scheme.
+ * Access them from Composables through [CoinTrendTheme.colors].
+ */
+@Immutable
+data class CoinTrendColors(
+    val background: Color,
+    val primaryText: Color,
+    val secondaryText: Color,
+    val navigationBar: Color,
+    val selectedChip: Color,
+    val selectedCard: Color,
+    val cardBackground: Color,
+    val isDark: Boolean
 )
-*/
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val DarkCoinTrendColors = CoinTrendColors(
+    background = StocksDarkBackground,
+    primaryText = StocksDarkPrimaryText,
+    secondaryText = StocksDarkSecondaryText,
+    navigationBar = StocksDarkTopAppBarCollapsed,
+    selectedChip = StocksDarkSelectedChip,
+    selectedCard = StocksDarkSelectedCard,
+    cardBackground = StocksDarkBackgroundTranslucent,
+    isDark = true
 )
+
+private val LightCoinTrendColors = CoinTrendColors(
+    background = StocksLightBackground,
+    primaryText = StocksLightPrimaryText,
+    secondaryText = StocksLightSecondaryText,
+    navigationBar = StocksLightTopAppBarCollapsed,
+    selectedChip = StocksLightSelectedChip,
+    selectedCard = StocksLightSelectedCard,
+    cardBackground = StocksLightBackgroundTranslucent,
+    isDark = false
+)
+
+private val LocalCoinTrendColors = staticCompositionLocalOf { DarkCoinTrendColors }
+
+object CoinTrendTheme {
+    val colors: CoinTrendColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalCoinTrendColors.current
+}
 
 private val StocksDarkColorScheme = darkColorScheme(
     background = StocksDarkBackground,
@@ -49,6 +77,28 @@ private val StocksDarkColorScheme = darkColorScheme(
     onPrimary = StocksDarkSecondaryText // For Modifier.selectable() items in SettingsScreen
 )
 
+private val StocksLightColorScheme = lightColorScheme(
+    background = StocksLightBackground,
+    onBackground = StocksLightPrimaryText,
+    surface = StocksLightBackground,
+    surfaceVariant = StocksLightSelectedChip,
+    onSurfaceVariant = StocksLightPrimaryText,
+    primary = StocksLightBackground,
+    secondary = StocksLightBackground,
+    tertiary = StocksLightSelectedCard,
+    onSurface = StocksLightPrimaryText,
+    onPrimaryContainer = StocksLightPrimaryText,
+    primaryContainer = StocksLightSelectedCard,
+    onSecondaryContainer = StocksLightSecondaryText,
+    onPrimary = StocksLightSecondaryText,
+    // Neutral containers so that cards and dialogs are white instead of the default purple tint
+    surfaceContainerLowest = StocksLightCard,
+    surfaceContainerLow = StocksLightCard,
+    surfaceContainer = StocksLightCard,
+    surfaceContainerHigh = StocksLightCard,
+    surfaceContainerHighest = StocksLightCard
+)
+
 @Composable
 fun CoinTrendTheme(
     darkTheme: Boolean = true,
@@ -62,12 +112,16 @@ fun CoinTrendTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         darkTheme -> StocksDarkColorScheme
-        else -> LightColorScheme
+        else -> StocksLightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalCoinTrendColors provides if (darkTheme) DarkCoinTrendColors else LightCoinTrendColors
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

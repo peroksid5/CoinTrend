@@ -1,9 +1,9 @@
 package com.cointrend.presentation.commoncomposables
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
 import com.google.accompanist.placeholder.PlaceholderHighlight
 import com.google.accompanist.placeholder.material.placeholder
 import com.google.accompanist.placeholder.shimmer
@@ -17,7 +17,7 @@ fun Modifier.shimmer(
             color = MaterialTheme.colorScheme.primaryContainer,
             shape = MaterialTheme.shapes.small,
             highlight = PlaceholderHighlight.shimmer(
-                highlightColor = StocksDarkPrimaryText
+                highlightColor = CoinTrendTheme.colors.primaryText
             )
         )
     } else this

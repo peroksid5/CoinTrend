@@ -5,12 +5,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
+import com.cointrend.domain.features.app.SetThemeModeUseCase
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
 import com.cointrend.domain.features.settings.SetDefaultTimeRangeUseCase
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.presentation.mappers.SettingsUiMapper
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import com.cointrend.presentation.models.SettingsState
+import com.cointrend.presentation.models.SettingsThemeModeUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
@@ -25,26 +28,55 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     private val setDefaultTimeRangeUseCase: SetDefaultTimeRangeUseCase,
+    private val getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
+    private val setThemeModeUseCase: SetThemeModeUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
 
     var state by mutableStateOf(
         SettingsState(
             priceChangePeriodOptions = SettingsPriceChangePeriodUi.entries.toImmutableList(),
-            selectedPriceChangePeriod = null
+            selectedPriceChangePeriod = null,
+            themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
+            selectedThemeMode = null
         )
     )
     private set
 
     private var settingsConfigurationFlowJob: Job? = null
+    private var themeModeFlowJob: Job? = null
 
 
     fun init() {
         initSettingsFlowCollection()
+        initThemeModeFlowCollection()
     }
 
     fun onDispose() {
         cancelSettingsConfigurationFlowCollection()
+        themeModeFlowJob?.cancel()
+        themeModeFlowJob = null
+    }
+
+    private fun initThemeModeFlowCollection() {
+        themeModeFlowJob?.cancel()
+
+        themeModeFlowJob = getThemeModeFlowUseCase()
+            .onEach { themeMode ->
+                state = state.copy(
+                    selectedThemeMode = SettingsThemeModeUi.entries.first { it.themeMode == themeMode }
+                )
+            }.catch {
+                Timber.e("getThemeModeFlowUseCase ERROR: $it")
+            }.launchIn(viewModelScope)
+    }
+
+    fun onThemeModeSelected(themeModeUi: SettingsThemeModeUi) {
+        if (themeModeUi != state.selectedThemeMode) {
+            viewModelScope.launch {
+                setThemeModeUseCase(themeMode = themeModeUi.themeMode)
+            }
+        }
     }
 
     private fun initSettingsFlowCollection() {

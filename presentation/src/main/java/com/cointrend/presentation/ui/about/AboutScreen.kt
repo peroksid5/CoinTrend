@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.about
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,7 +45,6 @@ import com.cointrend.presentation.models.REPOSITORY_RELEASES_URL
 import com.cointrend.presentation.models.REPOSITORY_URL
 import com.cointrend.presentation.models.SUPPORT_EMAIL
 import com.cointrend.presentation.models.Screen
-import com.cointrend.presentation.theme.StocksDarkSelectedChip
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.pop
 
@@ -113,7 +113,7 @@ fun AboutScreen(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .background(
-                            color = StocksDarkSelectedChip,
+                            color = CoinTrendTheme.colors.selectedChip,
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {
@@ -155,7 +155,7 @@ fun AboutScreen(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .background(
-                            color = StocksDarkSelectedChip,
+                            color = CoinTrendTheme.colors.selectedChip,
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {
@@ -200,7 +200,7 @@ fun AboutScreen(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .background(
-                            color = StocksDarkSelectedChip,
+                            color = CoinTrendTheme.colors.selectedChip,
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {
@@ -318,7 +318,7 @@ fun SectionInfoItemAbout(
             modifier = Modifier
                 .padding(horizontal = 8.dp)
                 .alpha(.2f),
-            color = Color.White
+            color = CoinTrendTheme.colors.primaryText
         )
     }
 }

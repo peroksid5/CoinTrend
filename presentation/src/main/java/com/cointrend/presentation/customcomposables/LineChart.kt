@@ -2,6 +2,7 @@
 
 package com.cointrend.presentation.customcomposables
 
+import com.cointrend.presentation.theme.CoinTrendTheme
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
@@ -21,7 +22,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.cointrend.presentation.models.DataPoint
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
 import kotlinx.collections.immutable.ImmutableList
 import timber.log.Timber
 
@@ -53,6 +53,7 @@ fun LineChart(
     }
 
     val density = LocalDensity.current
+    val labelColor = CoinTrendTheme.colors.primaryText
 
     Canvas(modifier = modifier) {
 
@@ -159,7 +160,7 @@ fun LineChart(
 
         if (showYLabels) {
             val textPaint = Paint().apply {
-                color = StocksDarkPrimaryText.toArgb()
+                color = labelColor.toArgb()
                 textAlign = Paint.Align.RIGHT
                 textSize = density.run { 12.dp.toPx() }
                 typeface = setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD))

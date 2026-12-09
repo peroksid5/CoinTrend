@@ -34,8 +34,6 @@ import com.cointrend.presentation.models.BaseCoinWithMarketDataUiItem
 import com.cointrend.presentation.models.CoinWithMarketDataUiItem
 import com.cointrend.presentation.theme.CoinTrendTheme
 import com.cointrend.presentation.theme.PositiveTrend
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
-import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -72,7 +70,7 @@ fun CoinWithMarketDataItemCompact(
             }
         },
         colors = CardDefaults.cardColors(
-            contentColor = StocksDarkPrimaryText
+            contentColor = CoinTrendTheme.colors.primaryText
         ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
@@ -135,7 +133,7 @@ fun CoinWithMarketDataItemCompact(
                 fontWeight = FontWeight.Medium,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
-                color = StocksDarkSecondaryText,
+                color = CoinTrendTheme.colors.secondaryText,
                 style = MaterialTheme.typography.bodySmall
             )
 

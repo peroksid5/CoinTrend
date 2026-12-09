@@ -27,7 +27,6 @@ import com.cointrend.presentation.customcomposables.sharedelements.SharedElement
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.theme.CoinTrendTheme
-import com.cointrend.presentation.theme.StocksDarkPrimaryText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -63,7 +62,7 @@ fun CoinItemCompact(
             }
         },
         colors = CardDefaults.cardColors(
-            contentColor = StocksDarkPrimaryText
+            contentColor = CoinTrendTheme.colors.primaryText
         ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
