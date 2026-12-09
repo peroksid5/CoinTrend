@@ -49,6 +49,7 @@ import com.cointrend.presentation.ui.coindetail.CoinDetailScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListViewModel
 import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsScreen
+import com.cointrend.presentation.ui.portfolio.PortfolioScreen
 import com.cointrend.presentation.ui.search.SearchScreen
 import com.cointrend.presentation.ui.settings.SettingsScreen
 import com.github.davidepanidev.androidextensions.views.openAppInPlayStore
@@ -184,6 +185,13 @@ class MainActivity : ComponentActivity() {
 
                                     is Screen.FavouriteCoinsList -> {
                                         FavouriteCoinsScreen(
+                                            navController = navController,
+                                            viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
+                                        )
+                                    }
+
+                                    is Screen.Portfolio -> {
+                                        PortfolioScreen(
                                             navController = navController,
                                             viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
                                         )

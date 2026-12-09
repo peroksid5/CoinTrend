@@ -12,6 +12,9 @@ import com.cointrend.domain.features.favouritecoins.RemoveFavouriteCoinUseCase
 import com.cointrend.domain.features.marketchart.GetMarketChartDataUseCase
 import com.cointrend.domain.features.marketdata.GetCoinMarketDataFlowUseCase
 import com.cointrend.domain.features.marketdata.models.CoinMarketDataInputParams
+import com.cointrend.domain.features.portfolio.GetHoldingUseCase
+import com.cointrend.domain.features.portfolio.RemoveHoldingUseCase
+import com.cointrend.domain.features.portfolio.SaveHoldingUseCase
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.models.CoinMarketData
 import com.cointrend.presentation.mappers.UiMapper
@@ -21,6 +24,7 @@ import com.cointrend.presentation.models.CoinMarketChartState
 import com.cointrend.presentation.models.CoinMarketDataState
 import com.cointrend.presentation.models.CoinMarketUiData
 import com.cointrend.presentation.models.CoinUiItem
+import com.cointrend.presentation.models.HoldingDetailUiData
 import com.cointrend.presentation.models.MarketChartTimeRangeUi
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,12 +48,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CoinDetailViewModel @Inject constructor(
-    settingsConfiguration: GlobalSettingsConfiguration,
+    private val settingsConfiguration: GlobalSettingsConfiguration,
     private val getCoinMarketDataFlowUseCase: GetCoinMarketDataFlowUseCase,
     private val getMarketChartDataUseCase: GetMarketChartDataUseCase,
     private val getFavouriteCoinsIdsUseCase: GetFavouriteCoinsIdsUseCase,
     private val addFavouriteCoinUseCase: AddFavouriteCoinUseCase,
     private val removeFavouriteCoinUseCase: RemoveFavouriteCoinUseCase,
+    private val getHoldingUseCase: GetHoldingUseCase,
+    private val saveHoldingUseCase: SaveHoldingUseCase,
+    private val removeHoldingUseCase: RemoveHoldingUseCase,
     private val mapper: UiMapper,
     private val savedStateHandle: SavedStateHandle,
     private val dispatcherProvider: DispatcherProvider
@@ -71,7 +78,9 @@ class CoinDetailViewModel @Inject constructor(
             isMarketChartVisible = false,
             marketChartTimeRangeOptions = MarketChartTimeRangeUi.entries.toImmutableList(),
             marketChartTimeRangeSelected = MarketChartTimeRangeUi.entries.first(),
-            isFavourite = false
+            isFavourite = false,
+            holding = null,
+            currencyLabel = settingsConfiguration.getCurrency().name
         )
     )
     private set
@@ -81,6 +90,7 @@ class CoinDetailViewModel @Inject constructor(
 
     init {
         checkIfCoinIsFavourite()
+        loadHolding()
         getCoinMarketData()
 
         val defaultTimeRange = settingsConfiguration.getDefaultTimeRange()
@@ -232,6 +242,82 @@ class CoinDetailViewModel @Inject constructor(
                 Timber.e("Cannot retrieve coin favourite state: $it")
             }
         }
+    }
+
+
+    /**
+     * Saves the holding of this coin. Returns false if the inputs are not valid numbers,
+     * so that the UI can keep the dialog open.
+     */
+    fun onSaveHolding(amountText: String, averageBuyPriceText: String): Boolean {
+        val amount = parseDecimal(amountText) ?: return false
+        if (amount < 0.0) return false
+
+        val averageBuyPrice = if (averageBuyPriceText.isBlank()) {
+            null
+        } else {
+            parseDecimal(averageBuyPriceText)?.takeIf { it >= 0.0 } ?: return false
+        }
+
+        viewModelScope.launch {
+            saveHoldingUseCase(
+                coin = mapper.mapCoin(coinUiItem = coinDetailMainUiData),
+                amount = amount,
+                averageBuyPrice = averageBuyPrice
+            ).onFailure {
+                Timber.e("Cannot save holding: $it")
+            }
+
+            loadHolding()
+        }
+
+        return true
+    }
+
+    fun onRemoveHolding() {
+        viewModelScope.launch {
+            removeHoldingUseCase(coinId = coinDetailMainUiData.id).onFailure {
+                Timber.e("Cannot remove holding: $it")
+            }
+
+            loadHolding()
+        }
+    }
+
+    private fun loadHolding() {
+        viewModelScope.launch {
+            getHoldingUseCase(coinId = coinDetailMainUiData.id).onSuccess { holding ->
+                val currentCurrency = settingsConfiguration.getCurrency()
+
+                state = state.copy(
+                    currencyLabel = currentCurrency.name,
+                    holding = holding?.let {
+                        HoldingDetailUiData(
+                            amount = mapper.formatAmount(it.amount),
+                            // The buy price is prefilled only if it was saved in the current currency
+                            averageBuyPrice = if (it.buyPriceCurrency == currentCurrency) {
+                                it.averageBuyPrice?.let { price -> mapper.formatAmount(price) }.orEmpty()
+                            } else "",
+                            buyPriceInOtherCurrency = it.averageBuyPrice != null && it.buyPriceCurrency != currentCurrency
+                        )
+                    }
+                )
+            }.onFailure {
+                Timber.e("Cannot retrieve holding: $it")
+            }
+        }
+    }
+
+    private fun parseDecimal(text: String): Double? {
+        val trimmed = text.trim()
+        // Accepts both "1234.5" and "1234,5". If both separators are present,
+        // commas are considered thousands separators (e.g. "1,234.5").
+        val normalized = if (trimmed.contains('.') && trimmed.contains(',')) {
+            trimmed.replace(",", "")
+        } else {
+            trimmed.replace(',', '.')
+        }
+        return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 
 }

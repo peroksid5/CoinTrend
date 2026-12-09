@@ -22,8 +22,20 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Grade
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Grade
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,6 +76,7 @@ import com.cointrend.presentation.models.COIN_DETAIL_SCREEN_KEY
 import com.cointrend.presentation.models.CoinMarketChartState
 import com.cointrend.presentation.models.CoinMarketDataState
 import com.cointrend.presentation.models.CoinUiItem
+import com.cointrend.presentation.models.HoldingDetailUiData
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.theme.StocksDarkBackgroundTranslucent
 import com.cointrend.presentation.theme.StocksDarkPrimaryText
@@ -86,6 +99,27 @@ fun CoinDetailScreen(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    var showHoldingDialog by rememberSaveable { mutableStateOf(false) }
+
+    if (showHoldingDialog) {
+        HoldingDialog(
+            coinSymbol = coinDetailMainUiData.symbol.uppercase(),
+            currencyLabel = viewModel.state.currencyLabel,
+            holding = viewModel.state.holding,
+            onSave = { amount, averageBuyPrice ->
+                if (viewModel.onSaveHolding(amountText = amount, averageBuyPriceText = averageBuyPrice)) {
+                    showHoldingDialog = false
+                    true
+                } else false
+            },
+            onRemove = {
+                viewModel.onRemoveHolding()
+                showHoldingDialog = false
+            },
+            onDismiss = { showHoldingDialog = false }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -111,6 +145,16 @@ fun CoinDetailScreen(
                     }
 
                      */
+
+                    IconButton(
+                        onClick = { showHoldingDialog = true }
+                    ) {
+                        Icon(
+                            imageVector = if (viewModel.state.holding != null) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet,
+                            contentDescription = if (viewModel.state.holding != null) "Edit your holding of this coin" else "Add this coin to your portfolio",
+                            tint = StocksDarkPrimaryText
+                        )
+                    }
 
                     IconButton(
                         onClick = {
@@ -487,4 +531,89 @@ fun Price(state: CoinMarketDataState) {
             )
         }
     }
+}
+
+
+@Composable
+private fun HoldingDialog(
+    coinSymbol: String,
+    currencyLabel: String,
+    holding: HoldingDetailUiData?,
+    onSave: (amount: String, averageBuyPrice: String) -> Boolean,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var amount by rememberSaveable { mutableStateOf(holding?.amount.orEmpty()) }
+    var averageBuyPrice by rememberSaveable { mutableStateOf(holding?.averageBuyPrice.orEmpty()) }
+    var showError by rememberSaveable { mutableStateOf(false) }
+
+    val supportingMessage = when {
+        showError -> "Please enter valid positive numbers."
+        holding?.buyPriceInOtherCurrency == true -> "Your previous buy price was in another currency."
+        else -> null
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = if (holding != null) "Edit holding" else "Add to portfolio") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = {
+                        amount = it
+                        showError = false
+                    },
+                    label = { Text("Amount ($coinSymbol)") },
+                    singleLine = true,
+                    isError = showError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next
+                    )
+                )
+
+                OutlinedTextField(
+                    value = averageBuyPrice,
+                    onValueChange = {
+                        averageBuyPrice = it
+                        showError = false
+                    },
+                    label = { Text("Average buy price ($currencyLabel, optional)") },
+                    singleLine = true,
+                    isError = showError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    supportingText = if (supportingMessage != null) {
+                        { Text(supportingMessage) }
+                    } else null
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (!onSave(amount, averageBuyPrice)) {
+                        showError = true
+                    }
+                }
+            ) {
+                Text(text = "Save", color = StocksDarkPrimaryText)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (holding != null) {
+                    TextButton(onClick = onRemove) {
+                        Text(text = "Remove", color = StocksDarkSecondaryText)
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = "Cancel", color = StocksDarkSecondaryText)
+                }
+            }
+        }
+    )
 }

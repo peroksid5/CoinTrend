@@ -10,6 +10,9 @@ import com.cointrend.data.features.marketdata.CoinMarketDataRemoteDataSource
 import com.cointrend.data.features.marketdata.CoinMarketDataRepositoryImpl
 import com.cointrend.data.features.marketdata.local.RoomCoinsMarketDataLocalDataSource
 import com.cointrend.data.features.marketdata.remote.CoinGeckoCoinMarketDataRemoteDataSource
+import com.cointrend.data.features.portfolio.PortfolioLocalDataSource
+import com.cointrend.data.features.portfolio.PortfolioRepositoryImpl
+import com.cointrend.data.features.portfolio.local.RoomPortfolioLocalDataSource
 import com.cointrend.data.features.search.SearchRemoteDataSource
 import com.cointrend.data.features.search.SearchRepositoryImpl
 import com.cointrend.data.features.search.remote.CoinGeckoSearchRemoteDataSource
@@ -30,6 +33,7 @@ import com.cointrend.domain.features.app.AppRepository
 import com.cointrend.domain.features.favouritecoins.FavouriteCoinsRepository
 import com.cointrend.domain.features.marketchart.MarketChartRepository
 import com.cointrend.domain.features.marketdata.CoinMarketDataRepository
+import com.cointrend.domain.features.portfolio.PortfolioRepository
 import com.cointrend.domain.features.search.SearchRepository
 import com.cointrend.domain.features.settings.SettingsRepository
 import com.cointrend.domain.features.topcoins.TopCoinsRepository
@@ -92,6 +96,14 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindFavouriteCoinsLocalDataSource(roomFavouriteCoinsLocalDataSource: RoomFavouriteCoinsLocalDataSource): FavouriteCoinsLocalDataSource
+
+
+    // Portfolio
+    @Binds
+    abstract fun bindPortfolioRepository(portfolioRepositoryImpl: PortfolioRepositoryImpl): PortfolioRepository
+
+    @Binds
+    abstract fun bindPortfolioLocalDataSource(roomPortfolioLocalDataSource: RoomPortfolioLocalDataSource): PortfolioLocalDataSource
 
 
     // Search

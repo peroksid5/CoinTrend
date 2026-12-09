@@ -1,0 +1,107 @@
+package com.cointrend.domain.features.portfolio.models
+
+import com.cointrend.domain.features.commons.automaticmissingmarketdatarefresh.models.BaseCoinsWithMarketDataWithLastUpdate
+import com.cointrend.domain.models.Coin
+import com.cointrend.domain.models.CoinWithMarketData
+import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.TimeRange
+import java.time.LocalDateTime
+
+/**
+ * A coin owned by the user.
+ * [averageBuyPrice] is optional and is expressed in [buyPriceCurrency], i.e. the currency
+ * that was selected in the settings when the holding was saved.
+ */
+data class Holding(
+    val coin: Coin,
+    val amount: Double,
+    val averageBuyPrice: Double?,
+    val buyPriceCurrency: Currency?
+)
+
+data class HoldingWithMarketData(
+    val coin: CoinWithMarketData,
+    val amount: Double,
+    val averageBuyPrice: Double?,
+    val buyPriceCurrency: Currency?
+) {
+
+    /** Current value of the holding, null if the price is not available yet. */
+    val currentValue: Double?
+        get() = coin.marketData?.price?.let { it * amount }
+
+    /**
+     * Total cost of the holding in [currency]. It is null if the buy price is missing
+     * or if it was saved in a different currency, as it couldn't be compared with the current value.
+     */
+    fun costBasis(currency: Currency): Double? {
+        return if (averageBuyPrice != null && buyPriceCurrency == currency) {
+            averageBuyPrice * amount
+        } else null
+    }
+
+    fun profitAndLoss(currency: Currency): Double? {
+        val value = currentValue ?: return null
+        val cost = costBasis(currency) ?: return null
+        return value - cost
+    }
+
+    fun profitAndLossPercentage(currency: Currency): Double? {
+        val cost = costBasis(currency) ?: return null
+        if (cost == 0.0) return null
+        val pnl = profitAndLoss(currency) ?: return null
+        return pnl / cost * 100
+    }
+
+}
+
+data class PortfolioData(
+    val holdings: List<HoldingWithMarketData>,
+    override val lastUpdate: LocalDateTime
+) : BaseCoinsWithMarketDataWithLastUpdate(
+    coinsWithMarketDataList = holdings.map { it.coin },
+    lastUpdate = lastUpdate
+)
+
+data class PortfolioSummary(
+    val totalValue: Double,
+    /** Cost of the holdings that have a buy price in the current currency. */
+    val totalCost: Double?,
+    /** P&L computed only on the holdings that have a comparable cost basis. */
+    val profitAndLoss: Double?,
+    val profitAndLossPercentage: Double?,
+    val hasHoldingsWithoutCostBasis: Boolean
+)
+
+fun PortfolioData.summary(currency: Currency): PortfolioSummary {
+    val totalValue = holdings.sumOf { it.currentValue ?: 0.0 }
+
+    val comparableHoldings = holdings.filter {
+        it.currentValue != null && it.costBasis(currency) != null
+    }
+
+    val totalCost = if (comparableHoldings.isNotEmpty()) {
+        comparableHoldings.sumOf { it.costBasis(currency) ?: 0.0 }
+    } else null
+
+    val comparableValue = comparableHoldings.sumOf { it.currentValue ?: 0.0 }
+
+    val profitAndLoss = totalCost?.let { comparableValue - it }
+
+    val profitAndLossPercentage = if (totalCost != null && totalCost != 0.0 && profitAndLoss != null) {
+        profitAndLoss / totalCost * 100
+    } else null
+
+    return PortfolioSummary(
+        totalValue = totalValue,
+        totalCost = totalCost,
+        profitAndLoss = profitAndLoss,
+        profitAndLossPercentage = profitAndLossPercentage,
+        hasHoldingsWithoutCostBasis = holdings.size != comparableHoldings.size
+    )
+}
+
+data class PortfolioRefreshParams(
+    val currency: Currency,
+    val timeRange: TimeRange
+)

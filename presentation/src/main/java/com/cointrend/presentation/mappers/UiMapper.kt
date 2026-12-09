@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.Color
 import com.cointrend.domain.exceptions.TemporarilyUnavailableNetworkServiceException
 import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsData
 import com.cointrend.domain.features.marketchart.models.MarketChartDataPoint
+import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
+import com.cointrend.domain.features.portfolio.models.PortfolioData
+import com.cointrend.domain.features.portfolio.models.summary
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.features.topcoins.models.TopCoinsData
 import com.cointrend.domain.features.trendingcoins.models.TrendingCoinsData
@@ -23,6 +26,9 @@ import com.cointrend.presentation.models.CoinWithMarketDataUiItem
 import com.cointrend.presentation.models.CoinWithShimmeringMarketDataUiItem
 import com.cointrend.presentation.models.DataPoint
 import com.cointrend.presentation.models.FavouriteCoinUiData
+import com.cointrend.presentation.models.HoldingUiItem
+import com.cointrend.presentation.models.PortfolioSummaryUiData
+import com.cointrend.presentation.models.PortfolioUiData
 import com.cointrend.presentation.models.MarketChartUiData
 import com.cointrend.presentation.models.TopCoinUiData
 import com.cointrend.presentation.theme.NegativeTrend
@@ -40,6 +46,8 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.annotations.VisibleForTesting
 import timber.log.Timber
 import java.io.IOException
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -111,6 +119,75 @@ class UiMapper @Inject constructor(
                 }
             }
         )
+    }
+
+    fun mapPortfolioUiData(portfolioData: PortfolioData): PortfolioUiData {
+        val currency = settingsConfiguration.getCurrency()
+        val summary = portfolioData.summary(currency)
+
+        val note = when {
+            portfolioData.holdings.isEmpty() -> null
+            summary.totalCost == null -> "Add a buy price to your holdings to see profit and loss."
+            summary.hasHoldingsWithoutCostBasis -> "P&L excludes holdings without a buy price in ${currency.name}."
+            else -> null
+        }
+
+        return PortfolioUiData(
+            summary = PortfolioSummaryUiData(
+                totalValue = summary.totalValue.toFormattedCurrency(),
+                profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency(),
+                profitAndLossPercentage = summary.profitAndLossPercentage?.formatToPercentage(numberFormatter),
+                trendColor = summary.profitAndLoss?.correspondingTrendColor().orNeutral(),
+                note = note
+            ),
+            holdings = portfolioData.holdings
+                .sortedByDescending { it.currentValue ?: -1.0 }
+                .map { mapHoldingUiItem(it) }
+                .toImmutableList(),
+            lastUpdate = with(portfolioData.lastUpdate) {
+                if (isToday()) {
+                    toFormattedString(timeOnlyFormatter)
+                } else {
+                    toFormattedString(dateTimeFormatter)
+                }
+            }
+        )
+    }
+
+    private fun mapHoldingUiItem(holding: HoldingWithMarketData): HoldingUiItem {
+        val currency = settingsConfiguration.getCurrency()
+        val pnl = holding.profitAndLoss(currency)
+
+        return HoldingUiItem(
+            coin = with(holding.coin) {
+                CoinUiItem(
+                    id = id,
+                    name = name,
+                    symbol = symbol,
+                    imageUrl = image,
+                    marketCapRank = rank?.toString().orNA()
+                )
+            },
+            amount = "${formatAmount(holding.amount)} ${holding.coin.symbol.uppercase()}",
+            value = holding.currentValue?.toFormattedCurrency().orNA(),
+            price = holding.coin.marketData?.price?.toFormattedCurrency().orNA(),
+            profitAndLoss = pnl?.toSignedFormattedCurrency(),
+            profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.formatToPercentage(numberFormatter),
+            trendColor = pnl?.correspondingTrendColor().orNeutral(),
+            isMarketDataMissing = holding.coin.marketData == null
+        )
+    }
+
+    /** Formats a coin amount with up to 8 decimals and without trailing zeros, e.g. 0.25 */
+    fun formatAmount(amount: Double): String {
+        return BigDecimal.valueOf(amount)
+            .setScale(8, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+            .toPlainString()
+    }
+
+    private fun Double.toSignedFormattedCurrency(): String {
+        return if (this > 0) "+${toFormattedCurrency()}" else toFormattedCurrency()
     }
 
     /**

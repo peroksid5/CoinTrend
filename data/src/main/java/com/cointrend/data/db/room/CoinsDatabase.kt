@@ -7,6 +7,8 @@ import com.cointrend.data.db.room.models.CoinMarketDataEntity
 import com.cointrend.data.features.favouritecoins.local.FavouriteCoinsDao
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.marketdata.local.CoinsMarketDataDao
+import com.cointrend.data.features.portfolio.local.HoldingsDao
+import com.cointrend.data.features.portfolio.local.models.HoldingEntity
 import com.cointrend.data.features.settings.local.SettingsDao
 import com.cointrend.data.features.settings.local.models.SettingsEntity
 import com.cointrend.data.features.topcoins.local.TopCoinsDao
@@ -20,13 +22,15 @@ import com.cointrend.data.features.trendingcoins.local.models.TrendingCoinEntity
         CoinMarketDataEntity::class,
         TrendingCoinEntity::class,
         FavouriteCoinEntity::class,
-        SettingsEntity::class
+        SettingsEntity::class,
+        HoldingEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration (from = 1, to = 2),
-        AutoMigration (from = 2, to = 3)
+        AutoMigration (from = 2, to = 3),
+        AutoMigration (from = 3, to = 4) // Adds the holdings table
     ]
 )
 abstract class CoinsDatabase : RoomDatabase() {
@@ -36,5 +40,6 @@ abstract class CoinsDatabase : RoomDatabase() {
     abstract fun trendingCoinsDao(): TrendingCoinsDao
     abstract fun favouriteCoinsDao(): FavouriteCoinsDao
     abstract fun settingsDao(): SettingsDao
+    abstract fun holdingsDao(): HoldingsDao
 
 }

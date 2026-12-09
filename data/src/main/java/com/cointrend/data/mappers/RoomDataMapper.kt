@@ -3,14 +3,19 @@ package com.cointrend.data.mappers
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinWithMarketDataEntity
+import com.cointrend.data.features.portfolio.local.models.HoldingEntity
+import com.cointrend.data.features.portfolio.local.models.HoldingWithMarketDataEntity
 import com.cointrend.data.features.settings.local.models.SettingsEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinWithMarketDataEntity
 import com.cointrend.data.features.trendingcoins.local.models.TrendingCoinEntity
+import com.cointrend.domain.features.portfolio.models.Holding
+import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinMarketData
 import com.cointrend.domain.models.CoinWithMarketData
+import com.cointrend.domain.models.Currency
 import com.github.davidepanidev.kotlinextensions.deserializeAsJson
 import com.github.davidepanidev.kotlinextensions.serializeToJsonString
 import com.github.davidepanidev.kotlinextensions.toLocalDateTime
@@ -210,6 +215,65 @@ class RoomDataMapper @Inject constructor(
                 defaultTimeRange = defaultTimeRange
             )
         }
+    }
+
+    fun mapHoldingEntity(holding: Holding): HoldingEntity {
+        return with(holding) {
+            HoldingEntity(
+                id = coin.id,
+                name = coin.name,
+                symbol = coin.symbol,
+                image = coin.image,
+                rank = coin.rank,
+                amount = amount,
+                averageBuyPrice = averageBuyPrice,
+                buyPriceCurrency = buyPriceCurrency?.name,
+                lastModified = LocalDateTime.now().toEpochSecond(ZoneOffset.UTC)
+            )
+        }
+    }
+
+    fun mapHolding(holdingEntity: HoldingEntity): Holding {
+        return with(holdingEntity) {
+            Holding(
+                coin = Coin(
+                    id = id,
+                    name = name,
+                    symbol = symbol,
+                    image = image,
+                    rank = rank
+                ),
+                amount = amount,
+                averageBuyPrice = averageBuyPrice,
+                buyPriceCurrency = mapCurrency(buyPriceCurrency)
+            )
+        }
+    }
+
+    fun mapHoldingWithMarketDataList(holdingsList: List<HoldingWithMarketDataEntity>): List<HoldingWithMarketData> {
+        return holdingsList.map { mapHoldingWithMarketData(it) }
+    }
+
+    private fun mapHoldingWithMarketData(holdingWithMarketDataEntity: HoldingWithMarketDataEntity): HoldingWithMarketData {
+        return with(holdingWithMarketDataEntity) {
+            HoldingWithMarketData(
+                coin = CoinWithMarketData(
+                    id = holding.id,
+                    name = holding.name,
+                    symbol = holding.symbol,
+                    image = holding.image,
+                    marketData = marketData?.let { mapCoinMarketData(coinMarketDataEntity = it) },
+                    rank = marketData?.marketCapRank
+                ),
+                amount = holding.amount,
+                averageBuyPrice = holding.averageBuyPrice,
+                buyPriceCurrency = mapCurrency(holding.buyPriceCurrency)
+            )
+        }
+    }
+
+    private fun mapCurrency(currencyName: String?): Currency? {
+        return Currency.entries.firstOrNull { it.name == currencyName }
     }
 
     fun mapLocalDateTime(millis: Long): LocalDateTime {

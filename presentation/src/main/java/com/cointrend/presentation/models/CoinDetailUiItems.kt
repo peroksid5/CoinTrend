@@ -37,7 +37,15 @@ data class CoinDetailState(
     val isMarketChartVisible: Boolean,
     val marketChartTimeRangeOptions: ImmutableList<MarketChartTimeRangeUi>,
     val marketChartTimeRangeSelected: MarketChartTimeRangeUi,
-    val isFavourite: Boolean
+    val isFavourite: Boolean,
+    val holding: HoldingDetailUiData?, // null if the user doesn't own this coin
+    val currencyLabel: String
+)
+
+data class HoldingDetailUiData(
+    val amount: String,
+    val averageBuyPrice: String,
+    val buyPriceInOtherCurrency: Boolean
 )
 
 sealed interface CoinMarketChartState {

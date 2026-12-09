@@ -3,6 +3,7 @@ package com.cointrend.presentation.models
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -52,6 +53,11 @@ enum class BottomNavigationItem(
         route = Screen.FavouriteCoinsList,
         icon = Icons.Default.Star,
         title = R.string.favorite
+    ),
+    Portfolio(
+        route = Screen.Portfolio,
+        icon = Icons.Default.AccountBalanceWallet,
+        title = R.string.portfolio
     ),
     Search(
         route = Screen.Search,

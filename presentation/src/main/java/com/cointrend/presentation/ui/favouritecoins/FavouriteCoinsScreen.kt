@@ -187,7 +187,7 @@ fun FavouriteCoinsScreen(
 }
 
 @Composable
-private fun LastUpdateDateText(
+internal fun LastUpdateDateText(
     modifier: Modifier = Modifier,
     lastUpdateDate: String,
     isRefreshing: Boolean
