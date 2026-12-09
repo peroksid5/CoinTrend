@@ -33,6 +33,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the F-Droid/Play Store version instead of replacing it
+            applicationIdSuffix = ".fork"
+            versionNameSuffix = "-fork"
+        }
         release {
             isDebuggable = false
             isMinifyEnabled = true
