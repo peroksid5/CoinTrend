@@ -7,10 +7,12 @@ import com.cointrend.domain.features.portfolio.models.Holding
 import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
 import com.cointrend.domain.features.portfolio.models.PortfolioData
 import com.cointrend.domain.features.portfolio.models.PortfolioRefreshParams
+import com.cointrend.domain.models.idsOfCoinsToRefresh
 import com.cointrend.domain.models.lastUpdateOrNow
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -38,7 +40,11 @@ class PortfolioRepositoryImpl @Inject constructor(
     override suspend fun refreshData(params: PortfolioRefreshParams): Result<Unit> {
         return Result.runCatching {
             withContext(dispatchers.default) {
-                val coinsIdsList = localSource.getHoldingsIds()
+                // Only the coins whose market data is outdated are requested: coins recently
+                // refreshed by other screens (e.g. the top coins list) are skipped.
+                val coinsIdsList = localSource.getAllHoldingsFlow().first()
+                    .map { it.coin }
+                    .idsOfCoinsToRefresh(maxAgeMinutes = params.maxDataAgeMinutes)
 
                 if (coinsIdsList.isNotEmpty()) {
                     val coinsMarketData = marketDataRemoteDataSource.retrieveCoinsMarketData(

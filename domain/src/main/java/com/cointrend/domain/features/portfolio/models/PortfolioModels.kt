@@ -103,5 +103,7 @@ fun PortfolioData.summary(currency: Currency): PortfolioSummary {
 
 data class PortfolioRefreshParams(
     val currency: Currency,
-    val timeRange: TimeRange
+    val timeRange: TimeRange,
+    /** Only coins with market data older than this are refreshed. Null refreshes all the coins. */
+    val maxDataAgeMinutes: Long? = null
 )

@@ -86,7 +86,7 @@ class PortfolioViewModel @Inject constructor(
         } else {
             flow {
                 emit(Resultat.loading())
-                emit(refreshPortfolioUseCase(Unit).toResultat())
+                emit(refreshPortfolioUseCase.forceRefresh(Unit).toResultat())
             }.onEach {
                 handleRefreshPortfolioState(it)
             }.launchIn(viewModelScope)

@@ -8,6 +8,7 @@ import com.cointrend.domain.features.portfolio.models.PortfolioRefreshParams
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.PORTFOLIO_MINUTES_REFRESH_PERIOD
+import com.cointrend.domain.models.automaticRefreshMaxAgeMinutes
 import javax.inject.Inject
 
 /**
@@ -32,8 +33,13 @@ class RefreshPortfolioUseCase @Inject constructor(
     override fun getRefreshParams(inputParams: Unit): PortfolioRefreshParams {
         return PortfolioRefreshParams(
             currency = settingsConfiguration.currency,
-            timeRange = settingsConfiguration.defaultTimeRange
+            timeRange = settingsConfiguration.defaultTimeRange,
+            maxDataAgeMinutes = automaticRefreshMaxAgeMinutes(PORTFOLIO_MINUTES_REFRESH_PERIOD)
         )
+    }
+
+    override fun getForcedRefreshParams(inputParams: Unit): PortfolioRefreshParams {
+        return getRefreshParams(inputParams).copy(maxDataAgeMinutes = null)
     }
 
 }

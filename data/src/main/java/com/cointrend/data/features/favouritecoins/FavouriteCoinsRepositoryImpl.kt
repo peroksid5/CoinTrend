@@ -8,6 +8,7 @@ import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsData
 import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsRefreshParams
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinWithMarketData
+import com.cointrend.domain.models.idsOfCoinsToRefresh
 import com.cointrend.domain.models.lastUpdateOrNow
 import com.cointrend.domain.models.toCoin
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
@@ -46,7 +47,10 @@ class FavouriteCoinsRepositoryImpl @Inject constructor(
     override suspend fun refreshData(params: FavouriteCoinsRefreshParams): Result<Unit> {
         return Result.runCatching {
             withContext(dispatchers.default) {
-                val coinsIdsList = localSource.getFavouriteCoinsIds()
+                // Only the coins whose market data is outdated are requested: coins recently
+                // refreshed by other screens (e.g. the top coins list) are skipped.
+                val coinsIdsList = localSource.getAllCoinsFlow().first()
+                    .idsOfCoinsToRefresh(maxAgeMinutes = params.maxDataAgeMinutes)
 
                 if (coinsIdsList.isNotEmpty()) {
                     val coinsMarketData = marketDataRemoteDataSource.retrieveCoinsMarketData(

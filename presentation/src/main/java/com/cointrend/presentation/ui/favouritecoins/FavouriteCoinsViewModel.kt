@@ -98,7 +98,7 @@ class FavouriteCoinsViewModel @Inject constructor(
 
                 // The onSuccess Result is of Unit type as the top coins list must
                 // always come from the single source of truth provided by the getTopCoinsFlowUseCase
-                emit(refreshFavouriteCoinsUseCase(Unit).toResultat())
+                emit(refreshFavouriteCoinsUseCase.forceRefresh(Unit).toResultat())
             }.onEach {
                 handleRefreshFavouriteCoinsState(it)
             }.launchIn(viewModelScope)

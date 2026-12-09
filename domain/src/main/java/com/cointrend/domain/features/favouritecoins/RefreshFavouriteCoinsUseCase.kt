@@ -4,6 +4,8 @@ import com.cointrend.domain.features.commons.automaticrefresh.BaseRefreshDataUse
 import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsData
 import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsRefreshParams
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
+import com.cointrend.domain.models.FAVOURITE_COINS_MINUTES_REFRESH_PERIOD
+import com.cointrend.domain.models.automaticRefreshMaxAgeMinutes
 import javax.inject.Inject
 
 class RefreshFavouriteCoinsUseCase @Inject constructor(
@@ -16,8 +18,13 @@ class RefreshFavouriteCoinsUseCase @Inject constructor(
     override fun getRefreshParams(inputParams: Unit): FavouriteCoinsRefreshParams {
         return FavouriteCoinsRefreshParams(
             currency = settingsConfiguration.currency,
-            timeRange = settingsConfiguration.defaultTimeRange
+            timeRange = settingsConfiguration.defaultTimeRange,
+            maxDataAgeMinutes = automaticRefreshMaxAgeMinutes(FAVOURITE_COINS_MINUTES_REFRESH_PERIOD)
         )
+    }
+
+    override fun getForcedRefreshParams(inputParams: Unit): FavouriteCoinsRefreshParams {
+        return getRefreshParams(inputParams).copy(maxDataAgeMinutes = null)
     }
 
 }
