@@ -34,7 +34,9 @@
 >     (immediately, 30 seconds, 1, 5 or 15 minutes); app content hidden in recent apps (Android 13+).
 >   - App data excluded from Google cloud backups and device-to-device transfers.
 > - **Backups**: export and import settings and portfolio as a password-protected file, with password manager support.
-> - **Settings**: light, dark or system theme, with a pure black option for OLED screens; currencies GBP, CHF, JPY and CNY besides USD and EUR; default screen (Market or Portfolio).
+> - **Appearance**: light, dark or system theme, and a pure black (OLED) option for the dark theme,
+>   with a black launch screen in dark mode.
+> - **Settings**: currencies GBP, CHF, JPY and CNY besides USD and EUR; default screen (Market or Portfolio).
 > - **Navigation**: three tabs (Market, Portfolio, Settings), search from a button on Market, confirmation before exiting.
 > - **Fewer API calls**: price charts cached on the device, and only outdated prices refreshed.
 > - **Fixes**: price change of some periods cleared by opening a coin page, and other smaller issues.
@@ -50,14 +52,18 @@
 > you own, and use this app at your own risk (see the [license](#license): no warranty).
  
  ----
- 
+
+## Original README
+
+*The original project's README follows. Changes made by this fork are marked (fork).*
+
 Lightweight, fast and private cryptocurrencies monitor for Android 📱📈 No Ads, no trackers, just coins 💎
 
 ## Features
 
 - **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap). Search over 10.000 coins by name or symbol with the search button.
 - **Portfolio** *(fork, replaces Favourites)*: watch coins (amount 0) and track how much you own of each coin, its value and price change, and your profit and loss based on an optional average buy price. Sort by value, price change, name or a custom order, and see the value of your portfolio over time.
-- **Settings**: choose the tracking configuration you need: price change period, currency (USD, EUR, GBP, CHF, JPY, CNY), default screen and light, dark or system theme *(fork)*.
+- **Settings**: choose the tracking configuration you need: price change period, currency (USD, EUR, GBP, CHF, JPY, CNY), default screen and light, dark or system theme with a pure black (OLED) option *(fork)*.
 - **Privacy** *(fork)*: portfolio amounts are stored encrypted, an optional app lock asks for fingerprint, face or screen lock (with a choice of when to lock again), and app data is excluded from cloud backups.
 - **Backup** *(fork)*: export and import settings and portfolio as a password-protected file.
 
