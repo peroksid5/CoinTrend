@@ -16,10 +16,30 @@
 </div>
 
 > **This is an unofficial fork of [CoinTrend](https://github.com/CoinTrend/CoinTrend)** by the CoinTrend authors, licensed under GPL-3.0.
-> It replaces Favourites with a portfolio tracker with encrypted storage, and adds an app lock, password-protected backups, more currencies and a light theme.
-> See [CHANGELOG.md](./CHANGELOG.md) for all the changes. The original app is available on
-> [Google Play](https://play.google.com/store/apps/details?id=com.cointrend) and [F-Droid](https://f-droid.org/packages/com.cointrend/);
-> this fork is not published on app stores and must be [built from source](#building).
+> The original app is available on [Google Play](https://play.google.com/store/apps/details?id=com.cointrend)
+> and [F-Droid](https://f-droid.org/packages/com.cointrend/); this fork is not published on app stores
+> and must be [built from source](#building).
+>
+> **What this fork adds:**
+>
+> - **Portfolio** (replaces Favourites)
+>   - Record how much you own of each coin, with an optional average buy price; coins with amount 0 are watched, like the former favourites.
+>   - Total value, price change over the selected period (per coin and for the whole portfolio) and profit and loss.
+>   - Add coins from the + button or from a coin page (star to watch, wallet to set the amount).
+>   - Sort by value, price change, name or a custom order (long press and drag).
+>   - Chart of the portfolio value over time (today's amounts at past prices).
+> - **Privacy and security**
+>   - Amounts and buy prices stored encrypted (AES-256-GCM, key protected by the Android Keystore).
+>   - Optional app lock with fingerprint, face or screen lock, and a choice of when to lock again
+>     (immediately, 30 seconds, 1, 5 or 15 minutes); app content hidden in recent apps (Android 13+).
+>   - App data excluded from Google cloud backups and device-to-device transfers.
+> - **Backups**: export and import settings and portfolio as a password-protected file, with password manager support.
+> - **Settings**: light, dark or system theme; currencies GBP, CHF, JPY and CNY besides USD and EUR; default screen (Market or Portfolio).
+> - **Navigation**: three tabs (Market, Portfolio, Settings), search from a button on Market, confirmation before exiting.
+> - **Fewer API calls**: price charts cached on the device, and only outdated prices refreshed.
+> - **Fixes**: price change of some periods cleared by opening a coin page, and other smaller issues.
+>
+> See [CHANGELOG.md](./CHANGELOG.md) for the complete list.
 
 > [!WARNING]
 > **AI-assisted code.** The changes in this fork were largely written with an AI coding assistant
