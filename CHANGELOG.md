@@ -66,6 +66,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 ### Dependencies
 
 - Jetpack Compose UI and Foundation updated from 1.7.8 to 1.8.3 for autofill support.
+- The drag and drop library ComposeReorderable (no longer maintained, it crashes with Compose
+  1.8) is replaced by [Reorderable](https://github.com/Calvin-LL/Reorderable) 2.4.3.
 
 ### Security
 

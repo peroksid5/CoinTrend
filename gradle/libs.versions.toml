@@ -40,7 +40,8 @@ constraintlayout-compose = "1.1.1"
 navigation-reimagined-hilt = "1.5.0"
 glide-compose = "1.0.0-beta01"
 collections-immutable = "0.3.7"
-reorderable = "0.9.6"
+# Maintained successor of ComposeReorderable, which crashes with Compose 1.8
+reorderable = "2.4.3"
 datastore-preferences = "1.1.7"
 
 
@@ -91,7 +92,7 @@ collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-im
 accompanist-swiperefresh = { module = "com.google.accompanist:accompanist-swiperefresh", version.ref = "accompanist" }
 accompanist-placeholder = { module = "com.google.accompanist:accompanist-placeholder-material", version.ref = "accompanist" }
 
-reorderable = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderable" }
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 resultat = { module = "fr.haan.resultat:resultat", version.ref = "resultat" }
 
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger" }

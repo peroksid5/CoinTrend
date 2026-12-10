@@ -11,10 +11,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.shadow
 import com.cointrend.presentation.models.PortfolioSortUi
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorderAfterLongPress
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
+import androidx.compose.foundation.lazy.rememberLazyListState
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -105,18 +104,19 @@ fun PortfolioScreen(
     var showSortMenu by remember { mutableStateOf(false) }
     val isCustomOrder = viewModel.state.sort == PortfolioSortUi.Custom
 
-    val reorderableState = rememberReorderableLazyListState(
-        onMove = { from, to ->
-            val fromId = from.key as? String
-            val toId = to.key as? String
-            if (fromId != null && toId != null) {
-                viewModel.onHoldingMoved(fromCoinId = fromId, toCoinId = toId)
-            }
+    val lazyListState = rememberLazyListState()
+
+    // Only the coins are wrapped in ReorderableItem: the other items (summary, hints) can't be moved
+    val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
+        val fromId = from.key as? String
+        val toId = to.key as? String
+        if (fromId != null && toId != null) {
+            viewModel.onHoldingMoved(fromCoinId = fromId, toCoinId = toId)
         }
-    )
+    }
 
     val isDragging = remember {
-        derivedStateOf { reorderableState.draggingItemKey != null }
+        derivedStateOf { reorderableState.isAnyItemDragging }
     }
 
     DisposableEffect(key1 = null) {
@@ -195,17 +195,8 @@ fun PortfolioScreen(
         ) {
 
             LazyColumn(
-                modifier = Modifier
-                    .then(
-                        // In custom order the coins can be moved with a long press
-                        if (isCustomOrder) {
-                            Modifier
-                                .reorderable(reorderableState)
-                                .detectReorderAfterLongPress(reorderableState)
-                        } else Modifier
-                    )
-                    .fillMaxHeight(),
-                state = reorderableState.listState,
+                modifier = Modifier.fillMaxHeight(),
+                state = lazyListState,
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
@@ -264,7 +255,9 @@ fun PortfolioScreen(
                         HoldingItem(
                             modifier = Modifier
                                 .padding(horizontal = MainHorizontalPadding)
-                                .shadow(elevation = elevation.value, shape = MaterialTheme.shapes.large),
+                                .shadow(elevation = elevation.value, shape = MaterialTheme.shapes.large)
+                                // In custom order the coins can be moved with a long press
+                                .longPressDraggableHandle(enabled = isCustomOrder),
                             item = item,
                             onClick = {
                                 if (!isDragging.value) {
