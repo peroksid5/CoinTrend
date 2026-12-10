@@ -14,7 +14,11 @@ enum class Ordering {
 enum class Currency {
     USD,
     EUR,
-    BTC
+    BTC,
+    JPY,
+    CNY,
+    CHF,
+    GBP
 }
 
 enum class TimeRange {
@@ -30,4 +34,11 @@ enum class ThemeMode {
     System,
     Light,
     Dark
+}
+
+/** Tab shown when the app is opened. */
+enum class StartScreen {
+    Market,
+    Favourites,
+    Portfolio
 }

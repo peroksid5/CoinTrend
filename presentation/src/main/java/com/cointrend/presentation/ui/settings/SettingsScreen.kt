@@ -126,6 +126,78 @@ fun SettingsScreen(
 
             item {
                 SectionTitle(
+                    title = "Default Screen",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .background(
+                            color = CoinTrendTheme.colors.cardBackground,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .selectableGroup(),
+                ) {
+
+                    val startScreenOptions = viewModel.state.startScreenOptions
+
+                    startScreenOptions.forEachIndexed { index, item ->
+                        SectionSettingItem(
+                            modifier = Modifier.selectable(
+                                selected = item == viewModel.state.selectedStartScreen,
+                                onClick = { viewModel.onStartScreenSelected(startScreenUi = item) },
+                                role = Role.RadioButton
+                            ),
+                            name = item.uiString,
+                            selected = item == viewModel.state.selectedStartScreen,
+                            showDivider = index != startScreenOptions.lastIndex
+                        )
+                    }
+                }
+            }
+
+            item {
+                SectionTitle(
+                    title = "Currency",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .background(
+                            color = CoinTrendTheme.colors.cardBackground,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .selectableGroup(),
+                ) {
+
+                    val currencyOptions = viewModel.state.currencyOptions
+
+                    currencyOptions.forEachIndexed { index, item ->
+                        SectionSettingItem(
+                            modifier = Modifier.selectable(
+                                selected = item == viewModel.state.selectedCurrency,
+                                onClick = { viewModel.onCurrencySelected(currencyUi = item) },
+                                role = Role.RadioButton
+                            ),
+                            name = item.uiString,
+                            selected = item == viewModel.state.selectedCurrency,
+                            showDivider = index != currencyOptions.lastIndex
+                        )
+                    }
+                }
+            }
+
+            item {
+                SectionTitle(
                     title = "Appearance",
                     modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
                 )

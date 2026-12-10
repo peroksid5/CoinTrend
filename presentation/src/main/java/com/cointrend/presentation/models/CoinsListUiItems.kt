@@ -39,7 +39,9 @@ data class HoldingUiItem(
     val price: String,
     val profitAndLoss: String?, // null when the buy price is not available
     val profitAndLossPercentage: String?,
-    val trendColor: Color,
+    val trendColor: Color, // Color of the P&L
+    val periodChangePercentage: String, // Price change over the period selected in the settings
+    val periodTrendColor: Color,
     val isMarketDataMissing: Boolean
 )
 
@@ -47,7 +49,11 @@ data class PortfolioSummaryUiData(
     val totalValue: String,
     val profitAndLoss: String?,
     val profitAndLossPercentage: String?,
-    val trendColor: Color,
+    val trendColor: Color, // Color of the P&L
+    val periodChange: String?,
+    val periodChangePercentage: String?,
+    val periodTrendColor: Color,
+    val periodLabel: String, // e.g. "24h"
     val note: String? // Explains when some holdings are not counted in the P&L
 )
 

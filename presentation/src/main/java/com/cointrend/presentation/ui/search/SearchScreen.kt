@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.cointrend.presentation.commoncomposables.CoinItem
 import com.cointrend.presentation.commoncomposables.LoadingItem
 import com.cointrend.presentation.models.COINS_LIST_SCREEN_KEY
+import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.models.SearchUiState
 import dev.olshevski.navigation.reimagined.NavController
@@ -53,8 +54,6 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel()
 ) {
 
-    val focusManager = LocalFocusManager.current
-
     val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
@@ -62,135 +61,159 @@ fun SearchScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
 
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { focusManager.clearFocus() },
-                        onPress = { focusManager.clearFocus() },
-                        onLongPress = { focusManager.clearFocus() },
-                        onDoubleTap = { focusManager.clearFocus() }
+        SearchContent(
+            modifier = Modifier.padding(padding),
+            viewModel = viewModel,
+            snackbarHostState = snackbarHostState,
+            onCoinClick = {
+                navController.navigate(
+                    Screen.CoinDetail(
+                        coinDetailMainData = it
                     )
-                }
-        ) {
-
-            TextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 8.dp, top = 24.dp, bottom = 16.dp, start = 8.dp),
-                value = viewModel.searchTextFieldState.text,
-                onValueChange = {
-                    viewModel.onSearchValueChanged(text = it)
-                },
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    imeAction = ImeAction.Done,
-                    autoCorrectEnabled = false,
-                    capitalization = KeyboardCapitalization.None
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        focusManager.clearFocus()
-                    }
-                ),
-                singleLine = true,
-                maxLines = 1,
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = CoinTrendTheme.colors.secondaryText
-                    )
-
-                },
-                trailingIcon = {
-                    if (viewModel.searchTextFieldState.isTrailingIconVisible) {
-                        IconButton(onClick = { viewModel.onSearchValueChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Cancel,
-                                contentDescription = "Cancel",
-                                tint = CoinTrendTheme.colors.secondaryText
-                            )
-                        }
-                    }
-                },
-                textStyle = TextStyle(
-                    color = CoinTrendTheme.colors.primaryText
-                ),
-                placeholder = {
-                    Text(
-                        color = CoinTrendTheme.colors.secondaryText,
-                        text = viewModel.searchTextFieldState.placeholderText
-                    )
-                },
-                shape = MaterialTheme.shapes.large,
-                colors = TextFieldDefaults.colors(
-                    cursorColor = CoinTrendTheme.colors.primaryText,
-                    //containerColor = CoinTrendTheme.colors.selectedChip,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
                 )
+            }
+        )
+    }
+
+}
+
+
+/**
+ * Search field and results list. Used by the Search screen and by the
+ * screen for adding a coin to the portfolio, with a different [onCoinClick].
+ */
+@Composable
+fun SearchContent(
+    modifier: Modifier = Modifier,
+    viewModel: SearchViewModel,
+    snackbarHostState: SnackbarHostState,
+    onCoinClick: (CoinUiItem) -> Unit
+) {
+
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { focusManager.clearFocus() },
+                    onPress = { focusManager.clearFocus() },
+                    onLongPress = { focusManager.clearFocus() },
+                    onDoubleTap = { focusManager.clearFocus() }
+                )
+            }
+    ) {
+
+        TextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp, top = 24.dp, bottom = 16.dp, start = 8.dp),
+            value = viewModel.searchTextFieldState.text,
+            onValueChange = {
+                viewModel.onSearchValueChanged(text = it)
+            },
+            keyboardOptions = KeyboardOptions.Default.copy(
+                imeAction = ImeAction.Done,
+                autoCorrectEnabled = false,
+                capitalization = KeyboardCapitalization.None
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    focusManager.clearFocus()
+                }
+            ),
+            singleLine = true,
+            maxLines = 1,
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = CoinTrendTheme.colors.secondaryText
+                )
+
+            },
+            trailingIcon = {
+                if (viewModel.searchTextFieldState.isTrailingIconVisible) {
+                    IconButton(onClick = { viewModel.onSearchValueChanged("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Cancel,
+                            contentDescription = "Cancel",
+                            tint = CoinTrendTheme.colors.secondaryText
+                        )
+                    }
+                }
+            },
+            textStyle = TextStyle(
+                color = CoinTrendTheme.colors.primaryText
+            ),
+            placeholder = {
+                Text(
+                    color = CoinTrendTheme.colors.secondaryText,
+                    text = viewModel.searchTextFieldState.placeholderText
+                )
+            },
+            shape = MaterialTheme.shapes.large,
+            colors = TextFieldDefaults.colors(
+                cursorColor = CoinTrendTheme.colors.primaryText,
+                //containerColor = CoinTrendTheme.colors.selectedChip,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
             )
+        )
 
-            when(val state = viewModel.searchUiState) {
-                is SearchUiState.Success -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+        when(val state = viewModel.searchUiState) {
+            is SearchUiState.Success -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        Spacer(modifier = Modifier.size(8.dp))
+                    }
+
+                    state.coins.forEach {
                         item {
-                            Spacer(modifier = Modifier.size(8.dp))
-                        }
-
-                        state.coins.forEach {
-                            item {
-                                CoinItem(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    item = { it },
-                                    sharedElementScreenKey = { COINS_LIST_SCREEN_KEY },
-                                ) {
-                                    navController.navigate(
-                                        Screen.CoinDetail(
-                                            coinDetailMainData = it
-                                        )
-                                    )
-                                }
+                            CoinItem(
+                                modifier = Modifier.fillMaxWidth(),
+                                item = { it },
+                                sharedElementScreenKey = { COINS_LIST_SCREEN_KEY },
+                            ) {
+                                onCoinClick(it)
                             }
                         }
-
-                        item {
-                            Spacer(modifier = Modifier.size(32.dp))
-                        }
                     }
-                }
 
-                is SearchUiState.Error -> {
-                    LaunchedEffect(key1 = snackbarHostState) {
-
-                        val result = snackbarHostState.showSnackbar(
-                            message = state.message,
-                            actionLabel = "Retry",
-                            withDismissAction = true,
-                            duration = SnackbarDuration.Indefinite
-                        )
-
-                        if (result == SnackbarResult.ActionPerformed) {
-                            viewModel.onRetryClick()
-                        }
-
+                    item {
+                        Spacer(modifier = Modifier.size(32.dp))
                     }
-                }
-                is SearchUiState.Loading -> {
-                    LoadingItem(modifier = Modifier.fillMaxSize())
                 }
             }
 
+            is SearchUiState.Error -> {
+                LaunchedEffect(key1 = snackbarHostState) {
 
+                    val result = snackbarHostState.showSnackbar(
+                        message = state.message,
+                        actionLabel = "Retry",
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Indefinite
+                    )
 
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.onRetryClick()
+                    }
+
+                }
+            }
+            is SearchUiState.Loading -> {
+                LoadingItem(modifier = Modifier.fillMaxSize())
+            }
         }
+
+
 
     }
 

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cointrend.domain.features.app.AppRepository
+import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -21,6 +22,7 @@ class DataStoreAppRepository @Inject constructor(
 
     private val isPlayStoreReviewAlertAlreadyShown = booleanPreferencesKey("IS_PLAY_STORE_REVIEW_ALREADY_SHOWN_KEY")
     private val themeModeKey = stringPreferencesKey("THEME_MODE_KEY")
+    private val startScreenKey = stringPreferencesKey("START_SCREEN_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -56,8 +58,27 @@ class DataStoreAppRepository @Inject constructor(
         }
     }
 
+    override fun getStartScreenFlow(): Flow<StartScreen> {
+        return preferencesDataStore.data
+            .map { preferences ->
+                StartScreen.entries.firstOrNull { it.name == preferences[startScreenKey] } ?: DEFAULT_START_SCREEN
+            }
+            .catch {
+                Timber.e("getStartScreenFlow ERROR: $it")
+                emit(DEFAULT_START_SCREEN)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setStartScreen(startScreen: StartScreen) {
+        preferencesDataStore.edit {
+            it[startScreenKey] = startScreen.name
+        }
+    }
+
     companion object {
         val DEFAULT_THEME_MODE = ThemeMode.System
+        val DEFAULT_START_SCREEN = StartScreen.Market
     }
 
 }

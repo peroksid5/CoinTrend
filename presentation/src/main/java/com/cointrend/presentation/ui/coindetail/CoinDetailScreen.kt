@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import com.cointrend.presentation.R
 import com.cointrend.presentation.commoncomposables.CoinIcon
+import com.cointrend.presentation.commoncomposables.HoldingDialog
 import com.cointrend.presentation.commoncomposables.LoadingItem
 import com.cointrend.presentation.commoncomposables.SectionTitle
 import com.cointrend.presentation.customcomposables.LineChart
@@ -103,6 +104,7 @@ fun CoinDetailScreen(
 
     if (showHoldingDialog) {
         HoldingDialog(
+            coinName = coinDetailMainUiData.name,
             coinSymbol = coinDetailMainUiData.symbol.uppercase(),
             currencyLabel = viewModel.state.currencyLabel,
             holding = viewModel.state.holding,
@@ -530,99 +532,4 @@ fun Price(state: CoinMarketDataState) {
             )
         }
     }
-}
-
-
-@Composable
-private fun HoldingDialog(
-    coinSymbol: String,
-    currencyLabel: String,
-    holding: HoldingDetailUiData?,
-    onSave: (amount: String, averageBuyPrice: String) -> Boolean,
-    onRemove: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    var amount by rememberSaveable { mutableStateOf(holding?.amount.orEmpty()) }
-    var averageBuyPrice by rememberSaveable { mutableStateOf(holding?.averageBuyPrice.orEmpty()) }
-    var showError by rememberSaveable { mutableStateOf(false) }
-
-    val supportingMessage = when {
-        showError -> "Please enter valid positive numbers."
-        holding?.buyPriceInOtherCurrency == true -> "Your previous buy price was in another currency."
-        else -> null
-    }
-
-    // The Material primary color matches the background in this app's themes,
-    // so the focused state uses the text color to stay visible.
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = CoinTrendTheme.colors.primaryText,
-        focusedLabelColor = CoinTrendTheme.colors.primaryText,
-        cursorColor = CoinTrendTheme.colors.primaryText
-    )
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = if (holding != null) "Edit holding" else "Add to portfolio") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = {
-                        amount = it
-                        showError = false
-                    },
-                    label = { Text("Amount ($coinSymbol)") },
-                    singleLine = true,
-                    isError = showError,
-                    colors = textFieldColors,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Next
-                    )
-                )
-
-                OutlinedTextField(
-                    value = averageBuyPrice,
-                    onValueChange = {
-                        averageBuyPrice = it
-                        showError = false
-                    },
-                    label = { Text("Average buy price ($currencyLabel, optional)") },
-                    singleLine = true,
-                    isError = showError,
-                    colors = textFieldColors,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done
-                    ),
-                    supportingText = if (supportingMessage != null) {
-                        { Text(supportingMessage) }
-                    } else null
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (!onSave(amount, averageBuyPrice)) {
-                        showError = true
-                    }
-                }
-            ) {
-                Text(text = "Save", color = CoinTrendTheme.colors.primaryText)
-            }
-        },
-        dismissButton = {
-            Row {
-                if (holding != null) {
-                    TextButton(onClick = onRemove) {
-                        Text(text = "Remove", color = CoinTrendTheme.colors.secondaryText)
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
-                }
-            }
-        }
-    )
 }

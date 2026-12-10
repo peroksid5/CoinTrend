@@ -34,6 +34,27 @@ data class HoldingWithMarketData(
      * Total cost of the holding in [currency]. It is null if the buy price is missing
      * or if it was saved in a different currency, as it couldn't be compared with the current value.
      */
+    /**
+     * Change of the holding value over the price change period selected in the settings,
+     * computed from the coin price change percentage. Null if not available.
+     */
+    val periodChange: Double?
+        get() {
+            val value = currentValue ?: return null
+            val startValue = periodStartValue ?: return null
+            return value - startValue
+        }
+
+    /** Value of the holding at the beginning of the price change period. */
+    val periodStartValue: Double?
+        get() {
+            val value = currentValue ?: return null
+            val percentage = coin.marketData?.priceChangePercentage ?: return null
+            val factor = 1 + percentage / 100
+            if (factor <= 0.0) return null
+            return value / factor
+        }
+
     fun costBasis(currency: Currency): Double? {
         return if (averageBuyPrice != null && buyPriceCurrency == currency) {
             averageBuyPrice * amount
@@ -70,7 +91,10 @@ data class PortfolioSummary(
     /** P&L computed only on the holdings that have a comparable cost basis. */
     val profitAndLoss: Double?,
     val profitAndLossPercentage: Double?,
-    val hasHoldingsWithoutCostBasis: Boolean
+    val hasHoldingsWithoutCostBasis: Boolean,
+    /** Change of the total value over the price change period selected in the settings. */
+    val periodChange: Double?,
+    val periodChangePercentage: Double?
 )
 
 fun PortfolioData.summary(currency: Currency): PortfolioSummary {
@@ -92,8 +116,19 @@ fun PortfolioData.summary(currency: Currency): PortfolioSummary {
         profitAndLoss / totalCost * 100
     } else null
 
+    val holdingsWithPeriodChange = holdings.filter { it.periodStartValue != null }
+    val periodStartValue = holdingsWithPeriodChange.sumOf { it.periodStartValue ?: 0.0 }
+    val periodChange = if (holdingsWithPeriodChange.isNotEmpty()) {
+        holdingsWithPeriodChange.sumOf { it.periodChange ?: 0.0 }
+    } else null
+    val periodChangePercentage = if (periodChange != null && periodStartValue != 0.0) {
+        periodChange / periodStartValue * 100
+    } else null
+
     return PortfolioSummary(
         totalValue = totalValue,
+        periodChange = periodChange,
+        periodChangePercentage = periodChangePercentage,
         totalCost = totalCost,
         profitAndLoss = profitAndLoss,
         profitAndLossPercentage = profitAndLossPercentage,

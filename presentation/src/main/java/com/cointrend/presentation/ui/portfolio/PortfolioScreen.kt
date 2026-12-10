@@ -2,6 +2,14 @@ package com.cointrend.presentation.ui.portfolio
 
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import com.cointrend.presentation.commoncomposables.PriceChangeBox
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -86,6 +94,19 @@ fun PortfolioScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { navController.navigate(Screen.AddHolding) },
+                shape = CircleShape,
+                containerColor = CoinTrendTheme.colors.primaryText,
+                contentColor = CoinTrendTheme.colors.background
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add a coin to the portfolio"
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(id = BottomNavigationItem.Portfolio.title)) },
@@ -113,7 +134,7 @@ fun PortfolioScreen(
                     top = innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                    bottom = 32.dp
+                    bottom = 96.dp // Space for the add button
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -194,15 +215,39 @@ private fun PortfolioSummaryCard(
                 color = CoinTrendTheme.colors.secondaryText
             )
 
-            Text(
-                text = summary.totalValue,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = summary.totalValue,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                if (summary.periodChangePercentage != null) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        PriceChangeBox(
+                            text = summary.periodChangePercentage,
+                            color = summary.periodTrendColor,
+                            width = 80.dp
+                        )
+                        Text(
+                            text = listOfNotNull(summary.periodChange, summary.periodLabel).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CoinTrendTheme.colors.secondaryText,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
 
             if (summary.profitAndLoss != null) {
                 Text(
-                    text = listOfNotNull(
+                    text = "P&L " + listOfNotNull(
                         summary.profitAndLoss,
                         summary.profitAndLossPercentage?.let { "($it)" }
                     ).joinToString(" "),
@@ -224,6 +269,10 @@ private fun PortfolioSummaryCard(
     }
 }
 
+/**
+ * Same layout as the coins in the Market list: name and amount on the left,
+ * value and price change box on the right, plus the P&L when a buy price is available.
+ */
 @Composable
 private fun HoldingItem(
     modifier: Modifier = Modifier,
@@ -261,12 +310,30 @@ private fun HoldingItem(
                     text = item.amount,
                     style = MaterialTheme.typography.bodyMedium,
                     color = CoinTrendTheme.colors.secondaryText,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                val pnlText = listOfNotNull(
+                    item.profitAndLoss,
+                    item.profitAndLossPercentage?.let { "($it)" }
+                ).joinToString(" ")
+
+                if (pnlText.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier.shimmer(visible = item.isMarketDataMissing),
+                        text = "P&L $pnlText",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = item.trendColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Column(
+                modifier = Modifier.width(IntrinsicSize.Max),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -277,17 +344,12 @@ private fun HoldingItem(
                     maxLines = 1
                 )
 
-                val pnlText = listOfNotNull(
-                    item.profitAndLoss,
-                    item.profitAndLossPercentage?.let { "($it)" }
-                ).joinToString(" ")
+                Spacer(modifier = Modifier.padding(1.dp))
 
-                Text(
+                PriceChangeBox(
                     modifier = Modifier.shimmer(visible = item.isMarketDataMissing),
-                    text = pnlText.ifEmpty { "@ ${item.price}" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (pnlText.isEmpty()) CoinTrendTheme.colors.secondaryText else item.trendColor,
-                    maxLines = 1
+                    text = item.periodChangePercentage,
+                    color = item.periodTrendColor
                 )
             }
         }
@@ -311,7 +373,7 @@ private fun EmptyPortfolioMessage() {
             textAlign = TextAlign.Center
         )
         Text(
-            text = "Open a coin and tap the wallet icon to add how much you own.",
+            text = "Tap the + button to add a coin, or tap the wallet icon on any coin page.",
             style = MaterialTheme.typography.bodyMedium,
             color = CoinTrendTheme.colors.secondaryText,
             textAlign = TextAlign.Center

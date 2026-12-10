@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.R
@@ -71,6 +73,28 @@ enum class BottomNavigationItem(
         title = R.string.settings
     )
 
+}
+
+/** Currencies offered in the settings. BTC is supported by the app but not offered. */
+enum class SettingsCurrencyUi(
+    val currency: Currency,
+    val uiString: String
+) {
+    USD(Currency.USD, "US Dollar (USD)"),
+    EUR(Currency.EUR, "Euro (EUR)"),
+    GBP(Currency.GBP, "British Pound (GBP)"),
+    CHF(Currency.CHF, "Swiss Franc (CHF)"),
+    JPY(Currency.JPY, "Japanese Yen (JPY)"),
+    CNY(Currency.CNY, "Chinese Yuan (CNY)")
+}
+
+enum class SettingsStartScreenUi(
+    val startScreen: StartScreen,
+    val uiString: String
+) {
+    Market(StartScreen.Market, "Market"),
+    Favourites(StartScreen.Favourites, "Favourites"),
+    Portfolio(StartScreen.Portfolio, "Portfolio")
 }
 
 enum class SettingsThemeModeUi(

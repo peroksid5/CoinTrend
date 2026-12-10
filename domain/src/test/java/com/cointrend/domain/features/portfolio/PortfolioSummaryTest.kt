@@ -89,6 +89,35 @@ class PortfolioSummaryTest {
     }
 
 
+    @Test
+    fun `summary computes the period change from the coins price change percentage`() {
+        val data = portfolio(
+            // Value 150, was 100 at the start of the period (+50%)
+            holding(price = 150.0, amount = 1.0, buyPrice = null, currency = null, priceChangePercentage = 50.0),
+            // Value 100, was 200 at the start of the period (-50%)
+            holding(price = 50.0, amount = 2.0, buyPrice = null, currency = null, priceChangePercentage = -50.0),
+            // No price change available: excluded from the period change
+            holding(price = 10.0, amount = 1.0, buyPrice = null, currency = null, priceChangePercentage = null)
+        )
+
+        val summary = data.summary(Currency.USD)
+
+        expectThat(summary.totalValue).isEqualTo(260.0)
+        expectThat(summary.periodChange).isEqualTo(-50.0)
+        expectThat(summary.periodChangePercentage).isEqualTo(-50.0 / 300.0 * 100)
+    }
+
+    @Test
+    fun `summary has no period change when no coin has a price change percentage`() {
+        val summary = portfolio(
+            holding(price = 10.0, amount = 1.0, buyPrice = null, currency = null)
+        ).summary(Currency.USD)
+
+        expectThat(summary.periodChange).isNull()
+        expectThat(summary.periodChangePercentage).isNull()
+    }
+
+
     private var idCounter = 0
 
     private fun portfolio(vararg holdings: HoldingWithMarketData) = PortfolioData(
@@ -100,7 +129,8 @@ class PortfolioSummaryTest {
         price: Double?,
         amount: Double,
         buyPrice: Double?,
-        currency: Currency?
+        currency: Currency?,
+        priceChangePercentage: Double? = null
     ): HoldingWithMarketData {
         val id = "coin${idCounter++}"
         return HoldingWithMarketData(
@@ -109,7 +139,7 @@ class PortfolioSummaryTest {
                 name = id,
                 symbol = id,
                 image = "",
-                marketData = price?.let { marketData(it) },
+                marketData = price?.let { marketData(it, priceChangePercentage) },
                 rank = null
             ),
             amount = amount,
@@ -118,7 +148,7 @@ class PortfolioSummaryTest {
         )
     }
 
-    private fun marketData(price: Double) = CoinMarketData(
+    private fun marketData(price: Double, priceChangePercentage: Double?) = CoinMarketData(
         price = price,
         marketCapRank = null,
         marketCap = null,
@@ -135,7 +165,7 @@ class PortfolioSummaryTest {
         atl = null,
         atlChangePercentage = null,
         atlDate = null,
-        priceChangePercentage = null,
+        priceChangePercentage = priceChangePercentage,
         sparklineData = null,
         remoteLastUpdate = null,
         lastUpdate = LocalDateTime.now()

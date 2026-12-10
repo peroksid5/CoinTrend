@@ -6,6 +6,10 @@ import kotlinx.collections.immutable.ImmutableList
 data class SettingsState(
     val priceChangePeriodOptions: ImmutableList<SettingsPriceChangePeriodUi>,
     val selectedPriceChangePeriod: SettingsPriceChangePeriodUi?,
+    val startScreenOptions: ImmutableList<SettingsStartScreenUi>,
+    val selectedStartScreen: SettingsStartScreenUi?,
+    val currencyOptions: ImmutableList<SettingsCurrencyUi>,
+    val selectedCurrency: SettingsCurrencyUi?,
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,
     val selectedThemeMode: SettingsThemeModeUi?
 )

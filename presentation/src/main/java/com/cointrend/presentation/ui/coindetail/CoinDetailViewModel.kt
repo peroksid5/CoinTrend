@@ -25,6 +25,7 @@ import com.cointrend.presentation.models.CoinMarketDataState
 import com.cointrend.presentation.models.CoinMarketUiData
 import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.models.HoldingDetailUiData
+import com.cointrend.presentation.commoncomposables.parseDecimalInput
 import com.cointrend.presentation.models.MarketChartTimeRangeUi
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -250,13 +251,13 @@ class CoinDetailViewModel @Inject constructor(
      * so that the UI can keep the dialog open.
      */
     fun onSaveHolding(amountText: String, averageBuyPriceText: String): Boolean {
-        val amount = parseDecimal(amountText) ?: return false
+        val amount = parseDecimalInput(amountText) ?: return false
         if (amount < 0.0) return false
 
         val averageBuyPrice = if (averageBuyPriceText.isBlank()) {
             null
         } else {
-            parseDecimal(averageBuyPriceText)?.takeIf { it >= 0.0 } ?: return false
+            parseDecimalInput(averageBuyPriceText)?.takeIf { it >= 0.0 } ?: return false
         }
 
         viewModelScope.launch {
@@ -306,18 +307,6 @@ class CoinDetailViewModel @Inject constructor(
                 Timber.e("Cannot retrieve holding: $it")
             }
         }
-    }
-
-    private fun parseDecimal(text: String): Double? {
-        val trimmed = text.trim()
-        // Accepts both "1234.5" and "1234,5". If both separators are present,
-        // commas are considered thousands separators (e.g. "1,234.5").
-        val normalized = if (trimmed.contains('.') && trimmed.contains(',')) {
-            trimmed.replace(",", "")
-        } else {
-            trimmed.replace(',', '.')
-        }
-        return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 
 }

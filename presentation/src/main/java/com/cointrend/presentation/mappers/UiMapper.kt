@@ -15,6 +15,7 @@ import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinMarketData
 import com.cointrend.domain.models.CoinWithMarketData
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
 import com.cointrend.presentation.di.DateAndTimeFormatter
 import com.cointrend.presentation.di.DateOnlyFormatter
@@ -138,6 +139,10 @@ class UiMapper @Inject constructor(
                 profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency(),
                 profitAndLossPercentage = summary.profitAndLossPercentage?.formatToPercentage(numberFormatter),
                 trendColor = summary.profitAndLoss?.correspondingTrendColor().orNeutral(),
+                periodChange = summary.periodChange?.toSignedFormattedCurrency(),
+                periodChangePercentage = summary.periodChangePercentage?.formatToPercentage(numberFormatter),
+                periodTrendColor = summary.periodChangePercentage?.correspondingTrendColor().orNeutral(),
+                periodLabel = mapPeriodLabel(settingsConfiguration.getDefaultTimeRange()),
                 note = note
             ),
             holdings = portfolioData.holdings
@@ -174,8 +179,23 @@ class UiMapper @Inject constructor(
             profitAndLoss = pnl?.toSignedFormattedCurrency(),
             profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.formatToPercentage(numberFormatter),
             trendColor = pnl?.correspondingTrendColor().orNeutral(),
+            periodChangePercentage = holding.coin.marketData?.priceChangePercentage
+                ?.formatToPercentage(numberFormatter).orNA(),
+            periodTrendColor = holding.coin.marketData?.priceChangePercentage
+                ?.correspondingTrendColor().orNeutral(),
             isMarketDataMissing = holding.coin.marketData == null
         )
+    }
+
+    private fun mapPeriodLabel(timeRange: TimeRange): String {
+        return when (timeRange) {
+            TimeRange.Day -> "24h"
+            TimeRange.Week -> "7d"
+            TimeRange.Month -> "30d"
+            TimeRange.SixMonths -> "6m"
+            TimeRange.Year -> "1y"
+            TimeRange.Max -> "all time"
+        }
     }
 
     /** Formats a coin amount with up to 8 decimals and without trailing zeros, e.g. 0.25 */
@@ -336,6 +356,10 @@ class UiMapper @Inject constructor(
             Currency.USD -> "$"
             Currency.EUR -> "€"
             Currency.BTC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
+            Currency.JPY -> "¥"
+            Currency.CNY -> "CN¥"
+            Currency.CHF -> "CHF "
+            Currency.GBP -> "£"
         }
 
         val formattedCurrency = number.formatToCurrency(

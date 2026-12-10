@@ -25,7 +25,10 @@ class CoinGeckoCoinMarketDataRemoteDataSource @Inject constructor(
                 coinGeckoApiService.getCoinsMarkets(
                     currency = mapper.mapCurrencyToCoinGeckoApiValue(currency),
                     includeSparkline7dData = true,
-                    priceChangePercentageIntervals = "7d",
+                    // All the intervals are requested because the mapper picks the one of the
+                    // price change period selected in the settings. Requesting only 7d left the
+                    // price change empty for the 30d, 200d and 1y periods.
+                    priceChangePercentageIntervals = ALL_PRICE_CHANGE_INTERVALS,
                     coinIds = coinId
                 ).first()
             }
@@ -65,3 +68,5 @@ class CoinGeckoCoinMarketDataRemoteDataSource @Inject constructor(
     }
 
 }
+
+private const val ALL_PRICE_CHANGE_INTERVALS = "24h,7d,30d,200d,1y"

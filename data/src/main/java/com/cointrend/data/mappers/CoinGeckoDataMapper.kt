@@ -179,6 +179,10 @@ class CoinGeckoDataMapper @Inject constructor(
             Currency.USD -> "usd"
             Currency.EUR -> "eur"
             Currency.BTC -> "btc"
+            Currency.JPY -> "jpy"
+            Currency.CNY -> "cny"
+            Currency.CHF -> "chf"
+            Currency.GBP -> "gbp"
         }
     }
 

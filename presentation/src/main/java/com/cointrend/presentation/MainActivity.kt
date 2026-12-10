@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import com.cointrend.presentation.ui.coinslist.CoinsListScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListViewModel
 import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsScreen
 import com.cointrend.presentation.ui.portfolio.PortfolioScreen
+import com.cointrend.presentation.ui.addholding.AddHoldingScreen
 import com.cointrend.presentation.ui.search.SearchScreen
 import com.cointrend.presentation.ui.settings.SettingsScreen
 import com.github.davidepanidev.androidextensions.views.openAppInPlayStore
@@ -125,7 +127,11 @@ class MainActivity : ComponentActivity() {
             CoinTrendTheme(darkTheme = darkTheme) {
 
                 val navController = rememberNavController<Screen>(
-                    startDestination = Screen.CoinsList
+                    startDestination = when (viewModel.startScreen) {
+                        StartScreen.Market -> Screen.CoinsList
+                        StartScreen.Favourites -> Screen.FavouriteCoinsList
+                        StartScreen.Portfolio -> Screen.Portfolio
+                    }
                 )
 
                 NavBackHandler(navController)
@@ -219,6 +225,10 @@ class MainActivity : ComponentActivity() {
                                             navController = navController,
                                             viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
                                         )
+                                    }
+
+                                    is Screen.AddHolding -> {
+                                        AddHoldingScreen(navController = navController)
                                     }
 
                                     is Screen.CoinDetail -> {

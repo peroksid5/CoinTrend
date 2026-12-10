@@ -15,6 +15,9 @@ sealed interface Screen : Parcelable {
     data object Portfolio : Screen
 
     @Parcelize
+    data object AddHolding : Screen
+
+    @Parcelize
     data object Search : Screen
 
     @Parcelize
