@@ -1,5 +1,7 @@
 package com.cointrend.presentation.ui.settings
 
+import android.content.ContentResolver
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +11,12 @@ import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.SetStartScreenUseCase
 import com.cointrend.domain.features.app.SetThemeModeUseCase
+import com.cointrend.domain.features.backup.ExportBackupUseCase
+import com.cointrend.domain.features.backup.ImportBackupUseCase
+import com.cointrend.domain.features.backup.InvalidBackupFileException
+import com.cointrend.domain.features.backup.WrongBackupPasswordException
+import com.cointrend.domain.features.security.GetAppLockEnabledFlowUseCase
+import com.cointrend.domain.features.security.SetAppLockEnabledUseCase
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
 import com.cointrend.domain.features.settings.SetCurrencyUseCase
 import com.cointrend.domain.features.settings.SetDefaultTimeRangeUseCase
@@ -26,6 +34,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -38,6 +48,10 @@ class SettingsViewModel @Inject constructor(
     private val setThemeModeUseCase: SetThemeModeUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     private val setStartScreenUseCase: SetStartScreenUseCase,
+    private val getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
+    private val setAppLockEnabledUseCase: SetAppLockEnabledUseCase,
+    private val exportBackupUseCase: ExportBackupUseCase,
+    private val importBackupUseCase: ImportBackupUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
 
@@ -50,7 +64,10 @@ class SettingsViewModel @Inject constructor(
             currencyOptions = SettingsCurrencyUi.entries.toImmutableList(),
             selectedCurrency = null,
             themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
-            selectedThemeMode = null
+            selectedThemeMode = null,
+            isAppLockEnabled = false,
+            isWorking = false,
+            message = null
         )
     )
     private set
@@ -58,12 +75,17 @@ class SettingsViewModel @Inject constructor(
     private var settingsConfigurationFlowJob: Job? = null
     private var themeModeFlowJob: Job? = null
     private var startScreenFlowJob: Job? = null
+    private var appLockFlowJob: Job? = null
+
+    /** Password chosen for the export, kept until the file is created. */
+    private var pendingExportPassword: CharArray? = null
 
 
     fun init() {
         initSettingsFlowCollection()
         initThemeModeFlowCollection()
         initStartScreenFlowCollection()
+        initAppLockFlowCollection()
     }
 
     fun onDispose() {
@@ -72,6 +94,127 @@ class SettingsViewModel @Inject constructor(
         themeModeFlowJob = null
         startScreenFlowJob?.cancel()
         startScreenFlowJob = null
+        appLockFlowJob?.cancel()
+        appLockFlowJob = null
+    }
+
+    private fun initAppLockFlowCollection() {
+        appLockFlowJob?.cancel()
+
+        appLockFlowJob = getAppLockEnabledFlowUseCase()
+            .onEach { state = state.copy(isAppLockEnabled = it) }
+            .catch { Timber.e("getAppLockEnabledFlowUseCase ERROR: $it") }
+            .launchIn(viewModelScope)
+    }
+
+    /** Called after a successful system authentication. */
+    fun onAppLockAuthenticated(enable: Boolean) {
+        viewModelScope.launch {
+            setAppLockEnabledUseCase(enabled = enable).onSuccess {
+                showMessage(
+                    if (enable) {
+                        "App lock is on. CoinTrend will ask to unlock when opened, and after one minute in background."
+                    } else {
+                        "App lock is off."
+                    }
+                )
+            }.onFailure {
+                Timber.e("setAppLockEnabledUseCase ERROR: $it")
+                showMessage("The app lock couldn't be changed. Check that a screen lock is set, then try again.")
+            }
+        }
+    }
+
+    fun showMessage(message: String) {
+        state = state.copy(message = message)
+    }
+
+    fun onMessageDismissed() {
+        state = state.copy(message = null)
+    }
+
+    fun onExportPasswordChosen(password: CharArray) {
+        pendingExportPassword?.fill(' ')
+        pendingExportPassword = password
+    }
+
+    /** Called with the file chosen by the user, or null if the file selection was cancelled. */
+    fun onExportFileCreated(uri: Uri?, contentResolver: ContentResolver) {
+        val password = pendingExportPassword ?: return
+        pendingExportPassword = null
+
+        if (uri == null) {
+            password.fill(' ')
+            return
+        }
+
+        viewModelScope.launch {
+            state = state.copy(isWorking = true)
+
+            val result = exportBackupUseCase(password).mapCatching { bytes ->
+                withContext(Dispatchers.IO) {
+                    val outputStream = contentResolver.openOutputStream(uri)
+                        ?: throw IllegalStateException("The file can't be written")
+                    outputStream.use { it.write(bytes) }
+                }
+            }
+
+            password.fill(' ')
+
+            state = state.copy(
+                isWorking = false,
+                message = result.fold(
+                    onSuccess = { "Backup saved. Keep the password: it is needed to import the backup." },
+                    onFailure = {
+                        Timber.e("Export ERROR: $it")
+                        "The backup couldn't be saved. Please try again."
+                    }
+                )
+            )
+        }
+    }
+
+    fun onImportConfirmed(uri: Uri, password: CharArray, contentResolver: ContentResolver) {
+        viewModelScope.launch {
+            state = state.copy(isWorking = true)
+
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val inputStream = contentResolver.openInputStream(uri)
+                        ?: throw IllegalStateException("The file can't be read")
+                    inputStream.use { it.readBytes() }
+                }
+            }.mapCatching { bytes ->
+                if (bytes.size > MAX_BACKUP_SIZE_BYTES) {
+                    throw InvalidBackupFileException("The file is too big to be a CoinTrend backup.")
+                }
+                importBackupUseCase(bytes, password).getOrThrow()
+            }
+
+            password.fill(' ')
+
+            state = state.copy(
+                isWorking = false,
+                message = result.fold(
+                    onSuccess = {
+                        "Backup imported: ${it.favouritesCount} favourite coins and ${it.holdingsCount} holdings."
+                    },
+                    onFailure = {
+                        Timber.e("Import ERROR: $it")
+                        when (it) {
+                            is WrongBackupPasswordException -> "Wrong password, or the file is damaged."
+                            is InvalidBackupFileException -> it.message ?: "This is not a valid backup file."
+                            else -> "The backup couldn't be imported. Please try again."
+                        }
+                    }
+                )
+            )
+        }
+    }
+
+    override fun onCleared() {
+        pendingExportPassword?.fill(' ')
+        super.onCleared()
     }
 
     private fun initStartScreenFlowCollection() {
@@ -181,6 +324,10 @@ class SettingsViewModel @Inject constructor(
     private fun cancelSettingsConfigurationFlowCollection() {
         settingsConfigurationFlowJob?.cancel()
         settingsConfigurationFlowJob = null
+    }
+
+    companion object {
+        private const val MAX_BACKUP_SIZE_BYTES = 10 * 1024 * 1024
     }
 
 }

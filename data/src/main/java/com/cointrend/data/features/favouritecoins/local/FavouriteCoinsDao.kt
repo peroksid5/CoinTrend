@@ -28,4 +28,11 @@ abstract class FavouriteCoinsDao {
     @Query("DELETE FROM favourite_coins")
     abstract suspend fun deleteAllCoins()
 
+    /** Replaces all the favourite coins, keeping the order of [coins]. Used to import a backup. */
+    @Transaction
+    open suspend fun replaceAllCoins(coins: List<FavouriteCoinEntity>) {
+        deleteAllCoins()
+        insertCoins(coins)
+    }
+
 }

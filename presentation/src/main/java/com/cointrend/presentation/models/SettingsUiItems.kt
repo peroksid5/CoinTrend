@@ -11,5 +11,10 @@ data class SettingsState(
     val currencyOptions: ImmutableList<SettingsCurrencyUi>,
     val selectedCurrency: SettingsCurrencyUi?,
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,
-    val selectedThemeMode: SettingsThemeModeUi?
+    val selectedThemeMode: SettingsThemeModeUi?,
+    val isAppLockEnabled: Boolean,
+    /** True while a backup is exported or imported. */
+    val isWorking: Boolean,
+    /** Result or error message shown in a dialog. */
+    val message: String?
 )

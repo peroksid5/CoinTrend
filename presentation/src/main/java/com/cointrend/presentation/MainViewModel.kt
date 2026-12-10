@@ -1,5 +1,6 @@
 package com.cointrend.presentation
 
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,12 @@ import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.IsPlayStoreReviewAlertAlreadyShownUseCase
 import com.cointrend.domain.features.app.SetPlayStoreReviewAlertShownUseCase
+import com.cointrend.domain.features.security.GetAppLockEnabledFlowUseCase
+import com.cointrend.domain.features.security.GetVaultStateFlowUseCase
+import com.cointrend.domain.features.security.IsAppLockEnabledUseCase
+import com.cointrend.domain.features.security.LockVaultUseCase
+import com.cointrend.domain.features.security.UnlockVaultUseCase
+import com.cointrend.domain.features.security.VaultState
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
@@ -29,8 +36,31 @@ class MainViewModel @Inject constructor(
     private val setPlayStoreReviewAlertShownUseCase: SetPlayStoreReviewAlertShownUseCase,
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
-    getStartScreenFlowUseCase: GetStartScreenFlowUseCase
+    getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
+    isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
+    getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
+    getVaultStateFlowUseCase: GetVaultStateFlowUseCase,
+    private val unlockVaultUseCase: UnlockVaultUseCase,
+    private val lockVaultUseCase: LockVaultUseCase
 ) : ViewModel() {
+
+    /** Read once at launch, so that the content is never shown before the lock screen. */
+    private val isAppLockEnabledAtStart: Boolean = runBlocking { isAppLockEnabledUseCase() }
+
+    val isAppLockEnabled: StateFlow<Boolean> = getAppLockEnabledFlowUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = isAppLockEnabledAtStart
+        )
+
+    val vaultState: StateFlow<VaultState> = getVaultStateFlowUseCase()
+
+    /** Error of the last unlock attempt, shown on the lock screen. */
+    var unlockError by mutableStateOf<String?>(null)
+        private set
+
+    private var backgroundedAtMillis: Long? = null
 
     /** Tab opened when the app starts, read once at launch. */
     val startScreen: StartScreen = runBlocking {
@@ -63,7 +93,53 @@ class MainViewModel @Inject constructor(
     }
 
 
+    /** Called after a successful system authentication, or directly when the app lock is disabled. */
+    fun onAuthenticated() {
+        viewModelScope.launch {
+            unlockVaultUseCase().onSuccess {
+                unlockError = null
+            }.onFailure {
+                Timber.e("unlockVaultUseCase ERROR: $it")
+                unlockError = "Couldn't unlock. Please try again."
+            }
+        }
+    }
+
+    fun onAuthenticationError(message: String) {
+        unlockError = message
+    }
+
+    fun onAppBackgrounded() {
+        backgroundedAtMillis = SystemClock.elapsedRealtime()
+    }
+
+    /** Locks again if the app stayed in background for longer than [RELOCK_AFTER_MILLIS]. */
+    fun onAppForegrounded() {
+        val backgroundedAt = backgroundedAtMillis ?: return
+        backgroundedAtMillis = null
+
+        if (SystemClock.elapsedRealtime() - backgroundedAt >= RELOCK_AFTER_MILLIS) {
+            lockVaultUseCase()
+        }
+    }
+
+    /** Called when the user exits the app. */
+    fun onExit() {
+        lockVaultUseCase()
+    }
+
+    override fun onCleared() {
+        // The activity is finishing: the holdings key is removed from memory
+        lockVaultUseCase()
+        super.onCleared()
+    }
+
     fun init() {
+        if (!isAppLockEnabledAtStart) {
+            // Without app lock the holdings key is unlocked automatically
+            onAuthenticated()
+        }
+
         viewModelScope.launch {
             shouldShowPlayStoreReviewAlert = !isPlayStoreReviewAlertAlreadyShownUseCase()
         }
@@ -75,6 +151,10 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             setPlayStoreReviewAlertShownUseCase()
         }
+    }
+
+    companion object {
+        private const val RELOCK_AFTER_MILLIS = 60_000L
     }
 
 }

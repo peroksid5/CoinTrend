@@ -66,6 +66,9 @@ dependencies {
 
     implementation(libs.splashscreen)
 
+    // App lock (fingerprint, face or screen lock prompt)
+    implementation(libs.biometric)
+
     implementation(libs.timber)
 
     // Compose

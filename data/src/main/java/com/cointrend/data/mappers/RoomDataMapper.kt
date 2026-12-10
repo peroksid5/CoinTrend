@@ -3,8 +3,9 @@ package com.cointrend.data.mappers
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinWithMarketDataEntity
-import com.cointrend.data.features.portfolio.local.models.HoldingEntity
-import com.cointrend.data.features.portfolio.local.models.HoldingWithMarketDataEntity
+import com.cointrend.data.features.portfolio.local.models.EncryptedHoldingEntity
+import com.cointrend.data.features.portfolio.local.models.EncryptedHoldingWithMarketDataEntity
+import com.cointrend.data.security.HoldingPayload
 import com.cointrend.data.features.settings.local.models.SettingsEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinWithMarketDataEntity
@@ -217,23 +218,29 @@ class RoomDataMapper @Inject constructor(
         }
     }
 
-    fun mapHoldingEntity(holding: Holding): HoldingEntity {
-        return with(holding) {
-            HoldingEntity(
-                id = coin.id,
-                name = coin.name,
-                symbol = coin.symbol,
-                image = coin.image,
-                rank = coin.rank,
-                amount = amount,
-                averageBuyPrice = averageBuyPrice,
-                buyPriceCurrency = buyPriceCurrency?.name,
+    fun mapEncryptedHoldingEntity(holding: Holding, encryptedPayload: String): EncryptedHoldingEntity {
+        return with(holding.coin) {
+            EncryptedHoldingEntity(
+                id = id,
+                name = name,
+                symbol = symbol,
+                image = image,
+                rank = rank,
+                payload = encryptedPayload,
                 lastModified = LocalDateTime.now().toEpochSecond(ZoneOffset.UTC)
             )
         }
     }
 
-    fun mapHolding(holdingEntity: HoldingEntity): Holding {
+    fun mapHoldingPayload(holding: Holding): HoldingPayload {
+        return HoldingPayload(
+            amount = holding.amount,
+            averageBuyPrice = holding.averageBuyPrice,
+            buyPriceCurrency = holding.buyPriceCurrency?.name
+        )
+    }
+
+    fun mapHolding(holdingEntity: EncryptedHoldingEntity, payload: HoldingPayload): Holding {
         return with(holdingEntity) {
             Holding(
                 coin = Coin(
@@ -243,33 +250,37 @@ class RoomDataMapper @Inject constructor(
                     image = image,
                     rank = rank
                 ),
-                amount = amount,
-                averageBuyPrice = averageBuyPrice,
-                buyPriceCurrency = mapCurrency(buyPriceCurrency)
+                amount = payload.amount,
+                averageBuyPrice = payload.averageBuyPrice,
+                buyPriceCurrency = mapCurrency(payload.buyPriceCurrency)
             )
         }
     }
 
-    fun mapHoldingWithMarketDataList(holdingsList: List<HoldingWithMarketDataEntity>): List<HoldingWithMarketData> {
-        return holdingsList.map { mapHoldingWithMarketData(it) }
-    }
-
-    private fun mapHoldingWithMarketData(holdingWithMarketDataEntity: HoldingWithMarketDataEntity): HoldingWithMarketData {
+    /** Maps the coin of a holding with its market data, without decrypting the holding. */
+    fun mapHoldingCoin(holdingWithMarketDataEntity: EncryptedHoldingWithMarketDataEntity): CoinWithMarketData {
         return with(holdingWithMarketDataEntity) {
-            HoldingWithMarketData(
-                coin = CoinWithMarketData(
-                    id = holding.id,
-                    name = holding.name,
-                    symbol = holding.symbol,
-                    image = holding.image,
-                    marketData = marketData?.let { mapCoinMarketData(coinMarketDataEntity = it) },
-                    rank = marketData?.marketCapRank
-                ),
-                amount = holding.amount,
-                averageBuyPrice = holding.averageBuyPrice,
-                buyPriceCurrency = mapCurrency(holding.buyPriceCurrency)
+            CoinWithMarketData(
+                id = holding.id,
+                name = holding.name,
+                symbol = holding.symbol,
+                image = holding.image,
+                marketData = marketData?.let { mapCoinMarketData(coinMarketDataEntity = it) },
+                rank = marketData?.marketCapRank
             )
         }
+    }
+
+    fun mapHoldingWithMarketData(
+        holdingWithMarketDataEntity: EncryptedHoldingWithMarketDataEntity,
+        payload: HoldingPayload
+    ): HoldingWithMarketData {
+        return HoldingWithMarketData(
+            coin = mapHoldingCoin(holdingWithMarketDataEntity),
+            amount = payload.amount,
+            averageBuyPrice = payload.averageBuyPrice,
+            buyPriceCurrency = mapCurrency(payload.buyPriceCurrency)
+        )
     }
 
     private fun mapCurrency(currencyName: String?): Currency? {

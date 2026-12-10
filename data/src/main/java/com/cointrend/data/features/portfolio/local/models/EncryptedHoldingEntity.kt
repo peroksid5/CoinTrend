@@ -6,10 +6,14 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
 
+/**
+ * A holding with its amount and buy price encrypted in [payload] (see KeystoreHoldingsVault).
+ * The coin identity is stored in clear to join with the market data and refresh prices.
+ */
 @Entity(
-    tableName = "holdings"
+    tableName = "encrypted_holdings"
 )
-data class HoldingEntity(
+data class EncryptedHoldingEntity(
     @PrimaryKey val id: String,
 
     val name: String,
@@ -17,14 +21,12 @@ data class HoldingEntity(
     val image: String,
     val rank: Int?,
 
-    val amount: Double,
-    val averageBuyPrice: Double?,
-    val buyPriceCurrency: String?, // Name of the domain Currency enum value
+    val payload: String, // Base64 of the AES-GCM encrypted HoldingPayload
     val lastModified: Long
 )
 
-data class HoldingWithMarketDataEntity(
-    @Embedded val holding: HoldingEntity,
+data class EncryptedHoldingWithMarketDataEntity(
+    @Embedded val holding: EncryptedHoldingEntity,
     @Relation(
         parentColumn = "id",
         entityColumn = "coinId"

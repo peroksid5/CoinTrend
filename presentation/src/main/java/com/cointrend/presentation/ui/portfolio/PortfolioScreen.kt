@@ -35,6 +35,11 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -141,6 +146,15 @@ fun PortfolioScreen(
 
                 val summary = viewModel.state.summary
                 val holdings = viewModel.state.holdings
+
+                if (viewModel.state.isKeyLost) {
+                    item(key = "key_lost") {
+                        KeyLostCard(
+                            modifier = Modifier.padding(horizontal = MainHorizontalPadding),
+                            onResetClick = { viewModel.onResetPortfolioClick() }
+                        )
+                    }
+                }
 
                 if (summary != null && holdings.isNotEmpty()) {
                     item(key = "summary") {
@@ -307,7 +321,7 @@ private fun HoldingItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = item.amount,
+                    text = "${item.amount} @ ${item.price}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = CoinTrendTheme.colors.secondaryText,
                     fontWeight = FontWeight.Medium,
@@ -377,6 +391,65 @@ private fun EmptyPortfolioMessage() {
             style = MaterialTheme.typography.bodyMedium,
             color = CoinTrendTheme.colors.secondaryText,
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun KeyLostCard(
+    modifier: Modifier = Modifier,
+    onResetClick: () -> Unit
+) {
+    var showConfirmation by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            contentColor = CoinTrendTheme.colors.primaryText
+        ),
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Portfolio can't be decrypted",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "The key protecting your portfolio is no longer available, for example because the screen lock was removed. " +
+                        "Reset the portfolio to start again, then import a backup from Settings if you have one.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = CoinTrendTheme.colors.secondaryText
+            )
+            TextButton(onClick = { showConfirmation = true }) {
+                Text(text = "Reset portfolio", color = CoinTrendTheme.colors.primaryText)
+            }
+        }
+    }
+
+    if (showConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showConfirmation = false },
+            title = { Text(text = "Reset portfolio?") },
+            text = { Text(text = "All your holdings will be deleted and the app lock turned off. Favourites and settings are kept.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showConfirmation = false
+                        onResetClick()
+                    }
+                ) {
+                    Text(text = "Reset", color = CoinTrendTheme.colors.primaryText)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmation = false }) {
+                    Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
+                }
+            }
         )
     }
 }

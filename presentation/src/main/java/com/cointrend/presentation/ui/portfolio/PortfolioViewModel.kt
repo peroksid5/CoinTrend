@@ -8,6 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.cointrend.domain.features.portfolio.GetPortfolioFlowUseCase
 import com.cointrend.domain.features.portfolio.RefreshPortfolioUseCase
 import com.cointrend.domain.features.portfolio.models.PortfolioData
+import com.cointrend.domain.features.security.GetVaultStateFlowUseCase
+import com.cointrend.domain.features.security.ResetPortfolioVaultUseCase
+import com.cointrend.domain.features.security.VaultState
 import com.cointrend.presentation.mappers.UiMapper
 import com.cointrend.presentation.models.CoinsListUiState
 import com.cointrend.presentation.models.PortfolioState
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -26,6 +30,8 @@ import javax.inject.Inject
 class PortfolioViewModel @Inject constructor(
     private val getPortfolioFlowUseCase: GetPortfolioFlowUseCase,
     private val refreshPortfolioUseCase: RefreshPortfolioUseCase,
+    getVaultStateFlowUseCase: GetVaultStateFlowUseCase,
+    private val resetPortfolioVaultUseCase: ResetPortfolioVaultUseCase,
     private val mapper: UiMapper
 ) : ViewModel() {
 
@@ -34,12 +40,27 @@ class PortfolioViewModel @Inject constructor(
             summary = null,
             holdings = persistentListOf(),
             lastUpdateDate = "",
-            state = CoinsListUiState.Idle
+            state = CoinsListUiState.Idle,
+            isKeyLost = false
         )
     )
     private set
 
     private var portfolioFlowJob: Job? = null
+
+    init {
+        getVaultStateFlowUseCase()
+            .onEach { state = state.copy(isKeyLost = it == VaultState.KeyLost) }
+            .launchIn(viewModelScope)
+    }
+
+    fun onResetPortfolioClick() {
+        viewModelScope.launch {
+            resetPortfolioVaultUseCase().onFailure {
+                Timber.e("resetPortfolioVaultUseCase ERROR: $it")
+            }
+        }
+    }
     private val isPortfolioFlowInterrupted: Boolean get() {
         return portfolioFlowJob == null
     }

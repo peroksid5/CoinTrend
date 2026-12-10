@@ -1,10 +1,10 @@
 package com.cointrend.presentation
 
 import android.animation.ObjectAnimator
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateInterpolator
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
@@ -41,6 +41,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.withResumed
+import com.cointrend.domain.features.security.VaultState
+import com.cointrend.presentation.security.AppLockPrompt
+import com.cointrend.presentation.ui.lock.ExitConfirmationDialog
+import com.cointrend.presentation.ui.lock.LockScreen
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.CoinsListUiState
@@ -67,7 +73,8 @@ import dev.olshevski.navigation.reimagined.popAll
 import dev.olshevski.navigation.reimagined.rememberNavController
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+// FragmentActivity is required by the system authentication prompt
+class MainActivity : FragmentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
     private val startDestinationViewModel: CoinsListViewModel by viewModels()
@@ -146,12 +153,26 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf(false)
                 }
 
+                var showExitDialog by remember {
+                    mutableStateOf(false)
+                }
+
                 BackHandler(enabled = isBackStackEmpty) {
                     if (viewModel.shouldShowPlayStoreReviewAlert) {
                         showPlayStoreReviewAlert = true
                     } else {
-                        finish()
+                        showExitDialog = true
                     }
+                }
+
+                if (showExitDialog) {
+                    ExitConfirmationDialog(
+                        onConfirm = {
+                            showExitDialog = false
+                            exitApp()
+                        },
+                        onDismiss = { showExitDialog = false }
+                    )
                 }
 
 
@@ -285,11 +306,36 @@ class MainActivity : ComponentActivity() {
                     PlayStoreReviewAlert(
                         onConfirmClick = {
                             openAppInPlayStore(packageName = packageName)
-                            finish()
+                            exitApp()
                         },
                         onDismissClick = {
-                            finish()
+                            exitApp()
                         }
+                    )
+                }
+
+
+                // App lock: covers the whole app until the user authenticates
+                val isAppLockEnabled by viewModel.isAppLockEnabled.collectAsState()
+                val vaultState by viewModel.vaultState.collectAsState()
+                val showLockScreen = isAppLockEnabled && vaultState == VaultState.Locked
+
+                LaunchedEffect(isAppLockEnabled) {
+                    // Hides the app content in the recent apps screen
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        setRecentsScreenshotEnabled(!isAppLockEnabled)
+                    }
+                }
+
+                if (showLockScreen) {
+                    LaunchedEffect(Unit) {
+                        // The prompt can be shown only while the activity is in foreground
+                        lifecycle.withResumed { showUnlockPrompt() }
+                    }
+
+                    LockScreen(
+                        errorMessage = viewModel.unlockError,
+                        onUnlockClick = { showUnlockPrompt() }
                     )
                 }
 
@@ -297,6 +343,37 @@ class MainActivity : ComponentActivity() {
         }
 
         viewModel.init()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.onAppForegrounded()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.onAppBackgrounded()
+    }
+
+    private fun showUnlockPrompt() {
+        if (!AppLockPrompt.isDeviceSecure(this)) {
+            // The screen lock was removed: the prompt can't be shown. Unlocking will report
+            // whether the holdings key is still usable.
+            viewModel.onAuthenticated()
+            return
+        }
+
+        AppLockPrompt.show(
+            activity = this,
+            title = "Unlock CoinTrend",
+            onSuccess = { viewModel.onAuthenticated() },
+            onError = { viewModel.onAuthenticationError(it) }
+        )
+    }
+
+    private fun exitApp() {
+        viewModel.onExit()
+        finish()
     }
 }
 

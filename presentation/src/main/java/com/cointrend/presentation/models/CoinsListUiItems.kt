@@ -67,5 +67,7 @@ data class PortfolioState(
     val summary: PortfolioSummaryUiData?,
     val holdings: ImmutableList<HoldingUiItem>,
     val lastUpdateDate: String,
-    val state: CoinsListUiState
+    val state: CoinsListUiState,
+    /** The encryption key of the holdings can't be recovered: only a reset or an import is possible. */
+    val isKeyLost: Boolean
 )

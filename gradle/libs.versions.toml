@@ -1,4 +1,5 @@
 [versions]
+biometric = "1.1.0"
 
 android-gradle = "9.5.0"
 kotlin = "2.3.10"
@@ -52,6 +53,7 @@ room = { id = "androidx.room", version.ref = "room" }
 
 
 [libraries]
+biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 android-extensions = { module = "com.github.davidepanidev:android-extensions", version.ref = "android-extensions" }
 kotlin-extensions = { module = "com.github.davidepanidev:kotlin-extensions", version.ref = "kotlin-extensions" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }

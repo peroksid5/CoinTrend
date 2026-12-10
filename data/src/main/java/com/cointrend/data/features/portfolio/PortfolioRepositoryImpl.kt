@@ -7,12 +7,12 @@ import com.cointrend.domain.features.portfolio.models.Holding
 import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
 import com.cointrend.domain.features.portfolio.models.PortfolioData
 import com.cointrend.domain.features.portfolio.models.PortfolioRefreshParams
+import com.cointrend.domain.models.CoinWithMarketData
 import com.cointrend.domain.models.idsOfCoinsToRefresh
 import com.cointrend.domain.models.lastUpdateOrNow
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -42,8 +42,8 @@ class PortfolioRepositoryImpl @Inject constructor(
             withContext(dispatchers.default) {
                 // Only the coins whose market data is outdated are requested: coins recently
                 // refreshed by other screens (e.g. the top coins list) are skipped.
-                val coinsIdsList = localSource.getAllHoldingsFlow().first()
-                    .map { it.coin }
+                // The holdings are read without decrypting them, so prices can be refreshed while locked
+                val coinsIdsList = localSource.getHoldingCoins()
                     .idsOfCoinsToRefresh(maxAgeMinutes = params.maxDataAgeMinutes)
 
                 if (coinsIdsList.isNotEmpty()) {
@@ -92,6 +92,7 @@ class PortfolioRepositoryImpl @Inject constructor(
 interface PortfolioLocalDataSource {
 
     fun getAllHoldingsFlow(): Flow<List<HoldingWithMarketData>>
+    suspend fun getHoldingCoins(): List<CoinWithMarketData>
     suspend fun getHoldingsIds(): List<String>
     suspend fun getHolding(coinId: String): Holding?
     suspend fun insertHolding(holding: Holding)

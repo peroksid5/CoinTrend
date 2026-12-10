@@ -1,5 +1,13 @@
 package com.cointrend.presentation.ui.settings
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.cointrend.presentation.security.AppLockPrompt
+import com.cointrend.presentation.security.findFragmentActivity
+import timber.log.Timber
+import java.time.LocalDate
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +34,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +68,41 @@ fun SettingsScreen(
 
         onDispose {
             viewModel.onDispose()
+        }
+    }
+
+    val context = LocalContext.current
+
+    var showExportPasswordDialog by remember { mutableStateOf(false) }
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+
+    val exportFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        viewModel.onExportFileCreated(uri, context.contentResolver)
+    }
+
+    val importFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) pendingImportUri = uri
+    }
+
+    // Changing the app lock requires the user to authenticate
+    val onAppLockChange: (Boolean) -> Unit = { enable ->
+        val activity = context.findFragmentActivity()
+
+        when {
+            activity == null -> Unit
+            !AppLockPrompt.isDeviceSecure(context) -> viewModel.showMessage(
+                "Set up a screen lock (PIN, pattern or password) in the Android settings to use the app lock."
+            )
+            else -> AppLockPrompt.show(
+                activity = activity,
+                title = if (enable) "Turn on app lock" else "Turn off app lock",
+                onSuccess = { viewModel.onAppLockAuthenticated(enable) },
+                onError = { message -> Timber.d("App lock prompt: $message") }
+            )
         }
     }
 
@@ -231,7 +278,87 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            item {
+                SectionTitle(
+                    title = "Security",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+                SettingsCard {
+                    SettingsSwitchItem(
+                        title = "App lock",
+                        description = "Ask for fingerprint, face or screen lock when opening CoinTrend. Your portfolio amounts are always stored encrypted.",
+                        checked = viewModel.state.isAppLockEnabled,
+                        onCheckedChange = { enable -> onAppLockChange(enable) }
+                    )
+                }
+            }
+
+            item {
+                SectionTitle(
+                    title = "Backup",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+                SettingsCard {
+                    SettingsActionItem(
+                        title = "Export backup",
+                        description = "Save settings, favourite coins and portfolio to a password-protected file.",
+                        showDivider = true,
+                        onClick = { showExportPasswordDialog = true }
+                    )
+                    SettingsActionItem(
+                        title = "Import backup",
+                        description = "Replace settings, favourite coins and portfolio with a backup file.",
+                        showDivider = false,
+                        onClick = { importFileLauncher.launch(arrayOf("*/*")) }
+                    )
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.size(32.dp))
+            }
         }
+    }
+
+    if (showExportPasswordDialog) {
+        BackupPasswordDialog(
+            isExport = true,
+            onConfirm = { password ->
+                showExportPasswordDialog = false
+                viewModel.onExportPasswordChosen(password)
+                exportFileLauncher.launch("CoinTrend-backup-${LocalDate.now()}.ctbackup")
+            },
+            onDismiss = { showExportPasswordDialog = false }
+        )
+    }
+
+    pendingImportUri?.let { uri ->
+        BackupPasswordDialog(
+            isExport = false,
+            onConfirm = { password ->
+                pendingImportUri = null
+                viewModel.onImportConfirmed(uri, password, context.contentResolver)
+            },
+            onDismiss = { pendingImportUri = null }
+        )
+    }
+
+    if (viewModel.state.isWorking) {
+        SettingsWorkingDialog()
+    }
+
+    viewModel.state.message?.let { message ->
+        SettingsMessageDialog(
+            message = message,
+            onDismiss = { viewModel.onMessageDismissed() }
+        )
     }
 }
 
