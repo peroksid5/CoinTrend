@@ -6,15 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cointrend.domain.features.favouritecoins.AddFavouriteCoinUseCase
-import com.cointrend.domain.features.favouritecoins.GetFavouriteCoinsIdsUseCase
-import com.cointrend.domain.features.favouritecoins.RemoveFavouriteCoinUseCase
 import com.cointrend.domain.features.marketchart.GetMarketChartDataUseCase
 import com.cointrend.domain.features.marketdata.GetCoinMarketDataFlowUseCase
 import com.cointrend.domain.features.marketdata.models.CoinMarketDataInputParams
 import com.cointrend.domain.features.portfolio.GetHoldingUseCase
 import com.cointrend.domain.features.portfolio.RemoveHoldingUseCase
 import com.cointrend.domain.features.portfolio.SaveHoldingUseCase
+import com.cointrend.domain.features.portfolio.WatchCoinUseCase
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.models.CoinMarketData
 import com.cointrend.presentation.mappers.UiMapper
@@ -52,9 +50,7 @@ class CoinDetailViewModel @Inject constructor(
     private val settingsConfiguration: GlobalSettingsConfiguration,
     private val getCoinMarketDataFlowUseCase: GetCoinMarketDataFlowUseCase,
     private val getMarketChartDataUseCase: GetMarketChartDataUseCase,
-    private val getFavouriteCoinsIdsUseCase: GetFavouriteCoinsIdsUseCase,
-    private val addFavouriteCoinUseCase: AddFavouriteCoinUseCase,
-    private val removeFavouriteCoinUseCase: RemoveFavouriteCoinUseCase,
+    private val watchCoinUseCase: WatchCoinUseCase,
     private val getHoldingUseCase: GetHoldingUseCase,
     private val saveHoldingUseCase: SaveHoldingUseCase,
     private val removeHoldingUseCase: RemoveHoldingUseCase,
@@ -79,7 +75,7 @@ class CoinDetailViewModel @Inject constructor(
             isMarketChartVisible = false,
             marketChartTimeRangeOptions = MarketChartTimeRangeUi.entries.toImmutableList(),
             marketChartTimeRangeSelected = MarketChartTimeRangeUi.entries.first(),
-            isFavourite = false,
+            isInPortfolio = false,
             holding = null,
             currencyLabel = settingsConfiguration.getCurrency().name
         )
@@ -90,7 +86,6 @@ class CoinDetailViewModel @Inject constructor(
 
 
     init {
-        checkIfCoinIsFavourite()
         loadHolding()
         getCoinMarketData()
 
@@ -214,34 +209,23 @@ class CoinDetailViewModel @Inject constructor(
         }
     }
 
-    fun onFavouriteButtonClick() {
+    /**
+     * The star adds the coin to the portfolio as watched (amount zero) or removes it.
+     * Removing a coin with an amount is confirmed by the UI first.
+     */
+    fun onStarClick() {
         viewModelScope.launch {
-            if (state.isFavourite) {
-                removeFavouriteCoinUseCase(
-                    coinId = coinDetailMainUiData.id
-                )
+            if (state.isInPortfolio) {
+                removeHoldingUseCase(coinId = coinDetailMainUiData.id).onFailure {
+                    Timber.e("Cannot remove coin from portfolio: $it")
+                }
             } else {
-                addFavouriteCoinUseCase(
-                    coin = mapper.mapCoin(coinUiItem = coinDetailMainUiData)
-                )
+                watchCoinUseCase(coin = mapper.mapCoin(coinUiItem = coinDetailMainUiData)).onFailure {
+                    Timber.e("Cannot add coin to portfolio: $it")
+                }
             }
 
-            checkIfCoinIsFavourite()
-        }
-
-    }
-
-    private fun checkIfCoinIsFavourite() {
-        viewModelScope.launch {
-            getFavouriteCoinsIdsUseCase().onSuccess {
-                val isFavourite = it.contains(coinDetailMainUiData.id)
-
-                state = state.copy(
-                    isFavourite = isFavourite
-                )
-            }.onFailure {
-                Timber.e("Cannot retrieve coin favourite state: $it")
-            }
+            loadHolding()
         }
     }
 
@@ -292,9 +276,11 @@ class CoinDetailViewModel @Inject constructor(
 
                 state = state.copy(
                     currencyLabel = currentCurrency.name,
+                    isInPortfolio = holding != null,
                     holding = holding?.let {
                         HoldingDetailUiData(
-                            amount = mapper.formatAmount(it.amount),
+                            amount = if (it.amount > 0.0) mapper.formatAmount(it.amount) else "",
+                            isOwned = it.amount > 0.0,
                             // The buy price is prefilled only if it was saved in the current currency
                             averageBuyPrice = if (it.buyPriceCurrency == currentCurrency) {
                                 it.averageBuyPrice?.let { price -> mapper.formatAmount(price) }.orEmpty()

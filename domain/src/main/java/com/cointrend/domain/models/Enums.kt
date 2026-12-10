@@ -39,6 +39,25 @@ enum class ThemeMode {
 /** Tab shown when the app is opened. */
 enum class StartScreen {
     Market,
-    Favourites,
     Portfolio
+}
+
+/** How long the app can stay in background before asking to unlock again. */
+enum class RelockTimeout(val seconds: Int) {
+    Immediately(0),
+    Seconds30(30),
+    Minute1(60),
+    Minutes5(300),
+    Minutes15(900)
+}
+
+/** Order of the coins in the portfolio. */
+enum class PortfolioSort {
+    /** Coins owned first, by value; then watched coins by name. */
+    Value,
+    /** By price change over the period selected in the settings. */
+    PriceChange,
+    Name,
+    /** Order chosen by the user by dragging the coins. */
+    Custom
 }

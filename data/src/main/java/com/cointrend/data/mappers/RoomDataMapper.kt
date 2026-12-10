@@ -1,8 +1,6 @@
 package com.cointrend.data.mappers
 
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
-import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
-import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinWithMarketDataEntity
 import com.cointrend.data.features.portfolio.local.models.EncryptedHoldingEntity
 import com.cointrend.data.features.portfolio.local.models.EncryptedHoldingWithMarketDataEntity
 import com.cointrend.data.security.HoldingPayload
@@ -33,18 +31,6 @@ class RoomDataMapper @Inject constructor(
         return with(coinWithMarketData) {
             TopCoinEntity(
                 sortedPosition = index,
-                id = id,
-                name = name,
-                symbol = symbol,
-                image = image,
-                rank = rank
-            )
-        }
-    }
-
-    fun mapFavouriteCoinEntity(coin: Coin): FavouriteCoinEntity {
-        return with(coin) {
-            FavouriteCoinEntity(
                 id = id,
                 name = name,
                 symbol = symbol,
@@ -147,23 +133,6 @@ class RoomDataMapper @Inject constructor(
         return coinsList.map { mapTopCoinWithMarketData(it) }
     }
 
-    fun mapFavouriteCoinWithMarketDataList(coinsList: List<FavouriteCoinWithMarketDataEntity>): List<CoinWithMarketData> {
-        return coinsList.map { mapFavouriteCoinWithMarketData(it) }
-    }
-
-    private fun mapFavouriteCoinWithMarketData(coinWithMarketDataEntity: FavouriteCoinWithMarketDataEntity): CoinWithMarketData {
-        return with(coinWithMarketDataEntity) {
-            CoinWithMarketData(
-                id = coin.id,
-                name = coin.name,
-                symbol = coin.symbol,
-                image = coin.image,
-                marketData = marketData?.let { mapCoinMarketData(coinMarketDataEntity = it) },
-                rank = marketData?.marketCapRank
-            )
-        }
-    }
-
     fun mapCoinList(coinsList: List<TrendingCoinEntity>): List<Coin> {
         return coinsList.map {
             with(it) {
@@ -218,7 +187,7 @@ class RoomDataMapper @Inject constructor(
         }
     }
 
-    fun mapEncryptedHoldingEntity(holding: Holding, encryptedPayload: String): EncryptedHoldingEntity {
+    fun mapEncryptedHoldingEntity(holding: Holding, encryptedPayload: String, position: Int): EncryptedHoldingEntity {
         return with(holding.coin) {
             EncryptedHoldingEntity(
                 id = id,
@@ -227,6 +196,7 @@ class RoomDataMapper @Inject constructor(
                 image = image,
                 rank = rank,
                 payload = encryptedPayload,
+                position = position,
                 lastModified = LocalDateTime.now().toEpochSecond(ZoneOffset.UTC)
             )
         }
@@ -279,7 +249,8 @@ class RoomDataMapper @Inject constructor(
             coin = mapHoldingCoin(holdingWithMarketDataEntity),
             amount = payload.amount,
             averageBuyPrice = payload.averageBuyPrice,
-            buyPriceCurrency = mapCurrency(payload.buyPriceCurrency)
+            buyPriceCurrency = mapCurrency(payload.buyPriceCurrency),
+            position = holdingWithMarketDataEntity.holding.position
         )
     }
 

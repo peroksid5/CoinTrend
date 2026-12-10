@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.cointrend.data.db.room.CoinsDatabase
-import com.cointrend.data.features.favouritecoins.local.FavouriteCoinsDao
 import com.cointrend.data.features.marketchart.local.MarketChartCacheDao
 import com.cointrend.data.features.marketdata.local.CoinsMarketDataDao
 import com.cointrend.data.features.portfolio.local.HoldingsDao
@@ -60,12 +59,6 @@ object LocalModule {
     fun provideTrendingCoinsDao(
         coinsDatabase: CoinsDatabase
     ): TrendingCoinsDao = coinsDatabase.trendingCoinsDao()
-
-    @Provides
-    @Singleton
-    fun provideFavouriteCoinsDao(
-        coinsDatabase: CoinsDatabase
-    ): FavouriteCoinsDao = coinsDatabase.favouriteCoinsDao()
 
     @Provides
     @Singleton

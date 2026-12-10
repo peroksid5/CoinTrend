@@ -11,28 +11,38 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Added
 
-- **Portfolio** tab: add how much you own of a coin, with an optional average buy price, from
-  the wallet icon on a coin page or the round + button on the Portfolio screen.
+- **Portfolio** tab, replacing Favourites: add how much you own of a coin, with an optional
+  average buy price, from the wallet icon on a coin page or the round + button on the Portfolio
+  screen. Coins with amount 0 are watched, like the former favourites; the star on a coin page
+  adds it to the portfolio as watched or removes it.
+  - Sort menu: by value (owned coins first, then watched coins), price change, name, or a
+    custom order changed by long pressing and dragging the coins.
+  - Tap the total value to see the portfolio value over time, with the same periods as the coin
+    chart. It shows today's amounts at past prices, as buys and sells are not recorded.
   - Total value of the portfolio and of each holding.
   - Price change over the period selected in the settings, for each coin and for the whole
     portfolio, shown with the same colored box as the Market list.
   - Profit and loss for holdings with a buy price in the current currency.
   - Current coin price on each holding.
 - **App lock** (Settings → Security, off by default): asks for fingerprint, face or screen lock
-  when the app is opened, after one minute in background and after exiting. While enabled the
-  app content is hidden in the recent apps screen.
-- **Backup** (Settings → Backup): export and import settings, favourite coins and portfolio as
-  a password-protected `.ctbackup` file (PBKDF2 key derivation, AES-256-GCM encryption).
+  when the app is opened, after exiting, and when coming back after a time chosen in the settings
+  (immediately, 30 seconds, 1 minute, 5 minutes or 15 minutes). While enabled the app content is
+  hidden in the recent apps screen.
+- **Backup** (Settings → Backup): export and import settings and portfolio, including watched
+  coins, as a password-protected `.ctbackup` file (PBKDF2 key derivation, AES-256-GCM encryption).
 - **Currencies**: British Pound, Swiss Franc, Japanese Yen and Chinese Yuan, selectable in the
   settings together with US Dollar and Euro.
 - **Theme** setting: light, dark or system default. A light theme was added.
-- **Default screen** setting: open the app on Market, Favourites or Portfolio.
-- Confirmation dialog when exiting the app with the back button.
+- **Default screen** setting: open the app on Market or Portfolio.
+- Confirmation dialog when exiting the app with the back button from Market or Portfolio.
 - Debug builds use the `com.cointrend.fork` application id and the "CoinTrend Fork" name, so
   they can be installed next to the original app.
 
 ### Changed
 
+- Three tabs: Market, Portfolio and Settings. Search is opened with the round search button on
+  Market, and Favourites are merged into the Portfolio.
+- Back from Settings returns to the default tab instead of closing the app.
 - Price charts are cached on the device and reused for 10 minutes (24h chart) up to 24 hours
   (all-time chart); the cached chart is also shown when CoinGecko can't be reached.
 - Favourites and Portfolio refresh only the coins whose prices are outdated, skipping the
@@ -56,3 +66,6 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 - Database version 5 replaces the holdings table with an encrypted one: holdings saved with
   earlier builds of this fork are deleted. Favourites, settings and cached prices are kept.
+- Database version 6 removes the favourites, replaced by watched coins in the portfolio:
+  favourites saved with earlier builds are deleted. Backups that contain favourites are
+  imported with the favourites as watched coins.

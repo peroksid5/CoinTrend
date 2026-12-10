@@ -37,13 +37,15 @@ data class CoinDetailState(
     val isMarketChartVisible: Boolean,
     val marketChartTimeRangeOptions: ImmutableList<MarketChartTimeRangeUi>,
     val marketChartTimeRangeSelected: MarketChartTimeRangeUi,
-    val isFavourite: Boolean,
-    val holding: HoldingDetailUiData?, // null if the user doesn't own this coin
+    /** True if the coin is in the portfolio, owned or only watched. */
+    val isInPortfolio: Boolean,
+    val holding: HoldingDetailUiData?, // null if the coin is not in the portfolio
     val currencyLabel: String
 )
 
 data class HoldingDetailUiData(
-    val amount: String,
+    val amount: String, // Empty for watched coins
+    val isOwned: Boolean, // False for watched coins (amount zero)
     val averageBuyPrice: String,
     val buyPriceInOtherCurrency: Boolean
 )

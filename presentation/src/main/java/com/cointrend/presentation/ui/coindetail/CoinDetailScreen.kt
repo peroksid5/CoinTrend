@@ -101,6 +101,30 @@ fun CoinDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showHoldingDialog by rememberSaveable { mutableStateOf(false) }
+    var showRemoveConfirmation by rememberSaveable { mutableStateOf(false) }
+
+    if (showRemoveConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showRemoveConfirmation = false },
+            title = { Text(text = "Remove from portfolio?") },
+            text = { Text(text = "Your holding of ${coinDetailMainUiData.name}, including amount and buy price, will be deleted.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRemoveConfirmation = false
+                        viewModel.onStarClick()
+                    }
+                ) {
+                    Text(text = "Remove", color = CoinTrendTheme.colors.primaryText)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveConfirmation = false }) {
+                    Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
+                }
+            }
+        )
+    }
 
     if (showHoldingDialog) {
         HoldingDialog(
@@ -151,20 +175,25 @@ fun CoinDetailScreen(
                         onClick = { showHoldingDialog = true }
                     ) {
                         Icon(
-                            imageVector = if (viewModel.state.holding != null) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet,
-                            contentDescription = if (viewModel.state.holding != null) "Edit your holding of this coin" else "Add this coin to your portfolio",
+                            imageVector = if (viewModel.state.holding?.isOwned == true) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet,
+                            contentDescription = if (viewModel.state.holding?.isOwned == true) "Edit your holding of this coin" else "Set how much you own of this coin",
                             tint = CoinTrendTheme.colors.primaryText
                         )
                     }
 
                     IconButton(
                         onClick = {
-                            viewModel.onFavouriteButtonClick()
+                            if (viewModel.state.holding?.isOwned == true) {
+                                // Removing a coin with an amount deletes the holding: asks first
+                                showRemoveConfirmation = true
+                            } else {
+                                viewModel.onStarClick()
+                            }
                         }
                     ) {
                         Icon(
-                            imageVector = if (viewModel.state.isFavourite) Icons.Filled.Grade else Icons.Outlined.Grade,
-                            contentDescription = if (viewModel.state.isFavourite) "Remove this coin from favourites" else "Add this coin to favourites",
+                            imageVector = if (viewModel.state.isInPortfolio) Icons.Filled.Grade else Icons.Outlined.Grade,
+                            contentDescription = if (viewModel.state.isInPortfolio) "Remove this coin from the portfolio" else "Add this coin to the portfolio",
                             tint = CoinTrendTheme.colors.primaryText
                         )
                     }

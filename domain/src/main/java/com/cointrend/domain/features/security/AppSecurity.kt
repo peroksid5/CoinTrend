@@ -1,5 +1,6 @@
 package com.cointrend.domain.features.security
 
+import com.cointrend.domain.models.RelockTimeout
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -37,6 +38,10 @@ interface AppSecurityRepository {
 
     /** Must be called right after a successful system authentication. */
     suspend fun setAppLockEnabled(enabled: Boolean): Result<Unit>
+
+    fun getRelockTimeoutFlow(): Flow<RelockTimeout>
+
+    suspend fun setRelockTimeout(timeout: RelockTimeout)
 
     /** Deletes all the holdings and creates a new key. The app lock is disabled. */
     suspend fun resetPortfolioVault(): Result<Unit>
@@ -83,4 +88,16 @@ class ResetPortfolioVaultUseCase @Inject constructor(
     private val repository: AppSecurityRepository
 ) {
     suspend operator fun invoke(): Result<Unit> = repository.resetPortfolioVault()
+}
+
+class GetRelockTimeoutFlowUseCase @Inject constructor(
+    private val repository: AppSecurityRepository
+) {
+    operator fun invoke(): Flow<RelockTimeout> = repository.getRelockTimeoutFlow()
+}
+
+class SetRelockTimeoutUseCase @Inject constructor(
+    private val repository: AppSecurityRepository
+) {
+    suspend operator fun invoke(timeout: RelockTimeout) = repository.setRelockTimeout(timeout)
 }

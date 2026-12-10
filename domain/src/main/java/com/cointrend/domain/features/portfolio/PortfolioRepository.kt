@@ -14,5 +14,7 @@ interface PortfolioRepository :
     suspend fun saveHolding(holding: Holding): Result<Unit>
     suspend fun removeHolding(coinId: String): Result<Unit>
     suspend fun getHolding(coinId: String): Result<Holding?>
+    /** Saves the custom order of the portfolio: [coinIds] from first to last. */
+    suspend fun reorderHoldings(coinIds: List<String>): Result<Unit>
 
 }

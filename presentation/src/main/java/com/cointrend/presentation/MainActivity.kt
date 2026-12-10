@@ -56,7 +56,7 @@ import com.cointrend.presentation.ui.about.AboutScreen
 import com.cointrend.presentation.ui.coindetail.CoinDetailScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListViewModel
-import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsScreen
+import com.cointrend.presentation.ui.portfoliochart.PortfolioChartScreen
 import com.cointrend.presentation.ui.portfolio.PortfolioScreen
 import com.cointrend.presentation.ui.addholding.AddHoldingScreen
 import com.cointrend.presentation.ui.search.SearchScreen
@@ -133,12 +133,13 @@ class MainActivity : FragmentActivity() {
 
             CoinTrendTheme(darkTheme = darkTheme) {
 
-                val navController = rememberNavController<Screen>(
-                    startDestination = when (viewModel.startScreen) {
-                        StartScreen.Market -> Screen.CoinsList
-                        StartScreen.Favourites -> Screen.FavouriteCoinsList
-                        StartScreen.Portfolio -> Screen.Portfolio
-                    }
+                val startDestination: Screen = when (viewModel.startScreen) {
+                    StartScreen.Market -> Screen.CoinsList
+                    StartScreen.Portfolio -> Screen.Portfolio
+                }
+
+                val navController = rememberNavController(
+                    startDestination = startDestination
                 )
 
                 NavBackHandler(navController)
@@ -158,7 +159,14 @@ class MainActivity : FragmentActivity() {
                 }
 
                 BackHandler(enabled = isBackStackEmpty) {
-                    if (viewModel.shouldShowPlayStoreReviewAlert) {
+                    val rootDestination = navController.backstack.entries.first().destination
+
+                    if (rootDestination == Screen.Settings) {
+                        // Back from Settings goes to the default tab; only Market and
+                        // Portfolio ask to exit the app
+                        navController.popAll()
+                        navController.navigate(startDestination)
+                    } else if (viewModel.shouldShowPlayStoreReviewAlert) {
                         showPlayStoreReviewAlert = true
                     } else {
                         showExitDialog = true
@@ -234,18 +242,15 @@ class MainActivity : FragmentActivity() {
                                         )
                                     }
 
-                                    is Screen.FavouriteCoinsList -> {
-                                        FavouriteCoinsScreen(
-                                            navController = navController,
-                                            viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
-                                        )
-                                    }
-
                                     is Screen.Portfolio -> {
                                         PortfolioScreen(
                                             navController = navController,
                                             viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
                                         )
+                                    }
+
+                                    is Screen.PortfolioChart -> {
+                                        PortfolioChartScreen(navController = navController)
                                     }
 
                                     is Screen.AddHolding -> {

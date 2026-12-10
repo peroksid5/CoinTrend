@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import com.cointrend.presentation.security.AppLockGuard
 import com.cointrend.presentation.security.AppLockPrompt
 import com.cointrend.presentation.security.findFragmentActivity
 import timber.log.Timber
@@ -297,6 +298,36 @@ fun SettingsScreen(
                 }
             }
 
+            if (viewModel.state.isAppLockEnabled) {
+                item {
+                    SectionTitle(
+                        title = "Lock Again When Leaving the App",
+                        modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                    )
+                }
+
+                item {
+                    SettingsCard {
+                        Column(modifier = Modifier.selectableGroup()) {
+                            val timeoutOptions = viewModel.state.relockTimeoutOptions
+
+                            timeoutOptions.forEachIndexed { index, item ->
+                                SectionSettingItem(
+                                    modifier = Modifier.selectable(
+                                        selected = item == viewModel.state.selectedRelockTimeout,
+                                        onClick = { viewModel.onRelockTimeoutSelected(timeoutUi = item) },
+                                        role = Role.RadioButton
+                                    ),
+                                    name = item.uiString,
+                                    selected = item == viewModel.state.selectedRelockTimeout,
+                                    showDivider = index != timeoutOptions.lastIndex
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 SectionTitle(
                     title = "Backup",
@@ -308,15 +339,18 @@ fun SettingsScreen(
                 SettingsCard {
                     SettingsActionItem(
                         title = "Export backup",
-                        description = "Save settings, favourite coins and portfolio to a password-protected file.",
+                        description = "Save settings and portfolio, including watched coins, to a password-protected file.",
                         showDivider = true,
                         onClick = { showExportPasswordDialog = true }
                     )
                     SettingsActionItem(
                         title = "Import backup",
-                        description = "Replace settings, favourite coins and portfolio with a backup file.",
+                        description = "Replace settings and portfolio with a backup file.",
                         showDivider = false,
-                        onClick = { importFileLauncher.launch(arrayOf("*/*")) }
+                        onClick = {
+                            AppLockGuard.onSystemScreenOpening()
+                            importFileLauncher.launch(arrayOf("*/*"))
+                        }
                     )
                 }
             }
@@ -333,6 +367,7 @@ fun SettingsScreen(
             onConfirm = { password ->
                 showExportPasswordDialog = false
                 viewModel.onExportPasswordChosen(password)
+                AppLockGuard.onSystemScreenOpening()
                 exportFileLauncher.launch("CoinTrend-backup-${LocalDate.now()}.ctbackup")
             },
             onDismiss = { showExportPasswordDialog = false }

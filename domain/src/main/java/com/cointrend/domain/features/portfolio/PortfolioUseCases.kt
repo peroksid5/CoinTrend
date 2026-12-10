@@ -47,7 +47,7 @@ class RefreshPortfolioUseCase @Inject constructor(
 /**
  * Saves (adds or replaces) the holding of a coin. The average buy price, if provided,
  * is stored in the currency currently selected in the settings.
- * An amount lower or equal to zero removes the holding.
+ * An amount of zero keeps the coin in the portfolio as watched, without a buy price.
  */
 class SaveHoldingUseCase @Inject constructor(
     private val portfolioRepository: PortfolioRepository,
@@ -55,11 +55,11 @@ class SaveHoldingUseCase @Inject constructor(
 ) {
 
     suspend operator fun invoke(coin: Coin, amount: Double, averageBuyPrice: Double?): Result<Unit> {
-        if (amount <= 0.0) {
-            return portfolioRepository.removeHolding(coinId = coin.id)
+        if (amount < 0.0 || amount.isNaN()) {
+            return Result.failure(IllegalArgumentException("The amount can't be negative"))
         }
 
-        val validBuyPrice = averageBuyPrice?.takeIf { it >= 0.0 }
+        val validBuyPrice = averageBuyPrice?.takeIf { it >= 0.0 && amount > 0.0 }
 
         return portfolioRepository.saveHolding(
             holding = Holding(
@@ -89,6 +89,31 @@ class GetHoldingUseCase @Inject constructor(
 
     suspend operator fun invoke(coinId: String): Result<Holding?> {
         return portfolioRepository.getHolding(coinId = coinId)
+    }
+
+}
+
+/** Adds a coin to the portfolio as watched (amount zero), if it isn't already there. */
+class WatchCoinUseCase @Inject constructor(
+    private val portfolioRepository: PortfolioRepository,
+    private val saveHoldingUseCase: SaveHoldingUseCase
+) {
+
+    suspend operator fun invoke(coin: Coin): Result<Unit> {
+        val existing = portfolioRepository.getHolding(coinId = coin.id).getOrElse { return Result.failure(it) }
+        if (existing != null) return Result.success(Unit)
+
+        return saveHoldingUseCase(coin = coin, amount = 0.0, averageBuyPrice = null)
+    }
+
+}
+
+class ReorderHoldingsUseCase @Inject constructor(
+    private val portfolioRepository: PortfolioRepository
+) {
+
+    suspend operator fun invoke(coinIds: List<String>): Result<Unit> {
+        return portfolioRepository.reorderHoldings(coinIds = coinIds)
     }
 
 }

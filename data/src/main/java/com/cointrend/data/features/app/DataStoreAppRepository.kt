@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cointrend.domain.features.app.AppRepository
+import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,7 @@ class DataStoreAppRepository @Inject constructor(
     private val isPlayStoreReviewAlertAlreadyShown = booleanPreferencesKey("IS_PLAY_STORE_REVIEW_ALREADY_SHOWN_KEY")
     private val themeModeKey = stringPreferencesKey("THEME_MODE_KEY")
     private val startScreenKey = stringPreferencesKey("START_SCREEN_KEY")
+    private val portfolioSortKey = stringPreferencesKey("PORTFOLIO_SORT_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -76,7 +78,26 @@ class DataStoreAppRepository @Inject constructor(
         }
     }
 
+    override fun getPortfolioSortFlow(): Flow<PortfolioSort> {
+        return preferencesDataStore.data
+            .map { preferences ->
+                PortfolioSort.entries.firstOrNull { it.name == preferences[portfolioSortKey] } ?: DEFAULT_PORTFOLIO_SORT
+            }
+            .catch {
+                Timber.e("getPortfolioSortFlow ERROR: $it")
+                emit(DEFAULT_PORTFOLIO_SORT)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setPortfolioSort(sort: PortfolioSort) {
+        preferencesDataStore.edit {
+            it[portfolioSortKey] = sort.name
+        }
+    }
+
     companion object {
+        val DEFAULT_PORTFOLIO_SORT = PortfolioSort.Value
         val DEFAULT_THEME_MODE = ThemeMode.System
         val DEFAULT_START_SCREEN = StartScreen.Market
     }

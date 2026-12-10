@@ -3,10 +3,10 @@ package com.cointrend.presentation.mappers
 import android.os.Build
 import androidx.compose.ui.graphics.Color
 import com.cointrend.domain.exceptions.TemporarilyUnavailableNetworkServiceException
-import com.cointrend.domain.features.favouritecoins.models.FavouriteCoinsData
 import com.cointrend.domain.features.marketchart.models.MarketChartDataPoint
 import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
 import com.cointrend.domain.features.portfolio.models.PortfolioData
+import com.cointrend.domain.features.portfolio.models.sortedForPortfolio
 import com.cointrend.domain.features.portfolio.models.summary
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.features.topcoins.models.TopCoinsData
@@ -15,6 +15,7 @@ import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinMarketData
 import com.cointrend.domain.models.CoinWithMarketData
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
 import com.cointrend.presentation.di.DateAndTimeFormatter
@@ -26,7 +27,6 @@ import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.models.CoinWithMarketDataUiItem
 import com.cointrend.presentation.models.CoinWithShimmeringMarketDataUiItem
 import com.cointrend.presentation.models.DataPoint
-import com.cointrend.presentation.models.FavouriteCoinUiData
 import com.cointrend.presentation.models.HoldingUiItem
 import com.cointrend.presentation.models.PortfolioSummaryUiData
 import com.cointrend.presentation.models.PortfolioUiData
@@ -109,25 +109,14 @@ class UiMapper @Inject constructor(
         )
     }
 
-    fun mapFavouriteCoinUiData(coinsData: FavouriteCoinsData): FavouriteCoinUiData {
-        return FavouriteCoinUiData(
-            coins = mapCoinWithMarketDataUiItemsList(coinsData.coins),
-            lastUpdate = with(coinsData.lastUpdate) {
-                if (isToday()) {
-                    toFormattedString(timeOnlyFormatter)
-                } else {
-                    toFormattedString(dateTimeFormatter)
-                }
-            }
-        )
-    }
-
-    fun mapPortfolioUiData(portfolioData: PortfolioData): PortfolioUiData {
+    fun mapPortfolioUiData(portfolioData: PortfolioData, sort: PortfolioSort): PortfolioUiData {
         val currency = settingsConfiguration.getCurrency()
         val summary = portfolioData.summary(currency)
 
+        val hasOwnedHoldings = portfolioData.holdings.any { !it.isWatched }
+
         val note = when {
-            portfolioData.holdings.isEmpty() -> null
+            !hasOwnedHoldings -> null
             summary.totalCost == null -> "Add a buy price to your holdings to see profit and loss."
             summary.hasHoldingsWithoutCostBasis -> "P&L excludes holdings without a buy price in ${currency.name}."
             else -> null
@@ -146,9 +135,10 @@ class UiMapper @Inject constructor(
                 note = note
             ),
             holdings = portfolioData.holdings
-                .sortedByDescending { it.currentValue ?: -1.0 }
+                .sortedForPortfolio(sort)
                 .map { mapHoldingUiItem(it) }
                 .toImmutableList(),
+            hasOwnedHoldings = hasOwnedHoldings,
             lastUpdate = with(portfolioData.lastUpdate) {
                 if (isToday()) {
                     toFormattedString(timeOnlyFormatter)
@@ -183,7 +173,8 @@ class UiMapper @Inject constructor(
                 ?.formatToPercentage(numberFormatter).orNA(),
             periodTrendColor = holding.coin.marketData?.priceChangePercentage
                 ?.correspondingTrendColor().orNeutral(),
-            isMarketDataMissing = holding.coin.marketData == null
+            isMarketDataMissing = holding.coin.marketData == null,
+            isWatched = holding.isWatched
         )
     }
 

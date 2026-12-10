@@ -8,20 +8,9 @@ data class TopCoinUiData(
     val lastUpdate: String
 )
 
-data class FavouriteCoinUiData(
-    val coins: ImmutableList<BaseCoinWithMarketDataUiItem>,
-    val lastUpdate: String
-)
-
 data class CoinsListState(
     val topCoinsList: ImmutableList<BaseCoinWithMarketDataUiItem>,
     val trendingCoinsList: ImmutableList<CoinUiItem>,
-    val lastUpdateDate: String,
-    val state: CoinsListUiState
-)
-
-data class FavouriteCoinsState(
-    val favouriteCoinsList: ImmutableList<BaseCoinWithMarketDataUiItem>,
     val lastUpdateDate: String,
     val state: CoinsListUiState
 )
@@ -42,7 +31,9 @@ data class HoldingUiItem(
     val trendColor: Color, // Color of the P&L
     val periodChangePercentage: String, // Price change over the period selected in the settings
     val periodTrendColor: Color,
-    val isMarketDataMissing: Boolean
+    val isMarketDataMissing: Boolean,
+    /** Coin in the portfolio without an amount (formerly a favourite coin). */
+    val isWatched: Boolean
 )
 
 data class PortfolioSummaryUiData(
@@ -60,6 +51,7 @@ data class PortfolioSummaryUiData(
 data class PortfolioUiData(
     val summary: PortfolioSummaryUiData,
     val holdings: ImmutableList<HoldingUiItem>,
+    val hasOwnedHoldings: Boolean,
     val lastUpdate: String
 )
 
@@ -69,5 +61,7 @@ data class PortfolioState(
     val lastUpdateDate: String,
     val state: CoinsListUiState,
     /** The encryption key of the holdings can't be recovered: only a reset or an import is possible. */
-    val isKeyLost: Boolean
+    val isKeyLost: Boolean,
+    val sort: PortfolioSortUi,
+    val hasOwnedHoldings: Boolean
 )

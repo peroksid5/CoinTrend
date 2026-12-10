@@ -16,6 +16,8 @@ import com.cointrend.domain.features.backup.ImportBackupUseCase
 import com.cointrend.domain.features.backup.InvalidBackupFileException
 import com.cointrend.domain.features.backup.WrongBackupPasswordException
 import com.cointrend.domain.features.security.GetAppLockEnabledFlowUseCase
+import com.cointrend.domain.features.security.GetRelockTimeoutFlowUseCase
+import com.cointrend.domain.features.security.SetRelockTimeoutUseCase
 import com.cointrend.domain.features.security.SetAppLockEnabledUseCase
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
 import com.cointrend.domain.features.settings.SetCurrencyUseCase
@@ -24,6 +26,7 @@ import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.presentation.mappers.SettingsUiMapper
 import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
+import com.cointrend.presentation.models.SettingsRelockTimeoutUi
 import com.cointrend.presentation.models.SettingsStartScreenUi
 import com.cointrend.presentation.models.SettingsState
 import com.cointrend.presentation.models.SettingsThemeModeUi
@@ -50,6 +53,8 @@ class SettingsViewModel @Inject constructor(
     private val setStartScreenUseCase: SetStartScreenUseCase,
     private val getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
     private val setAppLockEnabledUseCase: SetAppLockEnabledUseCase,
+    private val getRelockTimeoutFlowUseCase: GetRelockTimeoutFlowUseCase,
+    private val setRelockTimeoutUseCase: SetRelockTimeoutUseCase,
     private val exportBackupUseCase: ExportBackupUseCase,
     private val importBackupUseCase: ImportBackupUseCase,
     private val mapper: SettingsUiMapper
@@ -66,6 +71,8 @@ class SettingsViewModel @Inject constructor(
             themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
             selectedThemeMode = null,
             isAppLockEnabled = false,
+            relockTimeoutOptions = SettingsRelockTimeoutUi.entries.toImmutableList(),
+            selectedRelockTimeout = null,
             isWorking = false,
             message = null
         )
@@ -76,6 +83,7 @@ class SettingsViewModel @Inject constructor(
     private var themeModeFlowJob: Job? = null
     private var startScreenFlowJob: Job? = null
     private var appLockFlowJob: Job? = null
+    private var relockTimeoutFlowJob: Job? = null
 
     /** Password chosen for the export, kept until the file is created. */
     private var pendingExportPassword: CharArray? = null
@@ -86,6 +94,7 @@ class SettingsViewModel @Inject constructor(
         initThemeModeFlowCollection()
         initStartScreenFlowCollection()
         initAppLockFlowCollection()
+        initRelockTimeoutFlowCollection()
     }
 
     fun onDispose() {
@@ -96,6 +105,29 @@ class SettingsViewModel @Inject constructor(
         startScreenFlowJob = null
         appLockFlowJob?.cancel()
         appLockFlowJob = null
+        relockTimeoutFlowJob?.cancel()
+        relockTimeoutFlowJob = null
+    }
+
+    private fun initRelockTimeoutFlowCollection() {
+        relockTimeoutFlowJob?.cancel()
+
+        relockTimeoutFlowJob = getRelockTimeoutFlowUseCase()
+            .onEach { timeout ->
+                state = state.copy(
+                    selectedRelockTimeout = SettingsRelockTimeoutUi.entries.first { it.timeout == timeout }
+                )
+            }
+            .catch { Timber.e("getRelockTimeoutFlowUseCase ERROR: $it") }
+            .launchIn(viewModelScope)
+    }
+
+    fun onRelockTimeoutSelected(timeoutUi: SettingsRelockTimeoutUi) {
+        if (timeoutUi != state.selectedRelockTimeout) {
+            viewModelScope.launch {
+                setRelockTimeoutUseCase(timeoutUi.timeout)
+            }
+        }
     }
 
     private fun initAppLockFlowCollection() {
@@ -113,7 +145,7 @@ class SettingsViewModel @Inject constructor(
             setAppLockEnabledUseCase(enabled = enable).onSuccess {
                 showMessage(
                     if (enable) {
-                        "App lock is on. CoinTrend will ask to unlock when opened, and after one minute in background."
+                        "App lock is on. CoinTrend will ask to unlock when opened, and when you come back after the time chosen below."
                     } else {
                         "App lock is off."
                     }
@@ -197,7 +229,7 @@ class SettingsViewModel @Inject constructor(
                 isWorking = false,
                 message = result.fold(
                     onSuccess = {
-                        "Backup imported: ${it.favouritesCount} favourite coins and ${it.holdingsCount} holdings."
+                        "Backup imported: ${it.holdingsCount} coins owned and ${it.watchedCount} watched."
                     },
                     onFailure = {
                         Timber.e("Import ERROR: $it")

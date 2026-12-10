@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.PortfolioSort
+import com.cointrend.domain.models.RelockTimeout
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import com.cointrend.domain.models.TimeRange
@@ -52,20 +54,10 @@ enum class BottomNavigationItem(
         icon = Icons.AutoMirrored.Filled.TrendingUp,
         title = R.string.market
     ),
-    Favourites(
-        route = Screen.FavouriteCoinsList,
-        icon = Icons.Default.Star,
-        title = R.string.favorite
-    ),
     Portfolio(
         route = Screen.Portfolio,
         icon = Icons.Default.AccountBalanceWallet,
         title = R.string.portfolio
-    ),
-    Search(
-        route = Screen.Search,
-        icon = Icons.Default.Search,
-        title = R.string.search
     ),
     Settings(
         route = Screen.Settings,
@@ -93,7 +85,6 @@ enum class SettingsStartScreenUi(
     val uiString: String
 ) {
     Market(StartScreen.Market, "Market"),
-    Favourites(StartScreen.Favourites, "Favourites"),
     Portfolio(StartScreen.Portfolio, "Portfolio")
 }
 
@@ -104,4 +95,25 @@ enum class SettingsThemeModeUi(
     System(ThemeMode.System, "System default"),
     Light(ThemeMode.Light, "Light"),
     Dark(ThemeMode.Dark, "Dark")
+}
+
+enum class SettingsRelockTimeoutUi(
+    val timeout: RelockTimeout,
+    val uiString: String
+) {
+    Immediately(RelockTimeout.Immediately, "Immediately"),
+    Seconds30(RelockTimeout.Seconds30, "After 30 seconds"),
+    Minute1(RelockTimeout.Minute1, "After 1 minute"),
+    Minutes5(RelockTimeout.Minutes5, "After 5 minutes"),
+    Minutes15(RelockTimeout.Minutes15, "After 15 minutes")
+}
+
+enum class PortfolioSortUi(
+    val sort: PortfolioSort,
+    val uiString: String
+) {
+    Value(PortfolioSort.Value, "Value"),
+    PriceChange(PortfolioSort.PriceChange, "Price change"),
+    Name(PortfolioSort.Name, "Name"),
+    Custom(PortfolioSort.Custom, "Custom order")
 }

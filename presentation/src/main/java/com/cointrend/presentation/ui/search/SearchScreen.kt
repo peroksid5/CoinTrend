@@ -1,5 +1,12 @@
 package com.cointrend.presentation.ui.search
 
+import dev.olshevski.navigation.reimagined.pop
+import com.cointrend.presentation.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +72,7 @@ fun SearchScreen(
             modifier = Modifier.padding(padding),
             viewModel = viewModel,
             snackbarHostState = snackbarHostState,
+            onBackClick = { navController.pop() },
             onCoinClick = {
                 navController.navigate(
                     Screen.CoinDetail(
@@ -87,10 +95,19 @@ fun SearchContent(
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel,
     snackbarHostState: SnackbarHostState,
+    onBackClick: (() -> Unit)? = null,
     onCoinClick: (CoinUiItem) -> Unit
 ) {
 
     val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+
+    // Opens the keyboard on the search field when the screen is opened empty
+    LaunchedEffect(Unit) {
+        if (viewModel.searchTextFieldState.text.isEmpty()) {
+            focusRequester.requestFocus()
+        }
+    }
 
     Column(
         modifier
@@ -105,10 +122,25 @@ fun SearchContent(
             }
     ) {
 
+        Row(
+            modifier = Modifier.padding(end = 8.dp, top = 24.dp, bottom = 16.dp, start = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+        if (onBackClick != null) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_arrow_back_ios),
+                    contentDescription = "Return to previous screen",
+                    modifier = Modifier.padding(start = 12.dp),
+                    tint = CoinTrendTheme.colors.primaryText
+                )
+            }
+        }
+
         TextField(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(end = 8.dp, top = 24.dp, bottom = 16.dp, start = 8.dp),
+                .weight(1f)
+                .focusRequester(focusRequester),
             value = viewModel.searchTextFieldState.text,
             onValueChange = {
                 viewModel.onSearchValueChanged(text = it)
@@ -161,6 +193,7 @@ fun SearchContent(
                 unfocusedIndicatorColor = Color.Transparent
             )
         )
+        }
 
         when(val state = viewModel.searchUiState) {
             is SearchUiState.Success -> {

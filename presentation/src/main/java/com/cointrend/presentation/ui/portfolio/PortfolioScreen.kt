@@ -2,6 +2,19 @@ package com.cointrend.presentation.ui.portfolio
 
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.shadow
+import com.cointrend.presentation.models.PortfolioSortUi
+import org.burnoutcrew.reorderable.ReorderableItem
+import org.burnoutcrew.reorderable.detectReorderAfterLongPress
+import org.burnoutcrew.reorderable.rememberReorderableLazyListState
+import org.burnoutcrew.reorderable.reorderable
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -60,7 +73,7 @@ import com.cointrend.presentation.models.HoldingUiItem
 import com.cointrend.presentation.models.PortfolioSummaryUiData
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.theme.MainHorizontalPadding
-import com.cointrend.presentation.ui.favouritecoins.LastUpdateDateText
+import com.cointrend.presentation.commoncomposables.LastUpdateDateText
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import dev.olshevski.navigation.reimagined.NavController
@@ -88,6 +101,23 @@ fun PortfolioScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    var showSortMenu by remember { mutableStateOf(false) }
+    val isCustomOrder = viewModel.state.sort == PortfolioSortUi.Custom
+
+    val reorderableState = rememberReorderableLazyListState(
+        onMove = { from, to ->
+            val fromId = from.key as? String
+            val toId = to.key as? String
+            if (fromId != null && toId != null) {
+                viewModel.onHoldingMoved(fromCoinId = fromId, toCoinId = toId)
+            }
+        }
+    )
+
+    val isDragging = remember {
+        derivedStateOf { reorderableState.draggingItemKey != null }
+    }
 
     DisposableEffect(key1 = null) {
         viewModel.init()
@@ -117,10 +147,40 @@ fun PortfolioScreen(
                 title = { Text(stringResource(id = BottomNavigationItem.Portfolio.title)) },
                 actions = {
                     LastUpdateDateText(
-                        modifier = Modifier.padding(end = 16.dp),
+                        modifier = Modifier.padding(end = 8.dp),
                         lastUpdateDate = viewModel.state.lastUpdateDate,
                         isRefreshing = automaticRefreshState.value
                     )
+
+                    Box {
+                        IconButton(onClick = { showSortMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.SwapVert,
+                                contentDescription = "Sort the portfolio",
+                                tint = CoinTrendTheme.colors.primaryText
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = showSortMenu,
+                            onDismissRequest = { showSortMenu = false }
+                        ) {
+                            PortfolioSortUi.entries.forEach { sortUi ->
+                                DropdownMenuItem(
+                                    text = { Text(text = sortUi.uiString) },
+                                    trailingIcon = {
+                                        if (sortUi == viewModel.state.sort) {
+                                            Icon(imageVector = Icons.Default.Check, contentDescription = "Selected")
+                                        }
+                                    },
+                                    onClick = {
+                                        showSortMenu = false
+                                        viewModel.onSortSelected(sortUi)
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             )
         }
@@ -130,11 +190,22 @@ fun PortfolioScreen(
             state = rememberSwipeRefreshState(isRefreshing = swipeRefreshState.value),
             onRefresh = { viewModel.onSwipeRefresh() },
             modifier = Modifier.fillMaxSize(),
+            swipeEnabled = !isDragging.value,
             indicatorPadding = innerPadding,
         ) {
 
             LazyColumn(
-                modifier = Modifier.fillMaxHeight(),
+                modifier = Modifier
+                    .then(
+                        // In custom order the coins can be moved with a long press
+                        if (isCustomOrder) {
+                            Modifier
+                                .reorderable(reorderableState)
+                                .detectReorderAfterLongPress(reorderableState)
+                        } else Modifier
+                    )
+                    .fillMaxHeight(),
+                state = reorderableState.listState,
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
@@ -156,11 +227,26 @@ fun PortfolioScreen(
                     }
                 }
 
-                if (summary != null && holdings.isNotEmpty()) {
+                if (summary != null && viewModel.state.hasOwnedHoldings) {
                     item(key = "summary") {
                         PortfolioSummaryCard(
                             modifier = Modifier.padding(horizontal = MainHorizontalPadding),
-                            summary = summary
+                            summary = summary,
+                            onClick = { navController.navigate(Screen.PortfolioChart) }
+                        )
+                    }
+                }
+
+                if (isCustomOrder && holdings.size > 1) {
+                    item(key = "custom_order_hint") {
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = MainHorizontalPadding),
+                            text = "Long press and drag a coin to move it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CoinTrendTheme.colors.secondaryText,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -172,15 +258,23 @@ fun PortfolioScreen(
                 }
 
                 items(holdings, key = { it.coin.id }) { item ->
-                    HoldingItem(
-                        modifier = Modifier.padding(horizontal = MainHorizontalPadding),
-                        item = item,
-                        onClick = {
-                            navController.navigate(
-                                Screen.CoinDetail(coinDetailMainData = item.coin)
-                            )
-                        }
-                    )
+                    ReorderableItem(reorderableState, key = item.coin.id) { isItemDragging ->
+                        val elevation = animateDpAsState(if (isItemDragging) 16.dp else 0.dp, label = "elevation")
+
+                        HoldingItem(
+                            modifier = Modifier
+                                .padding(horizontal = MainHorizontalPadding)
+                                .shadow(elevation = elevation.value, shape = MaterialTheme.shapes.large),
+                            item = item,
+                            onClick = {
+                                if (!isDragging.value) {
+                                    navController.navigate(
+                                        Screen.CoinDetail(coinDetailMainData = item.coin)
+                                    )
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -210,10 +304,12 @@ fun PortfolioScreen(
 @Composable
 private fun PortfolioSummaryCard(
     modifier: Modifier = Modifier,
-    summary: PortfolioSummaryUiData
+    summary: PortfolioSummaryUiData,
+    onClick: () -> Unit
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
         colors = CardDefaults.cardColors(
             contentColor = CoinTrendTheme.colors.primaryText
         ),
@@ -224,7 +320,7 @@ private fun PortfolioSummaryCard(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = "Total value",
+                text = "Total value · tap for chart",
                 style = MaterialTheme.typography.bodyMedium,
                 color = CoinTrendTheme.colors.secondaryText
             )
@@ -321,7 +417,7 @@ private fun HoldingItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${item.amount} @ ${item.price}",
+                    text = if (item.isWatched) item.coin.symbol.uppercase() else "${item.amount} @ ${item.price}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = CoinTrendTheme.colors.secondaryText,
                     fontWeight = FontWeight.Medium,
@@ -353,7 +449,8 @@ private fun HoldingItem(
             ) {
                 Text(
                     modifier = Modifier.shimmer(visible = item.isMarketDataMissing),
-                    text = item.value,
+                    // Watched coins show the price, like the Market list
+                    text = if (item.isWatched) item.price else item.value,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1
                 )
@@ -387,7 +484,7 @@ private fun EmptyPortfolioMessage() {
             textAlign = TextAlign.Center
         )
         Text(
-            text = "Tap the + button to add a coin, or tap the wallet icon on any coin page.",
+            text = "Tap the + button to add a coin, or the star or wallet icon on any coin page. Coins with amount 0 are watched.",
             style = MaterialTheme.typography.bodyMedium,
             color = CoinTrendTheme.colors.secondaryText,
             textAlign = TextAlign.Center
@@ -434,7 +531,7 @@ private fun KeyLostCard(
         AlertDialog(
             onDismissRequest = { showConfirmation = false },
             title = { Text(text = "Reset portfolio?") },
-            text = { Text(text = "All your holdings will be deleted and the app lock turned off. Favourites and settings are kept.") },
+            text = { Text(text = "All the coins in your portfolio will be deleted and the app lock turned off. Settings are kept.") },
             confirmButton = {
                 TextButton(
                     onClick = {

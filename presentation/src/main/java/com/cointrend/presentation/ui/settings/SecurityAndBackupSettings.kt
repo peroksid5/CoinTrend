@@ -162,7 +162,7 @@ fun BackupPasswordDialog(
                     text = if (isExport) {
                         "Choose a password to encrypt the backup. It can't be recovered: without it the backup can't be imported."
                     } else {
-                        "Your current settings, favourite coins and portfolio will be replaced by the content of the backup."
+                        "Your current settings and portfolio will be replaced by the content of the backup."
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )

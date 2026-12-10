@@ -1,5 +1,6 @@
 package com.cointrend.domain.features.app
 
+import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -14,5 +15,8 @@ interface AppRepository {
 
     fun getStartScreenFlow(): Flow<StartScreen>
     suspend fun setStartScreen(startScreen: StartScreen)
+
+    fun getPortfolioSortFlow(): Flow<PortfolioSort>
+    suspend fun setPortfolioSort(sort: PortfolioSort)
 
 }

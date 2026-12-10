@@ -13,15 +13,29 @@ import kotlinx.coroutines.flow.Flow
 abstract class HoldingsDao {
 
     @Transaction
-    @Query("SELECT * FROM encrypted_holdings ORDER BY lastModified ASC")
+    @Query("SELECT * FROM encrypted_holdings ORDER BY position ASC, lastModified ASC")
     abstract fun getAllHoldingsFlow(): Flow<List<EncryptedHoldingWithMarketDataEntity>>
 
     @Transaction
-    @Query("SELECT * FROM encrypted_holdings ORDER BY lastModified ASC")
+    @Query("SELECT * FROM encrypted_holdings ORDER BY position ASC, lastModified ASC")
     abstract suspend fun getAllHoldings(): List<EncryptedHoldingWithMarketDataEntity>
 
     @Query("SELECT id FROM encrypted_holdings")
     abstract suspend fun getAllHoldingsIds(): List<String>
+
+    @Query("SELECT MAX(position) FROM encrypted_holdings")
+    abstract suspend fun getMaxPosition(): Int?
+
+    @Query("UPDATE encrypted_holdings SET position = :position WHERE id = :coinId")
+    abstract suspend fun updatePosition(coinId: String, position: Int)
+
+    /** Saves the custom order: [coinIds] from first to last. */
+    @Transaction
+    open suspend fun updatePositions(coinIds: List<String>) {
+        coinIds.forEachIndexed { index, coinId ->
+            updatePosition(coinId = coinId, position = index)
+        }
+    }
 
     @Query("SELECT * FROM encrypted_holdings WHERE id = :coinId")
     abstract suspend fun getHolding(coinId: String): EncryptedHoldingEntity?

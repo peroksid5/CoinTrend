@@ -13,6 +13,8 @@ data class SettingsState(
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,
     val selectedThemeMode: SettingsThemeModeUi?,
     val isAppLockEnabled: Boolean,
+    val relockTimeoutOptions: ImmutableList<SettingsRelockTimeoutUi>,
+    val selectedRelockTimeout: SettingsRelockTimeoutUi?,
     /** True while a backup is exported or imported. */
     val isWorking: Boolean,
     /** Result or error message shown in a dialog. */

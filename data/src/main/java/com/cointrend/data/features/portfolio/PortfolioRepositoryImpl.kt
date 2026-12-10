@@ -74,6 +74,12 @@ class PortfolioRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun reorderHoldings(coinIds: List<String>): Result<Unit> {
+        return Result.runCatching {
+            localSource.reorderHoldings(coinIds = coinIds)
+        }
+    }
+
     override suspend fun getHolding(coinId: String): Result<Holding?> {
         return Result.runCatching {
             localSource.getHolding(coinId = coinId)
@@ -97,5 +103,6 @@ interface PortfolioLocalDataSource {
     suspend fun getHolding(coinId: String): Holding?
     suspend fun insertHolding(holding: Holding)
     suspend fun deleteHolding(coinId: String)
+    suspend fun reorderHoldings(coinIds: List<String>)
 
 }

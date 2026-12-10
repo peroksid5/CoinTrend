@@ -55,7 +55,8 @@ class AddHoldingViewModel @Inject constructor(
                 null
             }?.let {
                 HoldingDetailUiData(
-                    amount = mapper.formatAmount(it.amount),
+                    amount = if (it.amount > 0.0) mapper.formatAmount(it.amount) else "",
+                    isOwned = it.amount > 0.0,
                     averageBuyPrice = if (it.buyPriceCurrency == currentCurrency) {
                         it.averageBuyPrice?.let { price -> mapper.formatAmount(price) }.orEmpty()
                     } else "",

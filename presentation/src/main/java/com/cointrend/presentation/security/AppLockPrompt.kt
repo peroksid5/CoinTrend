@@ -47,10 +47,12 @@ object AppLockPrompt {
             ContextCompat.getMainExecutor(activity),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    AppLockGuard.onSystemScreenClosed()
                     onSuccess()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    AppLockGuard.onSystemScreenClosed()
                     onError(errString.toString())
                 }
             }
@@ -62,6 +64,8 @@ object AppLockPrompt {
             .setAllowedAuthenticators(allowedAuthenticators())
             .build()
 
+        // The screen lock prompt may be a separate screen that puts the app in background
+        AppLockGuard.onSystemScreenOpening()
         prompt.authenticate(promptInfo)
     }
 

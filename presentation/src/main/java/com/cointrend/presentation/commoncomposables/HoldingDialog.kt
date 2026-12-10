@@ -38,8 +38,8 @@ fun HoldingDialog(
     var averageBuyPrice by rememberSaveable { mutableStateOf(holding?.averageBuyPrice.orEmpty()) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
-    val supportingMessage = when {
-        showError -> "Please enter valid positive numbers."
+    val supportingMessage: String? = when {
+        showError -> "Please enter valid numbers, 0 or more."
         holding?.buyPriceInOtherCurrency == true -> "Your previous buy price was in another currency."
         else -> null
     }
@@ -54,7 +54,7 @@ fun HoldingDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = if (holding != null) "Edit $coinName holding" else "Add $coinName to portfolio") },
+        title = { Text(text = if (holding?.isOwned == true) "Edit $coinName holding" else "How much $coinName do you own?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -64,6 +64,7 @@ fun HoldingDialog(
                         showError = false
                     },
                     label = { Text("Amount ($coinSymbol)") },
+                    supportingText = { Text("Enter 0 to only watch the coin.") },
                     singleLine = true,
                     isError = showError,
                     colors = textFieldColors,

@@ -6,16 +6,18 @@ import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 data class BackupSummary(
-    val favouritesCount: Int,
-    val holdingsCount: Int
+    /** Coins owned (amount greater than zero). */
+    val holdingsCount: Int,
+    /** Coins in the portfolio with amount zero. */
+    val watchedCount: Int
 )
 
 interface BackupRepository {
 
-    /** Returns the password-encrypted backup of settings, favourites and portfolio. */
+    /** Returns the password-encrypted backup of settings and portfolio. */
     suspend fun exportBackup(password: CharArray): Result<ByteArray>
 
-    /** Replaces settings, favourites and portfolio with the content of the backup. */
+    /** Replaces settings and portfolio with the content of the backup. */
     suspend fun importBackup(data: ByteArray, password: CharArray): Result<BackupSummary>
 
 }

@@ -1,9 +1,6 @@
 package com.cointrend.data.di
 
 import com.cointrend.data.features.app.DataStoreAppRepository
-import com.cointrend.data.features.favouritecoins.FavouriteCoinsLocalDataSource
-import com.cointrend.data.features.favouritecoins.FavouriteCoinsRepositoryImpl
-import com.cointrend.data.features.favouritecoins.local.RoomFavouriteCoinsLocalDataSource
 import com.cointrend.data.features.marketchart.MarketChartRepositoryImpl
 import com.cointrend.data.features.marketdata.CoinMarketDataLocalDataSource
 import com.cointrend.data.features.marketdata.CoinMarketDataRemoteDataSource
@@ -34,7 +31,6 @@ import com.cointrend.data.features.trendingcoins.TrendingCoinsRepositoryImpl
 import com.cointrend.data.features.trendingcoins.local.RoomTrendingCoinsLocalDataSource
 import com.cointrend.data.features.trendingcoins.remote.CoinGeckoTrendingCoinsRemoteDataSource
 import com.cointrend.domain.features.app.AppRepository
-import com.cointrend.domain.features.favouritecoins.FavouriteCoinsRepository
 import com.cointrend.domain.features.marketchart.MarketChartRepository
 import com.cointrend.domain.features.marketdata.CoinMarketDataRepository
 import com.cointrend.domain.features.portfolio.PortfolioRepository
@@ -92,14 +88,6 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindTrendingCoinsLocalDataSource(roomTrendingCoinsLocalDataSource: RoomTrendingCoinsLocalDataSource): TrendingCoinsLocalDataSource
-
-
-    // Favourite Coins
-    @Binds
-    abstract fun bindFavouriteCoinsRepository(favouriteCoinsRepositoryImpl: FavouriteCoinsRepositoryImpl): FavouriteCoinsRepository
-
-    @Binds
-    abstract fun bindFavouriteCoinsLocalDataSource(roomFavouriteCoinsLocalDataSource: RoomFavouriteCoinsLocalDataSource): FavouriteCoinsLocalDataSource
 
 
     // Security

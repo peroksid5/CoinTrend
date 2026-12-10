@@ -9,13 +9,13 @@ sealed interface Screen : Parcelable {
     data object CoinsList : Screen
 
     @Parcelize
-    data object FavouriteCoinsList : Screen
-
-    @Parcelize
     data object Portfolio : Screen
 
     @Parcelize
     data object AddHolding : Screen
+
+    @Parcelize
+    data object PortfolioChart : Screen
 
     @Parcelize
     data object Search : Screen

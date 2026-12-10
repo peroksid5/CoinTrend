@@ -11,13 +11,16 @@ import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.IsPlayStoreReviewAlertAlreadyShownUseCase
 import com.cointrend.domain.features.app.SetPlayStoreReviewAlertShownUseCase
 import com.cointrend.domain.features.security.GetAppLockEnabledFlowUseCase
+import com.cointrend.domain.features.security.GetRelockTimeoutFlowUseCase
 import com.cointrend.domain.features.security.GetVaultStateFlowUseCase
 import com.cointrend.domain.features.security.IsAppLockEnabledUseCase
 import com.cointrend.domain.features.security.LockVaultUseCase
 import com.cointrend.domain.features.security.UnlockVaultUseCase
 import com.cointrend.domain.features.security.VaultState
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
+import com.cointrend.domain.models.RelockTimeout
 import com.cointrend.domain.models.StartScreen
+import com.cointrend.presentation.security.AppLockGuard
 import com.cointrend.domain.models.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +43,7 @@ class MainViewModel @Inject constructor(
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
     getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
     getVaultStateFlowUseCase: GetVaultStateFlowUseCase,
+    getRelockTimeoutFlowUseCase: GetRelockTimeoutFlowUseCase,
     private val unlockVaultUseCase: UnlockVaultUseCase,
     private val lockVaultUseCase: LockVaultUseCase
 ) : ViewModel() {
@@ -55,6 +59,13 @@ class MainViewModel @Inject constructor(
         )
 
     val vaultState: StateFlow<VaultState> = getVaultStateFlowUseCase()
+
+    private val relockTimeout: StateFlow<RelockTimeout> = getRelockTimeoutFlowUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = RelockTimeout.Minute1
+        )
 
     /** Error of the last unlock attempt, shown on the lock screen. */
     var unlockError by mutableStateOf<String?>(null)
@@ -110,15 +121,21 @@ class MainViewModel @Inject constructor(
     }
 
     fun onAppBackgrounded() {
+        // Going to a system screen opened by the app (prompt, file picker) doesn't count
+        if (AppLockGuard.isSystemScreenOpen) return
+
         backgroundedAtMillis = SystemClock.elapsedRealtime()
     }
 
-    /** Locks again if the app stayed in background for longer than [RELOCK_AFTER_MILLIS]. */
+    /** Locks again if the app stayed in background for longer than the relock timeout. */
     fun onAppForegrounded() {
+        AppLockGuard.onSystemScreenClosed()
+
         val backgroundedAt = backgroundedAtMillis ?: return
         backgroundedAtMillis = null
 
-        if (SystemClock.elapsedRealtime() - backgroundedAt >= RELOCK_AFTER_MILLIS) {
+        val timeoutMillis = relockTimeout.value.seconds * 1000L
+        if (SystemClock.elapsedRealtime() - backgroundedAt >= timeoutMillis) {
             lockVaultUseCase()
         }
     }
@@ -151,10 +168,6 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             setPlayStoreReviewAlertShownUseCase()
         }
-    }
-
-    companion object {
-        private const val RELOCK_AFTER_MILLIS = 60_000L
     }
 
 }

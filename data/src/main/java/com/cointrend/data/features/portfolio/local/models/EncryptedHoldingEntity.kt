@@ -1,5 +1,6 @@
 package com.cointrend.data.features.portfolio.local.models
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -22,6 +23,8 @@ data class EncryptedHoldingEntity(
     val rank: Int?,
 
     val payload: String, // Base64 of the AES-GCM encrypted HoldingPayload
+    @ColumnInfo(defaultValue = "0")
+    val position: Int, // Position in the custom order of the portfolio
     val lastModified: Long
 )
 

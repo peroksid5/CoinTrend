@@ -78,7 +78,18 @@ class RoomPortfolioLocalDataSource @Inject constructor(
     override suspend fun insertHolding(holding: Holding) {
         withContext(dispatchers.io) {
             val encryptedPayload = vault.encrypt(mapper.mapHoldingPayload(holding).encode())
-            dao.insertHolding(holding = mapper.mapEncryptedHoldingEntity(holding, encryptedPayload))
+
+            // An existing coin keeps its position in the custom order, a new one goes last
+            val position = dao.getHolding(coinId = holding.coin.id)?.position
+                ?: ((dao.getMaxPosition() ?: -1) + 1)
+
+            dao.insertHolding(holding = mapper.mapEncryptedHoldingEntity(holding, encryptedPayload, position))
+        }
+    }
+
+    override suspend fun reorderHoldings(coinIds: List<String>) {
+        withContext(dispatchers.io) {
+            dao.updatePositions(coinIds = coinIds)
         }
     }
 

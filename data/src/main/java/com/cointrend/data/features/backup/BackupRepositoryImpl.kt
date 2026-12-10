@@ -1,8 +1,6 @@
 package com.cointrend.data.features.backup
 
 import android.os.Build
-import com.cointrend.data.features.favouritecoins.local.FavouriteCoinsDao
-import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.portfolio.local.HoldingsDao
 import com.cointrend.data.features.settings.local.SettingsDao
 import com.cointrend.data.mappers.RoomDataMapper
@@ -22,6 +20,7 @@ import com.cointrend.domain.features.settings.models.toSettingsConfiguration
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.Ordering
+import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import com.cointrend.domain.models.TimeRange
@@ -35,12 +34,13 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 /**
- * Exports and imports settings, favourite coins and portfolio as a password-encrypted JSON file.
- * The app lock setting is not included as it depends on the device.
+ * Exports and imports settings and portfolio (including the watched coins) as a
+ * password-encrypted JSON file. The app lock settings are not included as they depend on the device.
+ * Backups made before favourites were merged into the portfolio are supported: their favourite
+ * coins are imported as watched coins.
  */
 class BackupRepositoryImpl @Inject constructor(
     private val settingsDao: SettingsDao,
-    private val favouriteCoinsDao: FavouriteCoinsDao,
     private val holdingsDao: HoldingsDao,
     private val vault: KeystoreHoldingsVault,
     private val appRepository: AppRepository,
@@ -61,18 +61,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("ordering", settings.ordering.name)
                 .put("themeMode", appRepository.getThemeModeFlow().first().name)
                 .put("startScreen", appRepository.getStartScreenFlow().first().name)
-
-            val favouritesJson = JSONArray()
-            withContext(dispatchers.io) { favouriteCoinsDao.getAllCoins().first() }.forEach {
-                favouritesJson.put(
-                    JSONObject()
-                        .put("id", it.coin.id)
-                        .put("name", it.coin.name)
-                        .put("symbol", it.coin.symbol)
-                        .put("image", it.coin.image)
-                        .putOpt("rank", it.coin.rank)
-                )
-            }
+                .put("portfolioSort", appRepository.getPortfolioSortFlow().first().name)
 
             val holdingsJson = JSONArray()
             withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.forEach { entity ->
@@ -89,6 +78,7 @@ class BackupRepositoryImpl @Inject constructor(
                         .put("amount", payload.amount)
                         .putOpt("averageBuyPrice", payload.averageBuyPrice)
                         .putOpt("buyPriceCurrency", payload.buyPriceCurrency)
+                        .put("position", entity.holding.position)
                 )
             }
 
@@ -97,7 +87,6 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("version", FORMAT_VERSION)
                 .put("exportedAt", LocalDateTime.now().toString())
                 .put("settings", settingsJson)
-                .put("favourites", favouritesJson)
                 .put("holdings", holdingsJson)
 
             BackupCrypto.encrypt(
@@ -137,19 +126,25 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
             // Everything is parsed before changing anything, so that an invalid file has no effect
-            val favourites = parseFavourites(backupJson.optJSONArray("favourites"))
             val holdings = parseHoldings(backupJson.optJSONArray("holdings"))
+
+            // Older backups: favourite coins become watched coins, after the holdings
+            val legacyFavourites = parseCoins(backupJson.optJSONArray("favourites"))
+                .filter { coin -> holdings.none { it.coin.id == coin.id } }
+                .map { coin -> Holding(coin = coin, amount = 0.0, averageBuyPrice = null, buyPriceCurrency = null) }
+
+            val allHoldings = holdings + legacyFavourites
             val settingsJson = backupJson.optJSONObject("settings")
 
-            val encryptedHoldings = holdings.map { holding ->
+            val encryptedHoldings = allHoldings.mapIndexed { index, holding ->
                 mapper.mapEncryptedHoldingEntity(
                     holding = holding,
-                    encryptedPayload = vault.encrypt(mapper.mapHoldingPayload(holding).encode())
+                    encryptedPayload = vault.encrypt(mapper.mapHoldingPayload(holding).encode()),
+                    position = index
                 )
             }
 
             withContext(dispatchers.io) {
-                favouriteCoinsDao.replaceAllCoins(favourites)
                 holdingsDao.replaceAllHoldings(encryptedHoldings)
 
                 if (settingsJson != null) {
@@ -158,8 +153,8 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
             BackupSummary(
-                favouritesCount = favourites.size,
-                holdingsCount = holdings.size
+                holdingsCount = allHoldings.count { it.amount > 0.0 },
+                watchedCount = allHoldings.count { it.amount <= 0.0 }
             )
         }
     }
@@ -176,14 +171,15 @@ class BackupRepositoryImpl @Inject constructor(
 
         settingsJson.optEnum(ThemeMode.entries, "themeMode")?.let { appRepository.setThemeMode(it) }
         settingsJson.optEnum(StartScreen.entries, "startScreen")?.let { appRepository.setStartScreen(it) }
+        settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
     }
 
-    private fun parseFavourites(array: JSONArray?): List<FavouriteCoinEntity> {
+    private fun parseCoins(array: JSONArray?): List<Coin> {
         if (array == null) return emptyList()
 
         return (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
-            FavouriteCoinEntity(
+            Coin(
                 id = item.getRequiredString("id"),
                 name = item.getRequiredString("name"),
                 symbol = item.getRequiredString("symbol"),
@@ -196,12 +192,14 @@ class BackupRepositoryImpl @Inject constructor(
     private fun parseHoldings(array: JSONArray?): List<Holding> {
         if (array == null) return emptyList()
 
-        return (0 until array.length()).map { index ->
+        val holdingsWithPosition = (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
             val amount = item.optDouble("amount")
-            if (amount.isNaN() || amount <= 0.0) {
+            if (amount.isNaN() || amount < 0.0) {
                 throw InvalidBackupFileException("Invalid amount in the backup.")
             }
+
+            val position = item.optIntOrNull("position") ?: index
 
             Holding(
                 coin = Coin(
@@ -214,8 +212,11 @@ class BackupRepositoryImpl @Inject constructor(
                 amount = amount,
                 averageBuyPrice = item.optDouble("averageBuyPrice").takeIf { !it.isNaN() && it >= 0.0 },
                 buyPriceCurrency = item.optEnum(Currency.entries, "buyPriceCurrency")
-            )
+            ) to position
         }
+
+        // Keeps the custom order of the backup
+        return holdingsWithPosition.sortedBy { it.second }.map { it.first }
     }
 
     private fun JSONObject.getRequiredString(name: String): String {

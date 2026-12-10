@@ -6,8 +6,6 @@ import androidx.room.DeleteTable
 import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
-import com.cointrend.data.features.favouritecoins.local.FavouriteCoinsDao
-import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.marketchart.local.MarketChartCacheDao
 import com.cointrend.data.features.marketchart.local.MarketChartCacheEntity
 import com.cointrend.data.features.marketdata.local.CoinsMarketDataDao
@@ -25,19 +23,21 @@ import com.cointrend.data.features.trendingcoins.local.models.TrendingCoinEntity
         TopCoinEntity::class,
         CoinMarketDataEntity::class,
         TrendingCoinEntity::class,
-        FavouriteCoinEntity::class,
         SettingsEntity::class,
         EncryptedHoldingEntity::class,
         MarketChartCacheEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         AutoMigration (from = 1, to = 2),
         AutoMigration (from = 2, to = 3),
         AutoMigration (from = 3, to = 4), // Adds the holdings and market_chart_cache tables
         // Replaces the plain holdings table with encrypted_holdings. Existing holdings are dropped.
-        AutoMigration (from = 4, to = 5, spec = CoinsDatabase.DropPlainHoldingsMigration::class)
+        AutoMigration (from = 4, to = 5, spec = CoinsDatabase.DropPlainHoldingsMigration::class),
+        // Favourites are replaced by portfolio coins with amount zero: the favourites are dropped.
+        // Adds the position column for the custom order of the portfolio.
+        AutoMigration (from = 5, to = 6, spec = CoinsDatabase.DropFavouritesMigration::class)
     ]
 )
 abstract class CoinsDatabase : RoomDatabase() {
@@ -45,12 +45,14 @@ abstract class CoinsDatabase : RoomDatabase() {
     abstract fun topCoinsDao(): TopCoinsDao
     abstract fun coinsMarketDataDao(): CoinsMarketDataDao
     abstract fun trendingCoinsDao(): TrendingCoinsDao
-    abstract fun favouriteCoinsDao(): FavouriteCoinsDao
     abstract fun settingsDao(): SettingsDao
     abstract fun holdingsDao(): HoldingsDao
     abstract fun marketChartCacheDao(): MarketChartCacheDao
 
     @DeleteTable(tableName = "holdings")
     class DropPlainHoldingsMigration : AutoMigrationSpec
+
+    @DeleteTable(tableName = "favourite_coins")
+    class DropFavouritesMigration : AutoMigrationSpec
 
 }

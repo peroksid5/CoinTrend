@@ -4,11 +4,13 @@ import com.cointrend.domain.features.commons.automaticmissingmarketdatarefresh.m
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinWithMarketData
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.TimeRange
 import java.time.LocalDateTime
 
 /**
- * A coin owned by the user.
+ * A coin in the portfolio. An [amount] of zero means the coin is only watched
+ * (it replaces the former favourite coins).
  * [averageBuyPrice] is optional and is expressed in [buyPriceCurrency], i.e. the currency
  * that was selected in the settings when the holding was saved.
  */
@@ -23,8 +25,14 @@ data class HoldingWithMarketData(
     val coin: CoinWithMarketData,
     val amount: Double,
     val averageBuyPrice: Double?,
-    val buyPriceCurrency: Currency?
+    val buyPriceCurrency: Currency?,
+    /** Position in the custom order chosen by the user. */
+    val position: Int = 0
 ) {
+
+    /** True if the coin is only watched, without an amount. */
+    val isWatched: Boolean
+        get() = amount <= 0.0
 
     /** Current value of the holding, null if the price is not available yet. */
     val currentValue: Double?
@@ -98,9 +106,12 @@ data class PortfolioSummary(
 )
 
 fun PortfolioData.summary(currency: Currency): PortfolioSummary {
-    val totalValue = holdings.sumOf { it.currentValue ?: 0.0 }
+    // Watched coins (amount zero) don't contribute to the summary
+    val ownedHoldings = holdings.filter { !it.isWatched }
 
-    val comparableHoldings = holdings.filter {
+    val totalValue = ownedHoldings.sumOf { it.currentValue ?: 0.0 }
+
+    val comparableHoldings = ownedHoldings.filter {
         it.currentValue != null && it.costBasis(currency) != null
     }
 
@@ -116,7 +127,7 @@ fun PortfolioData.summary(currency: Currency): PortfolioSummary {
         profitAndLoss / totalCost * 100
     } else null
 
-    val holdingsWithPeriodChange = holdings.filter { it.periodStartValue != null }
+    val holdingsWithPeriodChange = ownedHoldings.filter { it.periodStartValue != null }
     val periodStartValue = holdingsWithPeriodChange.sumOf { it.periodStartValue ?: 0.0 }
     val periodChange = if (holdingsWithPeriodChange.isNotEmpty()) {
         holdingsWithPeriodChange.sumOf { it.periodChange ?: 0.0 }
@@ -132,7 +143,7 @@ fun PortfolioData.summary(currency: Currency): PortfolioSummary {
         totalCost = totalCost,
         profitAndLoss = profitAndLoss,
         profitAndLossPercentage = profitAndLossPercentage,
-        hasHoldingsWithoutCostBasis = holdings.size != comparableHoldings.size
+        hasHoldingsWithoutCostBasis = ownedHoldings.size != comparableHoldings.size
     )
 }
 
@@ -142,3 +153,24 @@ data class PortfolioRefreshParams(
     /** Only coins with market data older than this are refreshed. Null refreshes all the coins. */
     val maxDataAgeMinutes: Long? = null
 )
+
+
+/**
+ * Sorts the holdings. With [PortfolioSort.Value] the owned coins come first by value,
+ * followed by the watched coins by name.
+ */
+fun List<HoldingWithMarketData>.sortedForPortfolio(sort: PortfolioSort): List<HoldingWithMarketData> {
+    return when (sort) {
+        PortfolioSort.Value -> sortedWith(
+            compareBy<HoldingWithMarketData> { it.isWatched }
+                .thenByDescending { it.currentValue ?: -1.0 }
+                .thenBy { it.coin.name.lowercase() }
+        )
+        PortfolioSort.PriceChange -> sortedWith(
+            compareBy<HoldingWithMarketData> { it.coin.marketData?.priceChangePercentage == null }
+                .thenByDescending { it.coin.marketData?.priceChangePercentage ?: 0.0 }
+        )
+        PortfolioSort.Name -> sortedBy { it.coin.name.lowercase() }
+        PortfolioSort.Custom -> sortedBy { it.position }
+    }
+}

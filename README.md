@@ -16,7 +16,7 @@
 </div>
 
 > **This is an unofficial fork of [CoinTrend](https://github.com/CoinTrend/CoinTrend)** by the CoinTrend authors, licensed under GPL-3.0.
-> It adds a portfolio tracker with encrypted storage, an app lock, password-protected backups, more currencies and a light theme.
+> It replaces Favourites with a portfolio tracker with encrypted storage, and adds an app lock, password-protected backups, more currencies and a light theme.
 > See [CHANGELOG.md](./CHANGELOG.md) for all the changes. The original app is available on
 > [Google Play](https://play.google.com/store/apps/details?id=com.cointrend) and [F-Droid](https://f-droid.org/packages/com.cointrend/);
 > this fork is not published on app stores and must be [built from source](#building).
@@ -27,13 +27,11 @@ Lightweight, fast and private cryptocurrencies monitor for Android 📱📈 No A
 
 ## Features
 
-- **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap).
-- **Favourites**: track your favourite coins at a glance by adding them to the favourite list and sorting them as you wish.
-- **Portfolio** *(fork)*: track how much you own of each coin, its current value and price change, and your profit and loss based on an optional average buy price.
-- **Search**: search over 10.000 coins by name or symbol.
+- **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap). Search over 10.000 coins by name or symbol with the search button.
+- **Portfolio** *(fork, replaces Favourites)*: watch coins (amount 0) and track how much you own of each coin, its value and price change, and your profit and loss based on an optional average buy price. Sort by value, price change, name or a custom order, and see the value of your portfolio over time.
 - **Settings**: choose the tracking configuration you need: price change period, currency (USD, EUR, GBP, CHF, JPY, CNY), default screen and light, dark or system theme *(fork)*.
-- **Privacy** *(fork)*: portfolio amounts are stored encrypted, an optional app lock asks for fingerprint, face or screen lock, and app data is excluded from cloud backups.
-- **Backup** *(fork)*: export and import settings, favourites and portfolio as a password-protected file.
+- **Privacy** *(fork)*: portfolio amounts are stored encrypted, an optional app lock asks for fingerprint, face or screen lock (with a choice of when to lock again), and app data is excluded from cloud backups.
+- **Backup** *(fork)*: export and import settings and portfolio as a password-protected file.
 
 <br>
 

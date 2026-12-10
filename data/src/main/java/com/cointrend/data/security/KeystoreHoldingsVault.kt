@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cointrend.data.features.portfolio.local.HoldingsDao
 import com.cointrend.domain.features.security.AppSecurityRepository
 import com.cointrend.domain.features.security.VaultState
+import com.cointrend.domain.models.RelockTimeout
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,6 +60,7 @@ class KeystoreHoldingsVault @Inject constructor(
 
     private val wrappedDekKey = stringPreferencesKey("HOLDINGS_WRAPPED_DEK")
     private val appLockEnabledKey = booleanPreferencesKey("APP_LOCK_ENABLED")
+    private val relockTimeoutKey = stringPreferencesKey("APP_RELOCK_TIMEOUT")
 
     private val mutex = Mutex()
 
@@ -86,6 +88,22 @@ class KeystoreHoldingsVault @Inject constructor(
 
     override suspend fun isAppLockEnabled(): Boolean {
         return getAppLockEnabledFlow().first().also { isAppLockEnabledCache = it }
+    }
+
+    override fun getRelockTimeoutFlow(): Flow<RelockTimeout> {
+        return preferencesDataStore.data
+            .map { preferences ->
+                RelockTimeout.entries.firstOrNull { it.name == preferences[relockTimeoutKey] } ?: DEFAULT_RELOCK_TIMEOUT
+            }
+            .catch {
+                Timber.e("getRelockTimeoutFlow ERROR: $it")
+                emit(DEFAULT_RELOCK_TIMEOUT)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setRelockTimeout(timeout: RelockTimeout) {
+        preferencesDataStore.edit { it[relockTimeoutKey] = timeout.name }
     }
 
     override suspend fun unlock(): Result<Unit> = withContext(dispatchers.io) {
@@ -283,6 +301,7 @@ class KeystoreHoldingsVault @Inject constructor(
         private const val AUTH_VALIDITY_SECONDS = 30
         private const val IV_SIZE = 12
         private const val TAG_SIZE_BITS = 128
+        private val DEFAULT_RELOCK_TIMEOUT = RelockTimeout.Minute1
     }
 
 }
