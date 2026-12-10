@@ -52,6 +52,14 @@ private val LightCoinTrendColors = CoinTrendColors(
     isDark = false
 )
 
+private val OledCoinTrendColors = DarkCoinTrendColors.copy(
+    background = StocksOledBackground,
+    navigationBar = StocksOledNavigationBar,
+    selectedChip = StocksOledSelectedChip,
+    selectedCard = StocksOledSelectedCard,
+    cardBackground = StocksOledCard
+)
+
 private val LocalCoinTrendColors = staticCompositionLocalOf { DarkCoinTrendColors }
 
 object CoinTrendTheme {
@@ -75,6 +83,22 @@ private val StocksDarkColorScheme = darkColorScheme(
     primaryContainer = StocksDarkSelectedCard,
     onSecondaryContainer = StocksDarkSecondaryText,
     onPrimary = StocksDarkSecondaryText // For Modifier.selectable() items in SettingsScreen
+)
+
+private val StocksOledColorScheme = StocksDarkColorScheme.copy(
+    background = StocksOledBackground,
+    surface = StocksOledBackground,
+    primary = StocksOledBackground,
+    secondary = StocksOledBackground,
+    surfaceVariant = StocksOledSelectedChip,
+    tertiary = StocksOledSelectedCard,
+    primaryContainer = StocksOledSelectedCard,
+    // Cards and dialogs
+    surfaceContainerLowest = StocksOledCard,
+    surfaceContainerLow = StocksOledCard,
+    surfaceContainer = StocksOledCard,
+    surfaceContainerHigh = StocksOledCard,
+    surfaceContainerHighest = StocksOledCard
 )
 
 private val StocksLightColorScheme = lightColorScheme(
@@ -102,6 +126,8 @@ private val StocksLightColorScheme = lightColorScheme(
 @Composable
 fun CoinTrendTheme(
     darkTheme: Boolean = true,
+    // Pure black backgrounds for OLED screens, only used with the dark theme
+    pureBlack: Boolean = false,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
@@ -111,12 +137,19 @@ fun CoinTrendTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+        darkTheme && pureBlack -> StocksOledColorScheme
         darkTheme -> StocksDarkColorScheme
         else -> StocksLightColorScheme
     }
 
+    val coinTrendColors = when {
+        darkTheme && pureBlack -> OledCoinTrendColors
+        darkTheme -> DarkCoinTrendColors
+        else -> LightCoinTrendColors
+    }
+
     CompositionLocalProvider(
-        LocalCoinTrendColors provides if (darkTheme) DarkCoinTrendColors else LightCoinTrendColors
+        LocalCoinTrendColors provides coinTrendColors
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

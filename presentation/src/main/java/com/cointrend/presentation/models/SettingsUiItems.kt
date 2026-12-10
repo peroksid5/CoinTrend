@@ -12,6 +12,7 @@ data class SettingsState(
     val selectedCurrency: SettingsCurrencyUi?,
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,
     val selectedThemeMode: SettingsThemeModeUi?,
+    val isPureBlackEnabled: Boolean,
     val isAppLockEnabled: Boolean,
     val relockTimeoutOptions: ImmutableList<SettingsRelockTimeoutUi>,
     val selectedRelockTimeout: SettingsRelockTimeoutUi?,

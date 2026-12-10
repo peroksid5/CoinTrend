@@ -25,6 +25,7 @@ class DataStoreAppRepository @Inject constructor(
     private val themeModeKey = stringPreferencesKey("THEME_MODE_KEY")
     private val startScreenKey = stringPreferencesKey("START_SCREEN_KEY")
     private val portfolioSortKey = stringPreferencesKey("PORTFOLIO_SORT_KEY")
+    private val pureBlackKey = booleanPreferencesKey("PURE_BLACK_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -75,6 +76,22 @@ class DataStoreAppRepository @Inject constructor(
     override suspend fun setStartScreen(startScreen: StartScreen) {
         preferencesDataStore.edit {
             it[startScreenKey] = startScreen.name
+        }
+    }
+
+    override fun getPureBlackFlow(): Flow<Boolean> {
+        return preferencesDataStore.data
+            .map { it[pureBlackKey] ?: false }
+            .catch {
+                Timber.e("getPureBlackFlow ERROR: $it")
+                emit(false)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setPureBlack(enabled: Boolean) {
+        preferencesDataStore.edit {
+            it[pureBlackKey] = enabled
         }
     }
 

@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.app.GetPureBlackFlowUseCase
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
+import com.cointrend.domain.features.app.SetPureBlackUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.SetStartScreenUseCase
 import com.cointrend.domain.features.app.SetThemeModeUseCase
@@ -49,6 +51,8 @@ class SettingsViewModel @Inject constructor(
     private val setCurrencyUseCase: SetCurrencyUseCase,
     private val getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
     private val setThemeModeUseCase: SetThemeModeUseCase,
+    private val getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
+    private val setPureBlackUseCase: SetPureBlackUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     private val setStartScreenUseCase: SetStartScreenUseCase,
     private val getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
@@ -70,6 +74,7 @@ class SettingsViewModel @Inject constructor(
             selectedCurrency = null,
             themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
             selectedThemeMode = null,
+            isPureBlackEnabled = false,
             isAppLockEnabled = false,
             relockTimeoutOptions = SettingsRelockTimeoutUi.entries.toImmutableList(),
             selectedRelockTimeout = null,
@@ -81,6 +86,7 @@ class SettingsViewModel @Inject constructor(
 
     private var settingsConfigurationFlowJob: Job? = null
     private var themeModeFlowJob: Job? = null
+    private var pureBlackFlowJob: Job? = null
     private var startScreenFlowJob: Job? = null
     private var appLockFlowJob: Job? = null
     private var relockTimeoutFlowJob: Job? = null
@@ -92,6 +98,7 @@ class SettingsViewModel @Inject constructor(
     fun init() {
         initSettingsFlowCollection()
         initThemeModeFlowCollection()
+        initPureBlackFlowCollection()
         initStartScreenFlowCollection()
         initAppLockFlowCollection()
         initRelockTimeoutFlowCollection()
@@ -101,6 +108,8 @@ class SettingsViewModel @Inject constructor(
         cancelSettingsConfigurationFlowCollection()
         themeModeFlowJob?.cancel()
         themeModeFlowJob = null
+        pureBlackFlowJob?.cancel()
+        pureBlackFlowJob = null
         startScreenFlowJob?.cancel()
         startScreenFlowJob = null
         appLockFlowJob?.cancel()
@@ -281,6 +290,21 @@ class SettingsViewModel @Inject constructor(
             }.catch {
                 Timber.e("getThemeModeFlowUseCase ERROR: $it")
             }.launchIn(viewModelScope)
+    }
+
+    private fun initPureBlackFlowCollection() {
+        pureBlackFlowJob?.cancel()
+
+        pureBlackFlowJob = getPureBlackFlowUseCase()
+            .onEach { state = state.copy(isPureBlackEnabled = it) }
+            .catch { Timber.e("getPureBlackFlowUseCase ERROR: $it") }
+            .launchIn(viewModelScope)
+    }
+
+    fun onPureBlackChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            setPureBlackUseCase(enabled)
+        }
     }
 
     fun onThemeModeSelected(themeModeUi: SettingsThemeModeUi) {

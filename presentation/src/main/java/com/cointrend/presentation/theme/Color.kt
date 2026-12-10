@@ -22,6 +22,14 @@ val StocksDarkSelectedChip = Color(0xFF3B3B3D)
 val StocksDarkSelectedCard = Color(0xFF565656)
 val StocksDarkBackgroundTranslucent = Color(0xFF262626)
 
+// Pure black variant of the dark theme for OLED screens: black backgrounds,
+// very dark grey cards so that they are still distinguishable
+val StocksOledBackground = Color(0xFF000000)
+val StocksOledNavigationBar = Color(0xFF000000)
+val StocksOledCard = Color(0xFF121212)
+val StocksOledSelectedChip = Color(0xFF242424)
+val StocksOledSelectedCard = Color(0xFF3A3A3A)
+
 
 // Stocks Light Theme
 val StocksLightBackground = Color(0xFFF2F2F7)

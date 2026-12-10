@@ -23,3 +23,23 @@ class SetThemeModeUseCase @Inject constructor(
     }
 
 }
+
+class GetPureBlackFlowUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    operator fun invoke(): Flow<Boolean> {
+        return repository.getPureBlackFlow()
+    }
+
+}
+
+class SetPureBlackUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    suspend operator fun invoke(enabled: Boolean) {
+        repository.setPureBlack(enabled)
+    }
+
+}

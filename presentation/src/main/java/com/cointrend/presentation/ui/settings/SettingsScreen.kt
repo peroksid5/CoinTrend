@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import com.cointrend.presentation.models.SettingsThemeModeUi
 import com.cointrend.presentation.security.AppLockGuard
 import com.cointrend.presentation.security.AppLockPrompt
 import com.cointrend.presentation.security.findFragmentActivity
@@ -275,6 +276,20 @@ fun SettingsScreen(
                             name = item.uiString,
                             selected = item == viewModel.state.selectedThemeMode,
                             showDivider = index != themeModeOptions.lastIndex
+                        )
+                    }
+                }
+            }
+
+            // Only meaningful when the dark theme can be active
+            if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Light) {
+                item {
+                    SettingsCard {
+                        SettingsSwitchItem(
+                            title = "Pure black (OLED)",
+                            description = "Use black backgrounds in the dark theme. Saves battery on OLED screens.",
+                            checked = viewModel.state.isPureBlackEnabled,
+                            onCheckedChange = { viewModel.onPureBlackChanged(it) }
                         )
                     }
                 }

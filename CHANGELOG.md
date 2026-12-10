@@ -32,7 +32,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   coins, as a password-protected `.ctbackup` file (PBKDF2 key derivation, AES-256-GCM encryption).
 - **Currencies**: British Pound, Swiss Franc, Japanese Yen and Chinese Yuan, selectable in the
   settings together with US Dollar and Euro.
-- **Theme** setting: light, dark or system default. A light theme was added.
+- **Theme** setting: light, dark or system default. A light theme was added, and a pure black
+  option for the dark theme (OLED screens).
 - **Default screen** setting: open the app on Market or Portfolio.
 - Confirmation dialog when exiting the app with the back button from Market or Portfolio.
 - Password managers can fill the backup password on import, and offer to generate and save it

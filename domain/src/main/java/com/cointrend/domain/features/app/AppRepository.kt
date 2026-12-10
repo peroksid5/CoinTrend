@@ -16,6 +16,10 @@ interface AppRepository {
     fun getStartScreenFlow(): Flow<StartScreen>
     suspend fun setStartScreen(startScreen: StartScreen)
 
+    /** Pure black dark theme for OLED screens. */
+    fun getPureBlackFlow(): Flow<Boolean>
+    suspend fun setPureBlack(enabled: Boolean)
+
     fun getPortfolioSortFlow(): Flow<PortfolioSort>
     suspend fun setPortfolioSort(sort: PortfolioSort)
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.app.GetPureBlackFlowUseCase
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.SetPlayStoreReviewAlertShownUseCase
@@ -37,6 +38,7 @@ class MainViewModel @Inject constructor(
     private val setPlayStoreReviewAlertShownUseCase: SetPlayStoreReviewAlertShownUseCase,
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
+    getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
     getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
@@ -82,6 +84,14 @@ class MainViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
             initialValue = startScreen
+        )
+
+    /** Pure black dark theme for OLED screens. */
+    val isPureBlack: StateFlow<Boolean> = getPureBlackFlowUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
         )
 
     /** Theme chosen by the user. Null until the stored preference has been read. */

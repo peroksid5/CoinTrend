@@ -130,7 +130,9 @@ class MainActivity : FragmentActivity() {
                 onDispose {}
             }
 
-            CoinTrendTheme(darkTheme = darkTheme) {
+            val isPureBlack by viewModel.isPureBlack.collectAsState()
+
+            CoinTrendTheme(darkTheme = darkTheme, pureBlack = isPureBlack) {
 
                 val startDestination: Screen = when (viewModel.startScreen) {
                     StartScreen.Market -> Screen.CoinsList

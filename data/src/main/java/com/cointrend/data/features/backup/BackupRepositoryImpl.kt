@@ -62,6 +62,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("themeMode", appRepository.getThemeModeFlow().first().name)
                 .put("startScreen", appRepository.getStartScreenFlow().first().name)
                 .put("portfolioSort", appRepository.getPortfolioSortFlow().first().name)
+                .put("pureBlack", appRepository.getPureBlackFlow().first())
 
             val holdingsJson = JSONArray()
             withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.forEach { entity ->
@@ -172,6 +173,9 @@ class BackupRepositoryImpl @Inject constructor(
         settingsJson.optEnum(ThemeMode.entries, "themeMode")?.let { appRepository.setThemeMode(it) }
         settingsJson.optEnum(StartScreen.entries, "startScreen")?.let { appRepository.setStartScreen(it) }
         settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
+        if (settingsJson.has("pureBlack")) {
+            appRepository.setPureBlack(settingsJson.optBoolean("pureBlack"))
+        }
     }
 
     private fun parseCoins(array: JSONArray?): List<Coin> {
