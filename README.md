@@ -66,7 +66,25 @@ Then, from the project folder:
 ./gradlew assembleDebug                          # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug builds install as **CoinTrend Fork** (`com.cointrend.fork`), next to the original app if it is installed.
+Debug builds install as **CoinTrend Debug** (`com.cointrend.fork.debug`), release builds as **CoinTrend Fork**
+(`com.cointrend.fork`). Both install next to each other and next to the original app.
+
+For a release build, create a signing key once and keep it safe (updates must be signed with the same key):
+
+```
+keytool -genkeypair -v -keystore ~/cointrend-release.jks -alias cointrend -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then create `keystore.properties` in the project folder (ignored by git):
+
+```
+storeFile=/home/you/cointrend-release.jks
+storePassword=...
+keyAlias=cointrend
+keyPassword=...
+```
+
+and run `./gradlew assembleRelease` (output in `app/build/outputs/apk/release/app-release.apk`).
 Use *Settings → Backup* to move your data between installs: app data is not included in Android backups.
 
  ----

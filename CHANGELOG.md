@@ -38,8 +38,10 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 - Confirmation dialog when exiting the app with the back button from Market or Portfolio.
 - Password managers can fill the backup password on import, and offer to generate and save it
   on export.
-- Debug builds use the `com.cointrend.fork` application id and the "CoinTrend Fork" name, so
-  they can be installed next to the original app.
+- Release builds use the `com.cointrend.fork` application id and the "CoinTrend Fork" name,
+  debug builds `com.cointrend.fork.debug` and "CoinTrend Debug", so both can be installed next
+  to each other and to the original app. Release builds are signed with a key from
+  `keystore.properties`, if present.
 
 ### Changed
 

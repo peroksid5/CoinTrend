@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -11,6 +12,15 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_21
         allWarningsAsErrors = true
+    }
+}
+
+// Release signing key, read from keystore.properties in the project folder (never committed).
+// Without that file the release APK is built unsigned.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
     }
 }
 
@@ -32,13 +42,29 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
+            // Installs next to the release build and the F-Droid/Play Store version
+            applicationIdSuffix = ".fork.debug"
+            versionNameSuffix = "-fork-debug"
+        }
+        release {
             // Installs next to the F-Droid/Play Store version instead of replacing it
             applicationIdSuffix = ".fork"
             versionNameSuffix = "-fork"
-        }
-        release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
