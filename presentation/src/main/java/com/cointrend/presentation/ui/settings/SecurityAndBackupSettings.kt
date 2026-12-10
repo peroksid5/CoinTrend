@@ -27,7 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalAutofillManager
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -147,6 +151,10 @@ fun BackupPasswordDialog(
     var confirmation by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
+    // Password managers fill the password on import, and offer to generate and save it on export
+    val autofillManager = LocalAutofillManager.current
+    val passwordContentType = if (isExport) ContentType.NewPassword else ContentType.Password
+
     val textFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = CoinTrendTheme.colors.primaryText,
         focusedLabelColor = CoinTrendTheme.colors.primaryText,
@@ -168,6 +176,7 @@ fun BackupPasswordDialog(
                 )
 
                 OutlinedTextField(
+                    modifier = Modifier.semantics { contentType = passwordContentType },
                     value = password,
                     onValueChange = {
                         password = it
@@ -183,6 +192,7 @@ fun BackupPasswordDialog(
 
                 if (isExport) {
                     OutlinedTextField(
+                        modifier = Modifier.semantics { contentType = ContentType.NewPassword },
                         value = confirmation,
                         onValueChange = {
                             confirmation = it
@@ -218,6 +228,8 @@ fun BackupPasswordDialog(
                     }
 
                     if (error == null) {
+                        // Shows the password manager "save password" prompt
+                        autofillManager?.commit()
                         onConfirm(password.toCharArray())
                     }
                 }
@@ -229,7 +241,13 @@ fun BackupPasswordDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = {
+                    // Nothing to save when the dialog is cancelled
+                    autofillManager?.cancel()
+                    onDismiss()
+                }
+            ) {
                 Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
             }
         }

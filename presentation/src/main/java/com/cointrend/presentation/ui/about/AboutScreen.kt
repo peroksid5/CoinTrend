@@ -214,7 +214,7 @@ fun AboutScreen(
                         }
                     )
                     SectionInfoItemAbout(
-                        name = "Rate on Google Play",
+                        name = "Rate the original app on Google Play",
                         info = "https://play.google.com/store/apps/details?id=$playStoreCoinTrendPackageName",
                         image = R.drawable.ic_google_play,
                         showDivider = false,

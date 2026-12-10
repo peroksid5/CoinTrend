@@ -162,10 +162,15 @@ class MainActivity : FragmentActivity() {
                     val rootDestination = navController.backstack.entries.first().destination
 
                     if (rootDestination == Screen.Settings) {
-                        // Back from Settings goes to the default tab; only Market and
-                        // Portfolio ask to exit the app
+                        // Back from Settings goes to the default tab (as currently set);
+                        // only Market and Portfolio ask to exit the app
                         navController.popAll()
-                        navController.navigate(startDestination)
+                        navController.navigate(
+                            when (viewModel.currentStartScreen.value) {
+                                StartScreen.Market -> Screen.CoinsList
+                                StartScreen.Portfolio -> Screen.Portfolio
+                            }
+                        )
                     } else if (viewModel.shouldShowPlayStoreReviewAlert) {
                         showPlayStoreReviewAlert = true
                     } else {
@@ -173,7 +178,13 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                if (showExitDialog) {
+                // App lock: while locked the app content is removed, so that open dialogs
+                // and menus (separate windows above the lock screen) are closed too
+                val isAppLockEnabled by viewModel.isAppLockEnabled.collectAsState()
+                val vaultState by viewModel.vaultState.collectAsState()
+                val showLockScreen = isAppLockEnabled && vaultState == VaultState.Locked
+
+                if (showExitDialog && !showLockScreen) {
                     ExitConfirmationDialog(
                         onConfirm = {
                             showExitDialog = false
@@ -192,7 +203,7 @@ class MainActivity : FragmentActivity() {
 
 
                 // A surface container using the 'background' color from the theme
-                Scaffold(
+                if (!showLockScreen) Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
@@ -214,7 +225,9 @@ class MainActivity : FragmentActivity() {
                                         indicatorColor = CoinTrendTheme.colors.selectedCard
                                     ),
                                     onClick = {
-                                        if (item.route != currentDestination) {
+                                        // Also when a screen was opened from this tab (e.g. Search,
+                                        // a coin page): tapping the tab goes back to it
+                                        if (item.route != currentDestination || navController.backstack.entries.size > 1) {
                                             navController.popAll()
                                             navController.navigate(item.route)
                                         }
@@ -281,7 +294,8 @@ class MainActivity : FragmentActivity() {
                                     is Screen.About -> {
                                         AboutScreen(
                                             navController = navController,
-                                            playStoreCoinTrendPackageName = packageName,
+                                            // This fork is not published: links go to the original app
+                                            playStoreCoinTrendPackageName = ORIGINAL_APP_PACKAGE_NAME,
                                             onLinkClick = { url ->
                                                 this@MainActivity.openUrlInExternalBrowser(url = url)
                                             },
@@ -292,7 +306,7 @@ class MainActivity : FragmentActivity() {
                                                 )
                                             },
                                             onPlayStoreClick = {
-                                                openAppInPlayStore(packageName = packageName)
+                                                openAppInPlayStore(packageName = ORIGINAL_APP_PACKAGE_NAME)
                                             }
                                         )
                                     }
@@ -303,7 +317,7 @@ class MainActivity : FragmentActivity() {
                 }
 
 
-                if (showPlayStoreReviewAlert) {
+                if (showPlayStoreReviewAlert && !showLockScreen) {
                     LaunchedEffect(key1 = null) {
                         viewModel.onPlayStoreReviewAlertShown()
                     }
@@ -320,10 +334,6 @@ class MainActivity : FragmentActivity() {
                 }
 
 
-                // App lock: covers the whole app until the user authenticates
-                val isAppLockEnabled by viewModel.isAppLockEnabled.collectAsState()
-                val vaultState by viewModel.vaultState.collectAsState()
-                val showLockScreen = isAppLockEnabled && vaultState == VaultState.Locked
 
                 LaunchedEffect(isAppLockEnabled) {
                     // Hides the app content in the recent apps screen
@@ -433,3 +443,6 @@ private fun PlayStoreReviewAlert(
 // Default scrims used by enableEdgeToEdge() for the 3-button navigation bar
 private val LightNavigationBarScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 private val DarkNavigationBarScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
+/** Package of the original CoinTrend app on Google Play. */
+private const val ORIGINAL_APP_PACKAGE_NAME = "com.cointrend"

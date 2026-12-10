@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
-import com.cointrend.domain.features.app.IsPlayStoreReviewAlertAlreadyShownUseCase
 import com.cointrend.domain.features.app.SetPlayStoreReviewAlertShownUseCase
 import com.cointrend.domain.features.security.GetAppLockEnabledFlowUseCase
 import com.cointrend.domain.features.security.GetRelockTimeoutFlowUseCase
@@ -35,11 +34,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val isPlayStoreReviewAlertAlreadyShownUseCase: IsPlayStoreReviewAlertAlreadyShownUseCase,
     private val setPlayStoreReviewAlertShownUseCase: SetPlayStoreReviewAlertShownUseCase,
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
-    getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
+    private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
     getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
     getVaultStateFlowUseCase: GetVaultStateFlowUseCase,
@@ -77,6 +75,14 @@ class MainViewModel @Inject constructor(
     val startScreen: StartScreen = runBlocking {
         getStartScreenFlowUseCase().firstOrNull() ?: StartScreen.Market
     }
+
+    /** Current default tab, which may change in the settings while the app is open. */
+    val currentStartScreen: StateFlow<StartScreen> = getStartScreenFlowUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = startScreen
+        )
 
     /** Theme chosen by the user. Null until the stored preference has been read. */
     val themeMode: StateFlow<ThemeMode?> = getThemeModeFlowUseCase()
@@ -157,9 +163,9 @@ class MainViewModel @Inject constructor(
             onAuthenticated()
         }
 
-        viewModelScope.launch {
-            shouldShowPlayStoreReviewAlert = !isPlayStoreReviewAlertAlreadyShownUseCase()
-        }
+        // The prompt to review the app on Google Play is disabled in this fork: it would ask to
+        // review a package that is not published (com.cointrend.fork). shouldShowPlayStoreReviewAlert
+        // stays false, so back on the main tabs always shows the exit confirmation.
     }
 
     fun onPlayStoreReviewAlertShown() {

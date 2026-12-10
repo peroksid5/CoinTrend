@@ -35,6 +35,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 - **Theme** setting: light, dark or system default. A light theme was added.
 - **Default screen** setting: open the app on Market or Portfolio.
 - Confirmation dialog when exiting the app with the back button from Market or Portfolio.
+- Password managers can fill the backup password on import, and offer to generate and save it
+  on export.
 - Debug builds use the `com.cointrend.fork` application id and the "CoinTrend Fork" name, so
   they can be installed next to the original app.
 
@@ -50,8 +52,18 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Fixed
 
+- Dialogs and menus open when the app locked again stayed visible above the lock screen. The
+  app content is now removed while locked.
+- Tapping a tab from a screen opened inside it (search, a coin page) now goes back to the tab.
+- Back from Settings goes to the default screen as currently set, not as it was at launch.
+- The prompt to review the app on Google Play is disabled, and "Rate on Google Play" in About
+  opens the original app, as this fork is not published.
 - Opening a coin page cleared that coin's price change everywhere in the app when the price
   change period was set to 1 month, 6 months or 1 year.
+
+### Dependencies
+
+- Jetpack Compose UI and Foundation updated from 1.7.8 to 1.8.3 for autofill support.
 
 ### Security
 

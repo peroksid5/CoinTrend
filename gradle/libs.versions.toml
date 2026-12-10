@@ -7,7 +7,10 @@ ksp = "2.3.6"
 
 android-extensions = "2.2.1"
 kotlin-extensions = "2.1"
-compose = "1.7.8"
+# 1.8 adds autofill (password managers) for text fields
+compose = "1.8.3"
+# The extended icons are not published after 1.7.8
+compose-icons = "1.7.8"
 accompanist = "0.25.1"
 resultat = "1.0.0"
 turbine = "1.2.1"
@@ -72,7 +75,7 @@ compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
 compose-ui-util = { module = "androidx.compose.ui:ui-util", version.ref = "compose" }
 compose-ui-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
-compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "compose" }
+compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "compose-icons" }
 compose-runtime-livedata = { module = "androidx.compose.runtime:runtime-livedata", version.ref = "compose" }
 compose-activity = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 compose-constraintlayout = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayout-compose" }
