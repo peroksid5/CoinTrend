@@ -50,32 +50,46 @@
 > The encryption, app lock and backup features are best-effort: they protect against casual access
 > to your phone and its backups, not against a determined attacker. Keep your own records of what
 > you own, and use this app at your own risk (see the [license](#license): no warranty).
- 
+
+## Building
+
+This fork is distributed as source code only. To build it you need:
+
+- [Android Studio](https://developer.android.com/studio) (latest stable), with the Android SDK Platform 37
+- JetBrains Runtime 21 for Gradle: in Android Studio, *Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK → Download JDK*, version 21, vendor JetBrains Runtime
+
+Then, from the project folder:
+
+```
+./gradlew :domain:test :data:testDebugUnitTest   # unit tests
+./gradlew assembleDebug                          # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Debug builds install as **CoinTrend Fork** (`com.cointrend.fork`), next to the original app if it is installed.
+Use *Settings → Backup* to move your data between installs: app data is not included in Android backups.
+
  ----
 
 ## Original README
 
-*The original project's README follows. Changes made by this fork are marked (fork).*
+*The original project's README, unchanged.*
 
 Lightweight, fast and private cryptocurrencies monitor for Android 📱📈 No Ads, no trackers, just coins 💎
 
 ## Features
 
-- **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap). Search over 10.000 coins by name or symbol with the search button.
-- **Portfolio** *(fork, replaces Favourites)*: watch coins (amount 0) and track how much you own of each coin, its value and price change, and your profit and loss based on an optional average buy price. Sort by value, price change, name or a custom order, and see the value of your portfolio over time.
-- **Settings**: choose the tracking configuration you need: price change period, currency (USD, EUR, GBP, CHF, JPY, CNY), default screen and light, dark or system theme with a pure black (OLED) option *(fork)*.
-- **Privacy** *(fork)*: portfolio amounts are stored encrypted, an optional app lock asks for fingerprint, face or screen lock (with a choice of when to lock again), and app data is excluded from cloud backups.
-- **Backup** *(fork)*: export and import settings and portfolio as a password-protected file.
+- **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap).
+- **Favourites**: track your favourite coins at a glance by adding them to the favourite list and sorting them as you wish.
+- **Search**: search over 10.000 coins by name or symbol.
+- **Settings**: choose the tracking configuration you need.
 
 <br>
 
-<sub>Screenshots of the original app.</sub>
-
 <p float="left">
-  <img src="metadata/en-US/images/phoneScreenshots/1.jpg" width="23%" />
-  <img src="metadata/en-US/images/phoneScreenshots/2.jpg" width="23%" />
-  <img src="metadata/en-US/images/phoneScreenshots/3.jpg" width="23%" />
-  <img src="metadata/en-US/images/phoneScreenshots/4.jpg" width="23%" />
+  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/1.jpg" width="23%" />
+  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/2.jpg" width="23%" />
+  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/3.jpg" width="23%" />
+  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/4.jpg" width="23%" />
 </p>
 
 
@@ -102,24 +116,6 @@ The User Interface has been designed by following the latest Google's Material D
   -  _data_: Android module that acts as the **Single-Source-Of-Truth (SSOT)** of the App. It contains Repositories implementation, the Room Entities for persistence, the data source Api implementations and the corresponding api-specific models.
   
 - **Unit Testing** ⚙️ of the domain logic using MockK, Strickt and Turbine to test Kotlin Flows.
-
-
-## Building
-
-This fork is distributed as source code only. To build it you need:
-
-- [Android Studio](https://developer.android.com/studio) (latest stable), with the Android SDK Platform 37
-- JetBrains Runtime 21 for Gradle: in Android Studio, *Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK → Download JDK*, version 21, vendor JetBrains Runtime
-
-Then, from the project folder:
-
-```
-./gradlew :domain:test :data:testDebugUnitTest   # unit tests
-./gradlew assembleDebug                          # app/build/outputs/apk/debug/app-debug.apk
-```
-
-Debug builds install as **CoinTrend Fork** (`com.cointrend.fork`), next to the original app if it is installed.
-Use *Settings → Backup* to move your data between installs: app data is not included in Android backups.
 
 
 ## Powered By
@@ -152,7 +148,7 @@ Use *Settings → Backup* to move your data between installs: app data is not in
 
 ## Support
 
-CoinTrend as a FOSS project does not generate any revenue. If you wish to support the original developers you can donate some sats at the Bitcoin address below:
+CoinTrend as a FOSS project does not generate any revenue. If you wish to support the developers you can donate some sats at the Bitcoin address below:
 
 ### Bitcoin
 
