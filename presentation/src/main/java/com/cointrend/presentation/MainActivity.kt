@@ -78,6 +78,9 @@ class MainActivity : FragmentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private val startDestinationViewModel: CoinsListViewModel by viewModels()
 
+    /** Theme currently shown, used to restore the system bar colors after the splash screen. */
+    private var isDarkTheme: Boolean = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen().apply {
@@ -95,7 +98,12 @@ class MainActivity : FragmentActivity() {
                 ).apply {
                     interpolator = AccelerateInterpolator()
                     duration = 150L
-                    doOnEnd { screen.remove() }
+                    doOnEnd {
+                        screen.remove()
+                        // Removing the splash screen resets the status bar icons to the
+                        // splash theme (white): the colors of the app theme are applied again
+                        applySystemBarStyle(isDarkTheme)
+                    }
                 }
 
                 fade.start()
@@ -117,16 +125,8 @@ class MainActivity : FragmentActivity() {
 
             // Updates the status and navigation bar icons to match the selected theme
             DisposableEffect(darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
-                        lightScrim = android.graphics.Color.TRANSPARENT,
-                        darkScrim = android.graphics.Color.TRANSPARENT,
-                    ) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        lightScrim = LightNavigationBarScrim,
-                        darkScrim = DarkNavigationBarScrim,
-                    ) { darkTheme },
-                )
+                isDarkTheme = darkTheme
+                applySystemBarStyle(darkTheme)
                 onDispose {}
             }
 
@@ -376,6 +376,20 @@ class MainActivity : FragmentActivity() {
             title = "Unlock CoinTrend",
             onSuccess = { viewModel.onAuthenticated() },
             onError = { viewModel.onAuthenticationError(it) }
+        )
+    }
+
+    /** Dark status and navigation bar icons in the light theme, light icons in the dark theme. */
+    private fun applySystemBarStyle(darkTheme: Boolean) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                lightScrim = android.graphics.Color.TRANSPARENT,
+                darkScrim = android.graphics.Color.TRANSPARENT,
+            ) { darkTheme },
+            navigationBarStyle = SystemBarStyle.auto(
+                lightScrim = LightNavigationBarScrim,
+                darkScrim = DarkNavigationBarScrim,
+            ) { darkTheme },
         )
     }
 

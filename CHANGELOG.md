@@ -54,6 +54,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Fixed
 
+- Light theme: the CoinGecko logo on Market was invisible, and the status bar icons (clock,
+  battery) were white after launch until the theme was changed.
 - Dialogs and menus open when the app locked again stayed visible above the lock screen. The
   app content is now removed while locked.
 - Tapping a tab from a screen opened inside it (search, a coin page) now goes back to the tab.
