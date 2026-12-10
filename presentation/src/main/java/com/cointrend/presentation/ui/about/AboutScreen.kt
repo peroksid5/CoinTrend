@@ -40,10 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.cointrend.presentation.R
 import com.cointrend.presentation.commoncomposables.SectionTitle
 import com.cointrend.presentation.models.REPOSITORY_DONATE_URL
-import com.cointrend.presentation.models.REPOSITORY_ISSUES_URL
+import com.cointrend.presentation.models.FORK_ISSUES_URL
 import com.cointrend.presentation.models.REPOSITORY_RELEASES_URL
 import com.cointrend.presentation.models.REPOSITORY_URL
-import com.cointrend.presentation.models.SUPPORT_EMAIL
 import com.cointrend.presentation.models.Screen
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.pop
@@ -57,7 +56,6 @@ fun AboutScreen(
     navController: NavController<Screen>,
     playStoreCoinTrendPackageName: String,
     onLinkClick: (String) -> Unit,
-    onEmailClick: (String, String) -> Unit,
     onPlayStoreClick: () -> Unit
 ) {
 
@@ -94,6 +92,23 @@ fun AboutScreen(
 
             item {
                 CoinTrend(modifier = Modifier.fillMaxWidth())
+            }
+
+            item {
+                Text(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 16.dp)
+                        .background(
+                            color = CoinTrendTheme.colors.selectedChip,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .padding(16.dp),
+                    text = "Unofficial fork of CoinTrend. The portfolio, app lock, backups and the other " +
+                            "changes of this fork are not made by the original developers: please report " +
+                            "problems to this fork, not to them. Licensed under GPL-3.0, without any warranty.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CoinTrendTheme.colors.primaryText
+                )
             }
 
             item {
@@ -159,25 +174,14 @@ fun AboutScreen(
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {
+                    // Issues of this fork: problems with the fork must not reach the original developers
                     SectionInfoItemAbout(
-                        name = "Email",
-                        info = SUPPORT_EMAIL,
-                        image = R.drawable.ic_mail,
-                        showDivider = true,
-                        onClick = {
-                            onEmailClick(
-                                SUPPORT_EMAIL,
-                                "[CoinTrend App Support]"
-                            )
-                        }
-                    )
-                    SectionInfoItemAbout(
-                        name = "GitHub Issues",
-                        info = REPOSITORY_ISSUES_URL,
+                        name = "GitHub Issues (this fork)",
+                        info = FORK_ISSUES_URL,
                         image = R.drawable.ic_github,
                         showDivider = false,
                         onClick = {
-                            onLinkClick(REPOSITORY_ISSUES_URL)
+                            onLinkClick(FORK_ISSUES_URL)
                         }
                     )
                 }

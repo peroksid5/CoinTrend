@@ -62,7 +62,6 @@ import com.cointrend.presentation.ui.addholding.AddHoldingScreen
 import com.cointrend.presentation.ui.search.SearchScreen
 import com.cointrend.presentation.ui.settings.SettingsScreen
 import com.github.davidepanidev.androidextensions.views.openAppInPlayStore
-import com.github.davidepanidev.androidextensions.views.openEmailInExternalApp
 import com.github.davidepanidev.androidextensions.views.openUrlInExternalBrowser
 import dagger.hilt.android.AndroidEntryPoint
 import dev.olshevski.navigation.reimagined.NavBackHandler
@@ -298,12 +297,6 @@ class MainActivity : FragmentActivity() {
                                             playStoreCoinTrendPackageName = ORIGINAL_APP_PACKAGE_NAME,
                                             onLinkClick = { url ->
                                                 this@MainActivity.openUrlInExternalBrowser(url = url)
-                                            },
-                                            onEmailClick = { email, subject ->
-                                                this@MainActivity.openEmailInExternalApp(
-                                                    toEmailAddresses = setOf(email),
-                                                    subject = subject
-                                                )
                                             },
                                             onPlayStoreClick = {
                                                 openAppInPlayStore(packageName = ORIGINAL_APP_PACKAGE_NAME)
