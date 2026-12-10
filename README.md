@@ -1,29 +1,25 @@
 <div align="center">
 
-<p><img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/icon.png" width="200"></p>
+<p><img src="metadata/en-US/images/icon.png" width="200"></p>
  
-# CoinTrend
+# CoinTrend (fork)
 
-### Lightweight Open-Source Crypto Monitor
+### Lightweight Open-Source Crypto Monitor and Portfolio Tracker
 
 [![Android](https://img.shields.io/badge/Android-grey?logo=android&style=flat)](https://www.android.com/)
 [![AndroidAPI](https://img.shields.io/badge/API-23%2B-brightgreen.svg?style=flat)](https://www.android.com/)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.3.10-blue.svg?logo=kotlin)](https://kotlinlang.org)
 [![JetpackCompose](https://img.shields.io/badge/Jetpack%20Compose-1.7.8-yellow)](https://developer.android.com/jetpack/compose)
 [![License](https://img.shields.io/github/license/CoinTrend/CoinTrend?color=orange)](./LICENSE)
-[![Release](https://badgen.net/github/release/CoinTrend/CoinTrend?color=red)](https://github.com/CoinTrend/CoinTrend/releases)
 
-
-<p align="center"> 
-  <a href='https://play.google.com/store/apps/details?id=com.cointrend&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'>
-    <img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=75/></a>
- 
-  <a href='https://f-droid.org/packages/com.cointrend/'>
-    <img alt='Get it on F-Droid' src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="75"/></a>
-</p>
- 
 
 </div>
+
+> **This is an unofficial fork of [CoinTrend](https://github.com/CoinTrend/CoinTrend)** by the CoinTrend authors, licensed under GPL-3.0.
+> It adds a portfolio tracker with encrypted storage, an app lock, password-protected backups, more currencies and a light theme.
+> See [CHANGELOG.md](./CHANGELOG.md) for all the changes. The original app is available on
+> [Google Play](https://play.google.com/store/apps/details?id=com.cointrend) and [F-Droid](https://f-droid.org/packages/com.cointrend/);
+> this fork is not published on app stores and must be [built from source](#building).
  
  ----
  
@@ -33,16 +29,21 @@ Lightweight, fast and private cryptocurrencies monitor for Android 📱📈 No A
 
 - **Market**: real-time updates of the Trending Coins (the most searched coins in the last 24h) and the Top Coins (the top 250 cryptocurrencies by market cap).
 - **Favourites**: track your favourite coins at a glance by adding them to the favourite list and sorting them as you wish.
+- **Portfolio** *(fork)*: track how much you own of each coin, its current value and price change, and your profit and loss based on an optional average buy price.
 - **Search**: search over 10.000 coins by name or symbol.
-- **Settings**: choose the tracking configuration you need.
+- **Settings**: choose the tracking configuration you need: price change period, currency (USD, EUR, GBP, CHF, JPY, CNY), default screen and light, dark or system theme *(fork)*.
+- **Privacy** *(fork)*: portfolio amounts are stored encrypted, an optional app lock asks for fingerprint, face or screen lock, and app data is excluded from cloud backups.
+- **Backup** *(fork)*: export and import settings, favourites and portfolio as a password-protected file.
 
 <br>
 
+<sub>Screenshots of the original app.</sub>
+
 <p float="left">
-  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/1.jpg" width="23%" />
-  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/2.jpg" width="23%" />
-  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/3.jpg" width="23%" />
-  <img src="https://github.com/CoinTrend/CoinTrend/blob/develop/metadata/en-US/images/phoneScreenshots/4.jpg" width="23%" />
+  <img src="metadata/en-US/images/phoneScreenshots/1.jpg" width="23%" />
+  <img src="metadata/en-US/images/phoneScreenshots/2.jpg" width="23%" />
+  <img src="metadata/en-US/images/phoneScreenshots/3.jpg" width="23%" />
+  <img src="metadata/en-US/images/phoneScreenshots/4.jpg" width="23%" />
 </p>
 
 
@@ -69,6 +70,24 @@ The User Interface has been designed by following the latest Google's Material D
   -  _data_: Android module that acts as the **Single-Source-Of-Truth (SSOT)** of the App. It contains Repositories implementation, the Room Entities for persistence, the data source Api implementations and the corresponding api-specific models.
   
 - **Unit Testing** ⚙️ of the domain logic using MockK, Strickt and Turbine to test Kotlin Flows.
+
+
+## Building
+
+This fork is distributed as source code only. To build it you need:
+
+- [Android Studio](https://developer.android.com/studio) (latest stable), with the Android SDK Platform 37
+- JetBrains Runtime 21 for Gradle: in Android Studio, *Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK → Download JDK*, version 21, vendor JetBrains Runtime
+
+Then, from the project folder:
+
+```
+./gradlew :domain:test :data:testDebugUnitTest   # unit tests
+./gradlew assembleDebug                          # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Debug builds install as **CoinTrend Fork** (`com.cointrend.fork`), next to the original app if it is installed.
+Use *Settings → Backup* to move your data between installs: app data is not included in Android backups.
 
 
 ## Powered By
@@ -101,7 +120,7 @@ The User Interface has been designed by following the latest Google's Material D
 
 ## Support
 
-CoinTrend as a FOSS project does not generate any revenue. If you wish to support the developers you can donate some sats at the Bitcoin address below:
+CoinTrend as a FOSS project does not generate any revenue. If you wish to support the original developers you can donate some sats at the Bitcoin address below:
 
 ### Bitcoin
 
