@@ -20,6 +20,14 @@
 > See [CHANGELOG.md](./CHANGELOG.md) for all the changes. The original app is available on
 > [Google Play](https://play.google.com/store/apps/details?id=com.cointrend) and [F-Droid](https://f-droid.org/packages/com.cointrend/);
 > this fork is not published on app stores and must be [built from source](#building).
+
+> [!WARNING]
+> **AI-assisted code.** The changes in this fork were largely written with an AI coding assistant
+> (Claude) and tested by the maintainer on a real device, with unit tests for the core logic.
+> They have **not** been reviewed by an independent developer or security expert.
+> The encryption, app lock and backup features are best-effort: they protect against casual access
+> to your phone and its backups, not against a determined attacker. Keep your own records of what
+> you own, and use this app at your own risk (see the [license](#license): no warranty).
  
  ----
  
