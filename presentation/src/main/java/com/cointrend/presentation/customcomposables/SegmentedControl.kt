@@ -1,6 +1,9 @@
 /*
 Inspired by https://gist.github.com/zach-klippenstein/7ae8874db304f957d6bb91263e292117
 
+Modified in 2026 by the CoinTrend fork (github.com/peroksid5/CoinTrend):
+colours taken from the app theme to support the light theme.
+
 Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
