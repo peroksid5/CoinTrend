@@ -30,8 +30,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   hidden in the recent apps screen.
 - **Backup** (Settings → Backup): export and import settings and portfolio, including watched
   coins, as a password-protected `.ctbackup` file (PBKDF2 key derivation, AES-256-GCM encryption).
-- **Currencies**: British Pound, Swiss Franc, Japanese Yen and Chinese Yuan, selectable in the
-  settings together with US Dollar and Euro.
+- **Currencies**: British Pound, Swiss Franc, Japanese Yen, Chinese Yuan and Bitcoin, selectable
+  in the settings together with US Dollar and Euro. Amounts in BTC show up to 8 decimals.
 - **Theme** setting: light, dark or system default. A light theme was added, and a pure black
   option for the dark theme (OLED screens). The launch screen is black in dark mode.
 - **Themed icon**: the app icon is an adaptive icon with a monochrome layer, so it follows the

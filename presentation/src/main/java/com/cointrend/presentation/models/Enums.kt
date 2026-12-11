@@ -67,7 +67,7 @@ enum class BottomNavigationItem(
 
 }
 
-/** Currencies offered in the settings. BTC is supported by the app but not offered. */
+/** Currencies offered in the settings. */
 enum class SettingsCurrencyUi(
     val currency: Currency,
     val uiString: String
@@ -77,7 +77,8 @@ enum class SettingsCurrencyUi(
     GBP(Currency.GBP, "British Pound (GBP)"),
     CHF(Currency.CHF, "Swiss Franc (CHF)"),
     JPY(Currency.JPY, "Japanese Yen (JPY)"),
-    CNY(Currency.CNY, "Chinese Yuan (CNY)")
+    CNY(Currency.CNY, "Chinese Yuan (CNY)"),
+    BTC(Currency.BTC, "Bitcoin (BTC)")
 }
 
 enum class SettingsStartScreenUi(

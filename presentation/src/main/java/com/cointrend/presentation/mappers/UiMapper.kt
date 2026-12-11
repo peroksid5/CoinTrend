@@ -40,6 +40,7 @@ import com.github.davidepanidev.kotlinextensions.isToday
 import com.github.davidepanidev.kotlinextensions.roundToNDecimals
 import com.github.davidepanidev.kotlinextensions.toFormattedString
 import com.github.davidepanidev.kotlinextensions.utils.currencyformatter.CurrencyFormatter
+import com.github.davidepanidev.kotlinextensions.utils.currencyformatter.LocalizedCurrencyFormatter
 import com.github.davidepanidev.kotlinextensions.utils.numberformatter.NumberFormatter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -49,6 +50,7 @@ import timber.log.Timber
 import java.io.IOException
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.util.Locale
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -63,6 +65,13 @@ class UiMapper @Inject constructor(
     @param:TimeOnlyFormatter private val timeOnlyFormatter: DateTimeFormatter,
     private val settingsConfiguration: GlobalSettingsConfiguration
 ) {
+
+    // Amounts in BTC need up to 8 decimals (1 satoshi), also for values above 1 BTC
+    private val btcCurrencyFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
+        currency = java.util.Currency.getInstance(Locale.US),
+        minimumFractionDigits = 2,
+        maximumFractionDigits = 8
+    )
 
     fun mapCoin(coinUiItem: CoinUiItem): Coin {
         return with(coinUiItem) {
@@ -339,11 +348,14 @@ class UiMapper @Inject constructor(
     }
 
     private fun Number.toFormattedCurrency(withoutSymbol: Boolean = false): String {
-        val number = if (this is Double) {
+        val currency = settingsConfiguration.getCurrency()
+        val isBtc = currency == Currency.BTC
+
+        val number = if (this is Double && !isBtc) {
             this.roundTo2DecimalsIfTooLong()
         } else this
 
-        val symbol = when(settingsConfiguration.getCurrency()) {
+        val symbol = when(currency) {
             Currency.USD -> "$"
             Currency.EUR -> "€"
             Currency.BTC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
@@ -354,7 +366,7 @@ class UiMapper @Inject constructor(
         }
 
         val formattedCurrency = number.formatToCurrency(
-            currencyFormatter,
+            if (isBtc) btcCurrencyFormatter else currencyFormatter,
             customCurrencySymbol = symbol
         )
 
