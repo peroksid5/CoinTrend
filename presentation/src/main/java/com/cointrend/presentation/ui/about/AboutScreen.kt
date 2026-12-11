@@ -246,10 +246,10 @@ fun AboutScreen(
 }
 
 /**
- * Number of the last patch of this fork included in the app (0029 = the patch adding this line).
+ * Number of the last patch of this fork included in the app (e.g. 30 = 0030).
  * Raised by every new patch.
  */
-private const val FORK_PATCH_LEVEL = 29
+private const val FORK_PATCH_LEVEL = 30
 
 /** App version, fork patch level and git commit, e.g. "1.3.5-fork · patch 29 · 77fd229". */
 @Composable

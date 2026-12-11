@@ -1,5 +1,7 @@
 package com.cointrend.presentation.formatting
 
+import android.icu.util.ULocale
+import android.os.Build
 import com.cointrend.domain.models.NumberFormatStyle
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -84,6 +86,7 @@ object AppFormatting {
                 // The locale's currency pattern, with the app's own symbol (e.g. ₿, CN¥)
                 currencyFormat.currency = java.util.Currency.getInstance("USD")
                 (currencyFormat as? DecimalFormat)?.let { decimalFormat ->
+                    regionCurrencyPattern(locale)?.let { pattern -> decimalFormat.applyPattern(pattern) }
                     decimalFormat.decimalFormatSymbols = decimalFormat.decimalFormatSymbols.apply {
                         currencySymbol = trimmedSymbol
                     }
@@ -99,6 +102,27 @@ object AppFormatting {
         val formatted = format.format(if (roundsToZero) 0.0 else value)
 
         return if (trimmedSymbol.isEmpty()) formatted else separateLetterSymbol(formatted, trimmedSymbol)
+    }
+
+    /**
+     * With the System number format, the currency symbol is placed as in the main language of the
+     * region: Android's data for English (Slovenia) puts it first ("$1.234,56"), while in Slovenia
+     * it goes after the number ("1.234,56 $"). Null when the locale's own pattern is used.
+     */
+    private fun regionCurrencyPattern(locale: Locale): String? {
+        if (numberFormatStyle != NumberFormatStyle.System) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || locale.country.isEmpty()) return null
+
+        return try {
+            // e.g. "und-SI" -> "sl-Latn-SI"
+            val regionLocale = ULocale.addLikelySubtags(ULocale("und_" + locale.country)).toLocale()
+            if (regionLocale.language == locale.language) return null
+
+            (NumberFormat.getCurrencyInstance(regionLocale) as? DecimalFormat)?.toPattern()
+        } catch (e: RuntimeException) {
+            // Not available in unit tests
+            null
+        }
     }
 
     /**

@@ -74,7 +74,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   times follow the system 24-hour setting, and typed numbers are read as the locale writes them
   ("1.234,5" and "1,234.5" are both 1234.5).
 - The currency symbol is placed as in the locale, with its spacing: "$1,234.56", "1.234,56 $",
-  "$ 1.234,56" (it was always placed before the number on some devices).
+  "$ 1.234,56". With the System number format it is placed as in the main language of the region:
+  Android's data for English (Slovenia) puts it first, in Slovenia it goes after the number.
 - Portfolio values, totals, profit and loss and the portfolio chart showed up to 6 decimals; they
   now use 2 decimals (none for JPY, up to 8 for BTC). Coin prices keep more decimals for cheap
   coins.
