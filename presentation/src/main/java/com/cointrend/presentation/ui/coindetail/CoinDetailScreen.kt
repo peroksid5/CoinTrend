@@ -1,5 +1,7 @@
 package com.cointrend.presentation.ui.coindetail
 
+import com.cointrend.presentation.theme.cardSurface
+import com.cointrend.presentation.theme.trendBoxStyle
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
@@ -272,9 +274,10 @@ fun CoinDetailScreen(
                                         .sizeIn(minWidth = 72.dp),
                                     shape = MaterialTheme.shapes.small,
                                     colors = CardDefaults.cardColors(
-                                        containerColor = state.data.trendColor,
-                                        contentColor = Color.White
-                                    )
+                                        containerColor = trendBoxStyle(state.data.trendColor).container,
+                                        contentColor = trendBoxStyle(state.data.trendColor).content
+                                    ),
+                                    border = trendBoxStyle(state.data.trendColor).border
                                 ) {
                                     Text(
                                         text = state.data.priceChangePercentage,
@@ -379,8 +382,8 @@ fun CoinDetailScreen(
                 Column(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
+                        .cardSurface(
+                            colors = CoinTrendTheme.colors,
                             shape = MaterialTheme.shapes.large
                         ),
                 ) {

@@ -2,7 +2,7 @@
 Inspired by https://gist.github.com/zach-klippenstein/7ae8874db304f957d6bb91263e292117
 
 Modified in 2026 by the CoinTrend fork (github.com/peroksid5/CoinTrend):
-colours taken from the app theme to support the light theme.
+colours taken from the app theme to support the light theme, no animations in the e-ink theme.
 
 Apache License
 Version 2.0, January 2004
@@ -213,6 +213,9 @@ import com.cointrend.presentation.theme.CoinTrendTheme
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -263,6 +266,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -298,7 +302,10 @@ fun <T : Any> SegmentedControl(
     state.onSegmentSelected = { onSegmentSelected(segments[it]) }
 
     // Animate between whole-number indices so we don't need to do pixel calculations.
-    val selectedIndexOffset by animateFloatAsState(state.selectedSegment.toFloat())
+    val selectedIndexOffset by animateFloatAsState(
+        state.selectedSegment.toFloat(),
+        animationSpec = if (CoinTrendTheme.colors.isEink) snap() else spring()
+    )
 
     // Use a custom layout so that we can measure the thumb using the height of the segments. The thumb
     // is whole composable that draws itself – this layout is just responsible for placing it under
@@ -385,7 +392,10 @@ private fun Dividers(state: SegmentedControlState) {
     // Animate each divider independently.
     val alphas = (0 until state.segmentCount).map { i ->
         val selectionAdjacent = i == state.selectedSegment || i - 1 == state.selectedSegment
-        animateFloatAsState(if (selectionAdjacent) 0f else 1f)
+        animateFloatAsState(
+            if (selectionAdjacent) 0f else 1f,
+            animationSpec = if (CoinTrendTheme.colors.isEink) snap() else spring()
+        )
     }
 
     val dividerColor = CoinTrendTheme.colors.secondaryText
@@ -432,7 +442,10 @@ private fun <T> Segments(
                 val isPressed = i == state.pressedSegment
 
                 // Unselected presses are represented by fading.
-                val alpha by animateFloatAsState(if (!isSelected && isPressed) PRESSED_UNSELECTED_ALPHA else 1f)
+                val alpha by animateFloatAsState(
+                    if (!isSelected && isPressed) PRESSED_UNSELECTED_ALPHA else 1f,
+                    animationSpec = if (CoinTrendTheme.colors.isEink) snap() else spring()
+                )
 
                 // We can't use Modifier.selectable because it does way too much: it does its own input
                 // handling and wires into Compose's indicaiton/interaction system, which we don't want because
@@ -502,8 +515,15 @@ private class SegmentedControlState {
         pressed: Boolean,
         segment: Int,
     ): Modifier = Modifier.composed {
-        val scale by animateFloatAsState(if (pressed) pressedSelectedScale else 1f)
-        val xOffset by animateDpAsState(if (pressed) PRESSED_TRACK_PADDING else 0.dp)
+        val instant = CoinTrendTheme.colors.isEink
+        val scale by animateFloatAsState(
+            if (pressed) pressedSelectedScale else 1f,
+            animationSpec = if (instant) snap() else spring()
+        )
+        val xOffset by animateDpAsState(
+            if (pressed) PRESSED_TRACK_PADDING else 0.dp,
+            animationSpec = if (instant) snap() else spring(visibilityThreshold = Dp.VisibilityThreshold)
+        )
 
         graphicsLayer {
             this.scaleX = scale

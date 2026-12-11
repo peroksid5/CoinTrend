@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.settings
 
+import com.cointrend.presentation.theme.cardSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,8 +49,8 @@ fun SettingsCard(
     Column(
         modifier = Modifier
             .padding(horizontal = 8.dp, vertical = 8.dp)
-            .background(
-                color = CoinTrendTheme.colors.cardBackground,
+            .cardSurface(
+                colors = CoinTrendTheme.colors,
                 shape = MaterialTheme.shapes.large
             )
     ) {

@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.cointrend.presentation.theme.CoinTrendTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -29,6 +30,8 @@ private const val EdgeResistance = 4f
  * new tab slides in when the swipe is long enough. Vertical scrolling and horizontal gestures of
  * the content itself (lists, menus, drag and drop) take precedence, as they consume the events
  * before this modifier sees them.
+ *
+ * In the e-ink theme the content does not move: the tab just changes at the end of the swipe.
  */
 @Composable
 fun Modifier.swipeBetweenTabs(
@@ -41,6 +44,7 @@ fun Modifier.swipeBetweenTabs(
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val thresholdPx = with(LocalDensity.current) { SwipeThreshold.toPx() }
+    val animate by rememberUpdatedState(!CoinTrendTheme.colors.isEink)
 
     val canGoPrevious by rememberUpdatedState(hasPreviousTab)
     val canGoNext by rememberUpdatedState(hasNextTab)
@@ -64,22 +68,26 @@ fun Modifier.swipeBetweenTabs(
                         when {
                             total <= -thresholdPx && canGoNext -> {
                                 goNext()
-                                offset.snapTo(width * SlideInFraction)
-                                offset.animateTo(0f)
+                                if (animate) {
+                                    offset.snapTo(width * SlideInFraction)
+                                    offset.animateTo(0f)
+                                }
                             }
 
                             total >= thresholdPx && canGoPrevious -> {
                                 goPrevious()
-                                offset.snapTo(-width * SlideInFraction)
-                                offset.animateTo(0f)
+                                if (animate) {
+                                    offset.snapTo(-width * SlideInFraction)
+                                    offset.animateTo(0f)
+                                }
                             }
 
-                            else -> offset.animateTo(0f)
+                            else -> if (animate) offset.animateTo(0f) else offset.snapTo(0f)
                         }
                     }
                 },
                 onDragCancel = {
-                    scope.launch { offset.animateTo(0f) }
+                    scope.launch { if (animate) offset.animateTo(0f) else offset.snapTo(0f) }
                 },
                 onHorizontalDrag = { change, dragAmount ->
                     change.consume()
@@ -87,7 +95,7 @@ fun Modifier.swipeBetweenTabs(
                     val towardsMissingTab = (next < 0f && !canGoNext) || (next > 0f && !canGoPrevious)
                     dragged = if (towardsMissingTab) dragged + dragAmount / EdgeResistance else next
                     val target = dragged
-                    scope.launch { offset.snapTo(target) }
+                    if (animate) scope.launch { offset.snapTo(target) }
                 }
             )
         }

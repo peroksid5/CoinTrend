@@ -1,5 +1,6 @@
 package com.cointrend.presentation.commoncomposables
 
+import com.cointrend.presentation.theme.trendBoxStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -159,9 +160,10 @@ fun CoinWithMarketDataItemCompact(
                 modifier = Modifier.sizeIn(minWidth = 72.dp),
                 shape = MaterialTheme.shapes.small,
                 colors = CardDefaults.cardColors(
-                    containerColor = item().trendColor, // TODO: handle shimmer if market data is missing
-                    contentColor = Color.White
-                )
+                    containerColor = trendBoxStyle(item().trendColor).container, // TODO: handle shimmer if market data is missing
+                    contentColor = trendBoxStyle(item().trendColor).content
+                ),
+                border = trendBoxStyle(item().trendColor).border
             ) {
                 Text(
                     text = item().priceChangePercentage, // TODO: handle shimmer if market data is missing

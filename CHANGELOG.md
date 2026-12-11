@@ -36,8 +36,9 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   option for the dark theme (OLED screens). The launch screen is black in dark mode.
 - **Themed icon**: the app icon is an adaptive icon with a monochrome layer, so it follows the
   wallpaper colours when themed icons are turned on (Android 13+).
-- **Pure white (e-ink)** option for the light theme: white backgrounds, black text and light grey
-  cards for the best contrast on e-ink screens.
+- **Pure white (e-ink)** option for the light theme: white backgrounds and black text, cards and
+  price change boxes outlined in black instead of filled, and no shimmer, slide or segmented
+  control animations, which leave ghost images on e-ink screens.
 - **Default screen** setting: open the app on Market or Portfolio.
 - Confirmation dialog when exiting the app with the back button from Market or Portfolio.
 - Password managers can fill the backup password on import, and offer to generate and save it

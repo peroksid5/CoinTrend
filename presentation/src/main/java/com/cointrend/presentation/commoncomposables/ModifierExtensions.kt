@@ -16,9 +16,14 @@ fun Modifier.shimmer(
             visible = true,
             color = MaterialTheme.colorScheme.primaryContainer,
             shape = MaterialTheme.shapes.small,
-            highlight = PlaceholderHighlight.shimmer(
-                highlightColor = CoinTrendTheme.colors.primaryText
-            )
+            // No moving highlight on e-ink screens, where it would leave ghost images
+            highlight = if (CoinTrendTheme.colors.isEink) {
+                null
+            } else {
+                PlaceholderHighlight.shimmer(
+                    highlightColor = CoinTrendTheme.colors.primaryText
+                )
+            }
         )
     } else this
 }

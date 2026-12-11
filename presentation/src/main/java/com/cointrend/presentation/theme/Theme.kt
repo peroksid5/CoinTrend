@@ -27,7 +27,9 @@ data class CoinTrendColors(
     val selectedChip: Color,
     val selectedCard: Color,
     val cardBackground: Color,
-    val isDark: Boolean
+    val isDark: Boolean,
+    /** Pure white theme for e-ink screens: outlines instead of fills, no animations. */
+    val isEink: Boolean = false
 )
 
 private val DarkCoinTrendColors = CoinTrendColors(
@@ -67,7 +69,8 @@ private val EinkCoinTrendColors = LightCoinTrendColors.copy(
     navigationBar = StocksEinkNavigationBar,
     selectedChip = StocksEinkSelectedChip,
     selectedCard = StocksEinkSelectedCard,
-    cardBackground = StocksEinkCard
+    cardBackground = StocksEinkCard,
+    isEink = true
 )
 
 private val LocalCoinTrendColors = staticCompositionLocalOf { DarkCoinTrendColors }

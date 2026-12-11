@@ -1,5 +1,6 @@
 package com.cointrend.presentation.commoncomposables
 
+import com.cointrend.presentation.theme.trendBoxStyle
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.Card
@@ -25,13 +26,16 @@ fun PriceChangeBox(
     color: Color,
     width: Dp = 72.dp
 ) {
+    val style = trendBoxStyle(color)
+
     Card(
         modifier = modifier.requiredWidth(width),
         shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
-            containerColor = color,
-            contentColor = Color.White
-        )
+            containerColor = style.container,
+            contentColor = style.content
+        ),
+        border = style.border
     ) {
         Text(
             text = text,

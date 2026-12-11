@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.portfoliochart
 
+import com.cointrend.presentation.theme.cardSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -176,8 +177,8 @@ fun PortfolioChartScreen(
                 Column(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
+                        .cardSurface(
+                            colors = CoinTrendTheme.colors,
                             shape = MaterialTheme.shapes.large
                         )
                 ) {

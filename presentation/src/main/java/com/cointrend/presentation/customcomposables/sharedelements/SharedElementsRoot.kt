@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
+import com.cointrend.presentation.theme.CoinTrendTheme
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementTransition.InProgress
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementTransition.WaitingForEndElementPosition
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsTracker.State.Empty
@@ -166,6 +167,8 @@ private fun UnboundedBox(content: @Composable () -> Unit) {
 @Composable
 private fun SharedElementTransitionsOverlay(rootState: SharedElementsRootState) {
     rootState.recomposeScope = currentRecomposeScope
+    // No transition animation on e-ink screens (change made by the CoinTrend fork)
+    val instant = CoinTrendTheme.colors.isEink
     rootState.trackers.forEach { (key, tracker) ->
         key(key) {
             val transition = tracker.transition
@@ -200,8 +203,8 @@ private fun SharedElementTransitionsOverlay(rootState: SharedElementsRootState) 
                         animated.animateTo(
                             targetValue = 1f,
                             animationSpec = tween(
-                                durationMillis = spec.durationMillis,
-                                delayMillis = spec.delayMillis,
+                                durationMillis = if (instant) 0 else spec.durationMillis,
+                                delayMillis = if (instant) 0 else spec.delayMillis,
                                 easing = spec.easing
                             )
                         )

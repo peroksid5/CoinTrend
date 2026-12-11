@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.portfolio
 
+import com.cointrend.presentation.theme.einkCardBorder
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.core.animateDpAsState
@@ -306,6 +307,7 @@ private fun PortfolioSummaryCard(
         colors = CardDefaults.cardColors(
             contentColor = CoinTrendTheme.colors.primaryText
         ),
+        border = einkCardBorder(),
         shape = MaterialTheme.shapes.large
     ) {
         Column(
@@ -497,6 +499,7 @@ private fun KeyLostCard(
         colors = CardDefaults.cardColors(
             contentColor = CoinTrendTheme.colors.primaryText
         ),
+        border = einkCardBorder(),
         shape = MaterialTheme.shapes.large
     ) {
         Column(
