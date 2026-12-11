@@ -63,6 +63,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("startScreen", appRepository.getStartScreenFlow().first().name)
                 .put("portfolioSort", appRepository.getPortfolioSortFlow().first().name)
                 .put("pureBlack", appRepository.getPureBlackFlow().first())
+                .put("pureWhite", appRepository.getPureWhiteFlow().first())
 
             val holdingsJson = JSONArray()
             withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.forEach { entity ->
@@ -175,6 +176,9 @@ class BackupRepositoryImpl @Inject constructor(
         settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
         if (settingsJson.has("pureBlack")) {
             appRepository.setPureBlack(settingsJson.optBoolean("pureBlack"))
+        }
+        if (settingsJson.has("pureWhite")) {
+            appRepository.setPureWhite(settingsJson.optBoolean("pureWhite"))
         }
     }
 

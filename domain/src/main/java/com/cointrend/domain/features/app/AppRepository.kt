@@ -20,6 +20,10 @@ interface AppRepository {
     fun getPureBlackFlow(): Flow<Boolean>
     suspend fun setPureBlack(enabled: Boolean)
 
+    /** Pure white light theme for e-ink screens. */
+    fun getPureWhiteFlow(): Flow<Boolean>
+    suspend fun setPureWhite(enabled: Boolean)
+
     fun getPortfolioSortFlow(): Flow<PortfolioSort>
     suspend fun setPortfolioSort(sort: PortfolioSort)
 

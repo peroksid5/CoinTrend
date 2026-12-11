@@ -8,8 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cointrend.domain.features.app.GetPureBlackFlowUseCase
+import com.cointrend.domain.features.app.GetPureWhiteFlowUseCase
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
 import com.cointrend.domain.features.app.SetPureBlackUseCase
+import com.cointrend.domain.features.app.SetPureWhiteUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
 import com.cointrend.domain.features.app.SetStartScreenUseCase
 import com.cointrend.domain.features.app.SetThemeModeUseCase
@@ -53,6 +55,8 @@ class SettingsViewModel @Inject constructor(
     private val setThemeModeUseCase: SetThemeModeUseCase,
     private val getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
     private val setPureBlackUseCase: SetPureBlackUseCase,
+    private val getPureWhiteFlowUseCase: GetPureWhiteFlowUseCase,
+    private val setPureWhiteUseCase: SetPureWhiteUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     private val setStartScreenUseCase: SetStartScreenUseCase,
     private val getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
@@ -75,6 +79,7 @@ class SettingsViewModel @Inject constructor(
             themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
             selectedThemeMode = null,
             isPureBlackEnabled = false,
+            isPureWhiteEnabled = false,
             isAppLockEnabled = false,
             relockTimeoutOptions = SettingsRelockTimeoutUi.entries.toImmutableList(),
             selectedRelockTimeout = null,
@@ -87,6 +92,7 @@ class SettingsViewModel @Inject constructor(
     private var settingsConfigurationFlowJob: Job? = null
     private var themeModeFlowJob: Job? = null
     private var pureBlackFlowJob: Job? = null
+    private var pureWhiteFlowJob: Job? = null
     private var startScreenFlowJob: Job? = null
     private var appLockFlowJob: Job? = null
     private var relockTimeoutFlowJob: Job? = null
@@ -99,6 +105,7 @@ class SettingsViewModel @Inject constructor(
         initSettingsFlowCollection()
         initThemeModeFlowCollection()
         initPureBlackFlowCollection()
+        initPureWhiteFlowCollection()
         initStartScreenFlowCollection()
         initAppLockFlowCollection()
         initRelockTimeoutFlowCollection()
@@ -110,6 +117,8 @@ class SettingsViewModel @Inject constructor(
         themeModeFlowJob = null
         pureBlackFlowJob?.cancel()
         pureBlackFlowJob = null
+        pureWhiteFlowJob?.cancel()
+        pureWhiteFlowJob = null
         startScreenFlowJob?.cancel()
         startScreenFlowJob = null
         appLockFlowJob?.cancel()
@@ -299,6 +308,21 @@ class SettingsViewModel @Inject constructor(
             .onEach { state = state.copy(isPureBlackEnabled = it) }
             .catch { Timber.e("getPureBlackFlowUseCase ERROR: $it") }
             .launchIn(viewModelScope)
+    }
+
+    private fun initPureWhiteFlowCollection() {
+        pureWhiteFlowJob?.cancel()
+
+        pureWhiteFlowJob = getPureWhiteFlowUseCase()
+            .onEach { state = state.copy(isPureWhiteEnabled = it) }
+            .catch { Timber.e("getPureWhiteFlowUseCase ERROR: $it") }
+            .launchIn(viewModelScope)
+    }
+
+    fun onPureWhiteChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            setPureWhiteUseCase(enabled)
+        }
     }
 
     fun onPureBlackChanged(enabled: Boolean) {

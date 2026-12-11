@@ -295,6 +295,20 @@ fun SettingsScreen(
                 }
             }
 
+            // Only meaningful when the light theme can be active
+            if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Dark) {
+                item {
+                    SettingsCard {
+                        SettingsSwitchItem(
+                            title = "Pure white (e-ink)",
+                            description = "Use white backgrounds and black text in the light theme, for the best contrast on e-ink screens.",
+                            checked = viewModel.state.isPureWhiteEnabled,
+                            onCheckedChange = { viewModel.onPureWhiteChanged(it) }
+                        )
+                    }
+                }
+            }
+
             item {
                 SectionTitle(
                     title = "Security",

@@ -40,3 +40,13 @@ val StocksLightSelectedChip = Color(0xFFE5E5EA)
 val StocksLightSelectedCard = Color(0xFFD1D1D6)
 val StocksLightBackgroundTranslucent = Color(0xFFFFFFFF)
 val StocksLightCard = Color(0xFFFFFFFF)
+
+// Pure white variant of the light theme for e-ink screens: white backgrounds, black text and
+// light grey cards, for the highest contrast with the fewest shades
+val StocksEinkBackground = Color(0xFFFFFFFF)
+val StocksEinkPrimaryText = Color(0xFF000000)
+val StocksEinkSecondaryText = Color(0xFF3A3A3A)
+val StocksEinkNavigationBar = Color(0xFFFFFFFF)
+val StocksEinkCard = Color(0xFFF0F0F0)
+val StocksEinkSelectedChip = Color(0xFFDCDCDC)
+val StocksEinkSelectedCard = Color(0xFFBDBDBD)

@@ -26,6 +26,7 @@ class DataStoreAppRepository @Inject constructor(
     private val startScreenKey = stringPreferencesKey("START_SCREEN_KEY")
     private val portfolioSortKey = stringPreferencesKey("PORTFOLIO_SORT_KEY")
     private val pureBlackKey = booleanPreferencesKey("PURE_BLACK_KEY")
+    private val pureWhiteKey = booleanPreferencesKey("PURE_WHITE_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -92,6 +93,22 @@ class DataStoreAppRepository @Inject constructor(
     override suspend fun setPureBlack(enabled: Boolean) {
         preferencesDataStore.edit {
             it[pureBlackKey] = enabled
+        }
+    }
+
+    override fun getPureWhiteFlow(): Flow<Boolean> {
+        return preferencesDataStore.data
+            .map { it[pureWhiteKey] ?: false }
+            .catch {
+                Timber.e("getPureWhiteFlow ERROR: $it")
+                emit(false)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setPureWhite(enabled: Boolean) {
+        preferencesDataStore.edit {
+            it[pureWhiteKey] = enabled
         }
     }
 

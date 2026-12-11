@@ -13,6 +13,7 @@ data class SettingsState(
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,
     val selectedThemeMode: SettingsThemeModeUi?,
     val isPureBlackEnabled: Boolean,
+    val isPureWhiteEnabled: Boolean,
     val isAppLockEnabled: Boolean,
     val relockTimeoutOptions: ImmutableList<SettingsRelockTimeoutUi>,
     val selectedRelockTimeout: SettingsRelockTimeoutUi?,

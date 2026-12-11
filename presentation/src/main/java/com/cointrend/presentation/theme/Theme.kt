@@ -60,6 +60,16 @@ private val OledCoinTrendColors = DarkCoinTrendColors.copy(
     cardBackground = StocksOledCard
 )
 
+private val EinkCoinTrendColors = LightCoinTrendColors.copy(
+    background = StocksEinkBackground,
+    primaryText = StocksEinkPrimaryText,
+    secondaryText = StocksEinkSecondaryText,
+    navigationBar = StocksEinkNavigationBar,
+    selectedChip = StocksEinkSelectedChip,
+    selectedCard = StocksEinkSelectedCard,
+    cardBackground = StocksEinkCard
+)
+
 private val LocalCoinTrendColors = staticCompositionLocalOf { DarkCoinTrendColors }
 
 object CoinTrendTheme {
@@ -123,11 +133,35 @@ private val StocksLightColorScheme = lightColorScheme(
     surfaceContainerHighest = StocksLightCard
 )
 
+private val StocksEinkColorScheme = StocksLightColorScheme.copy(
+    background = StocksEinkBackground,
+    onBackground = StocksEinkPrimaryText,
+    surface = StocksEinkBackground,
+    onSurface = StocksEinkPrimaryText,
+    surfaceVariant = StocksEinkSelectedChip,
+    onSurfaceVariant = StocksEinkPrimaryText,
+    primary = StocksEinkBackground,
+    secondary = StocksEinkBackground,
+    tertiary = StocksEinkSelectedCard,
+    primaryContainer = StocksEinkSelectedCard,
+    onPrimaryContainer = StocksEinkPrimaryText,
+    onSecondaryContainer = StocksEinkSecondaryText,
+    onPrimary = StocksEinkSecondaryText,
+    // Cards and dialogs
+    surfaceContainerLowest = StocksEinkCard,
+    surfaceContainerLow = StocksEinkCard,
+    surfaceContainer = StocksEinkCard,
+    surfaceContainerHigh = StocksEinkCard,
+    surfaceContainerHighest = StocksEinkCard
+)
+
 @Composable
 fun CoinTrendTheme(
     darkTheme: Boolean = true,
     // Pure black backgrounds for OLED screens, only used with the dark theme
     pureBlack: Boolean = false,
+    // Pure white backgrounds and black text for e-ink screens, only used with the light theme
+    pureWhite: Boolean = false,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
@@ -139,12 +173,14 @@ fun CoinTrendTheme(
         }
         darkTheme && pureBlack -> StocksOledColorScheme
         darkTheme -> StocksDarkColorScheme
+        pureWhite -> StocksEinkColorScheme
         else -> StocksLightColorScheme
     }
 
     val coinTrendColors = when {
         darkTheme && pureBlack -> OledCoinTrendColors
         darkTheme -> DarkCoinTrendColors
+        pureWhite -> EinkCoinTrendColors
         else -> LightCoinTrendColors
     }
 

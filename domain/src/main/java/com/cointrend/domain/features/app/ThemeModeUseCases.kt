@@ -43,3 +43,23 @@ class SetPureBlackUseCase @Inject constructor(
     }
 
 }
+
+class GetPureWhiteFlowUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    operator fun invoke(): Flow<Boolean> {
+        return repository.getPureWhiteFlow()
+    }
+
+}
+
+class SetPureWhiteUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    suspend operator fun invoke(enabled: Boolean) {
+        repository.setPureWhite(enabled)
+    }
+
+}

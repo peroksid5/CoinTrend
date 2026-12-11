@@ -34,6 +34,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   settings together with US Dollar and Euro.
 - **Theme** setting: light, dark or system default. A light theme was added, and a pure black
   option for the dark theme (OLED screens). The launch screen is black in dark mode.
+- **Pure white (e-ink)** option for the light theme: white backgrounds, black text and light grey
+  cards for the best contrast on e-ink screens.
 - **Default screen** setting: open the app on Market or Portfolio.
 - Confirmation dialog when exiting the app with the back button from Market or Portfolio.
 - Password managers can fill the backup password on import, and offer to generate and save it
