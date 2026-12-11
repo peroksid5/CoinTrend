@@ -15,6 +15,16 @@ kotlin {
     }
 }
 
+// Git commit the app is built from, shown in About ("unknown" outside a git checkout)
+val gitCommit: String = try {
+    providers.exec {
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().ifEmpty { "unknown" }
+} catch (e: Exception) {
+    "unknown"
+}
+
 android {
     compileSdk = 37
 
@@ -25,6 +35,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+
+        buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }
 
     compileOptions {

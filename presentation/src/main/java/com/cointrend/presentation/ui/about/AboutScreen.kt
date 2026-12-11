@@ -1,5 +1,9 @@
 package com.cointrend.presentation.ui.about
 
+import com.cointrend.presentation.BuildConfig
+import androidx.compose.ui.platform.LocalContext
+import android.os.Build
+import android.content.pm.PackageManager
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -230,11 +234,50 @@ fun AboutScreen(
             }
 
             item {
+                VersionFootnote(modifier = Modifier.fillMaxWidth())
+            }
+
+            item {
                 Spacer(modifier = Modifier.size(32.dp))
             }
 
         }
     }
+}
+
+/**
+ * Number of the last patch of this fork included in the app (0029 = the patch adding this line).
+ * Raised by every new patch.
+ */
+private const val FORK_PATCH_LEVEL = 29
+
+/** App version, fork patch level and git commit, e.g. "1.3.5-fork · patch 29 · 77fd229". */
+@Composable
+private fun VersionFootnote(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val versionName = remember(context) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.PackageInfoFlags.of(0)
+                ).versionName
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            null
+        }
+    }
+
+    Text(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        text = "Version ${versionName ?: "unknown"} · patch $FORK_PATCH_LEVEL · build ${BuildConfig.GIT_COMMIT}",
+        style = MaterialTheme.typography.bodySmall,
+        color = CoinTrendTheme.colors.secondaryText,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable
