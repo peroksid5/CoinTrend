@@ -42,7 +42,7 @@
 > - **Fewer API calls**: price charts cached on the device, and only outdated prices refreshed.
 > - **Fixes**: price change of some periods cleared by opening a coin page, and other smaller issues.
 >
-> See [CHANGELOG.md](./CHANGELOG.md) for the complete list. The fork's changes were made in 2026;
+> See [CHANGELOG.md](./CHANGELOG.md) for the complete list and [ROADMAP.md](./ROADMAP.md) for what is planned. The fork's changes were made in 2026;
 > the git history records each change with its date.
 
 > [!WARNING]

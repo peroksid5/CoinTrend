@@ -247,7 +247,7 @@ fun AboutScreen(
 
 /**
  * Number of the last patch of this fork included in the app (e.g. 30 = 0030).
- * Raised by every new patch.
+ * Raised by every patch that changes the app (not by documentation-only patches).
  */
 private const val FORK_PATCH_LEVEL = 30
 
