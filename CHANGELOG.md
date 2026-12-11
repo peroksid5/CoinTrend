@@ -50,7 +50,7 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 ### Changed
 
 - Three tabs: Market, Portfolio and Settings. Search is opened with the round search button on
-  Market, and Favourites are merged into the Portfolio.
+  Market, and Favourites are merged into the Portfolio. Swipe left or right to switch tabs.
 - Back from Settings returns to the default tab instead of closing the app.
 - About shows that the app is an unofficial fork, and Contact links to this fork's GitHub
   issues instead of the original developers' email and issues.

@@ -47,6 +47,7 @@ import com.cointrend.domain.features.security.VaultState
 import com.cointrend.presentation.security.AppLockPrompt
 import com.cointrend.presentation.ui.lock.ExitConfirmationDialog
 import com.cointrend.presentation.ui.lock.LockScreen
+import com.cointrend.presentation.commoncomposables.swipeBetweenTabs
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.CoinsListUiState
@@ -204,6 +205,14 @@ class MainActivity : FragmentActivity() {
                 }
 
 
+                val tabRoutes = remember { BottomNavigationItem.entries.map { it.route } }
+                val currentTabIndex = tabRoutes.indexOf(currentDestination)
+
+                fun switchToTab(index: Int) {
+                    navController.popAll()
+                    navController.navigate(tabRoutes[index])
+                }
+
                 // A surface container using the 'background' color from the theme
                 if (!showLockScreen) Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -240,9 +249,19 @@ class MainActivity : FragmentActivity() {
                     }
                 ) {
                     Box(
-                        modifier = Modifier.padding(
-                            bottom = it.calculateBottomPadding(),
-                        )
+                        modifier = Modifier
+                            .padding(
+                                bottom = it.calculateBottomPadding(),
+                            )
+                            // Swipe between Market, Portfolio and Settings, only on the tabs
+                            // themselves (not on a coin page, Search, About...)
+                            .swipeBetweenTabs(
+                                enabled = isBackStackEmpty && currentTabIndex >= 0,
+                                hasPreviousTab = currentTabIndex > 0,
+                                hasNextTab = currentTabIndex in 0 until tabRoutes.lastIndex,
+                                onSwipeToPreviousTab = { switchToTab(currentTabIndex - 1) },
+                                onSwipeToNextTab = { switchToTab(currentTabIndex + 1) }
+                            )
                     ) {
                         SharedElementsRoot {
                             NavHost(
