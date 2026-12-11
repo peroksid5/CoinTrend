@@ -48,6 +48,7 @@ import com.cointrend.presentation.security.AppLockPrompt
 import com.cointrend.presentation.ui.lock.ExitConfirmationDialog
 import com.cointrend.presentation.ui.lock.LockScreen
 import com.cointrend.presentation.commoncomposables.swipeBetweenTabs
+import com.cointrend.presentation.formatting.AppFormatting
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.CoinsListUiState
@@ -114,6 +115,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
 
         super.onCreate(savedInstanceState)
+        AppFormatting.is24HourClock = android.text.format.DateFormat.is24HourFormat(this)
 
         setContent {
             val themeMode by viewModel.themeMode.collectAsState()
@@ -377,6 +379,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // The clock format can be changed in the system settings while the app is in background
+        AppFormatting.is24HourClock = android.text.format.DateFormat.is24HourFormat(this)
         viewModel.onAppForegrounded()
     }
 

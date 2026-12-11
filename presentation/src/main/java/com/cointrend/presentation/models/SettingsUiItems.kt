@@ -8,6 +8,8 @@ data class SettingsState(
     val selectedPriceChangePeriod: SettingsPriceChangePeriodUi?,
     val startScreenOptions: ImmutableList<SettingsStartScreenUi>,
     val selectedStartScreen: SettingsStartScreenUi?,
+    val numberFormatOptions: ImmutableList<SettingsNumberFormatUi>,
+    val selectedNumberFormat: SettingsNumberFormatUi?,
     val currencyOptions: ImmutableList<SettingsCurrencyUi>,
     val selectedCurrency: SettingsCurrencyUi?,
     val themeModeOptions: ImmutableList<SettingsThemeModeUi>,

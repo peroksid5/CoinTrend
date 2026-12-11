@@ -21,6 +21,7 @@ import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.Ordering
 import com.cointrend.domain.models.PortfolioSort
+import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import com.cointrend.domain.models.TimeRange
@@ -64,6 +65,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("portfolioSort", appRepository.getPortfolioSortFlow().first().name)
                 .put("pureBlack", appRepository.getPureBlackFlow().first())
                 .put("pureWhite", appRepository.getPureWhiteFlow().first())
+                .put("numberFormat", appRepository.getNumberFormatFlow().first().name)
 
             val holdingsJson = JSONArray()
             withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.forEach { entity ->
@@ -173,6 +175,7 @@ class BackupRepositoryImpl @Inject constructor(
 
         settingsJson.optEnum(ThemeMode.entries, "themeMode")?.let { appRepository.setThemeMode(it) }
         settingsJson.optEnum(StartScreen.entries, "startScreen")?.let { appRepository.setStartScreen(it) }
+        settingsJson.optEnum(NumberFormatStyle.entries, "numberFormat")?.let { appRepository.setNumberFormat(it) }
         settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
         if (settingsJson.has("pureBlack")) {
             appRepository.setPureBlack(settingsJson.optBoolean("pureBlack"))

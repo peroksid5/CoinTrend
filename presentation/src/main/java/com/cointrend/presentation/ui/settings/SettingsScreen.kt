@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import com.cointrend.presentation.models.SettingsNumberFormatUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import com.cointrend.presentation.models.SettingsRelockTimeoutUi
 import com.cointrend.presentation.models.SettingsThemeModeUi
@@ -171,6 +172,23 @@ fun SettingsScreen(
                         selected = viewModel.state.selectedStartScreen,
                         label = { it.uiString },
                         onSelected = { viewModel.onStartScreenSelected(startScreenUi = it) }
+                    )
+
+                    SettingsDivider()
+
+                    SettingsDropdownItem(
+                        title = "Number format",
+                        description = "Decimal and thousands separators. System follows your language and region. Applies to prices as they refresh.",
+                        options = viewModel.state.numberFormatOptions,
+                        selected = viewModel.state.selectedNumberFormat,
+                        label = {
+                            if (it == SettingsNumberFormatUi.System) {
+                                "System (${viewModel.systemNumberFormatExample()})"
+                            } else {
+                                it.uiString
+                            }
+                        },
+                        onSelected = { viewModel.onNumberFormatSelected(numberFormatUi = it) }
                     )
                 }
             }

@@ -7,9 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.app.GetNumberFormatFlowUseCase
 import com.cointrend.domain.features.app.GetPureBlackFlowUseCase
 import com.cointrend.domain.features.app.GetPureWhiteFlowUseCase
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
+import com.cointrend.domain.features.app.SetNumberFormatUseCase
 import com.cointrend.domain.features.app.SetPureBlackUseCase
 import com.cointrend.domain.features.app.SetPureWhiteUseCase
 import com.cointrend.domain.features.app.GetThemeModeFlowUseCase
@@ -31,7 +33,9 @@ import com.cointrend.presentation.mappers.SettingsUiMapper
 import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import com.cointrend.presentation.models.SettingsRelockTimeoutUi
+import com.cointrend.presentation.models.SettingsNumberFormatUi
 import com.cointrend.presentation.models.SettingsStartScreenUi
+import com.cointrend.presentation.formatting.AppFormatting
 import com.cointrend.presentation.models.SettingsState
 import com.cointrend.presentation.models.SettingsThemeModeUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -59,6 +63,8 @@ class SettingsViewModel @Inject constructor(
     private val setPureWhiteUseCase: SetPureWhiteUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     private val setStartScreenUseCase: SetStartScreenUseCase,
+    private val getNumberFormatFlowUseCase: GetNumberFormatFlowUseCase,
+    private val setNumberFormatUseCase: SetNumberFormatUseCase,
     private val getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
     private val setAppLockEnabledUseCase: SetAppLockEnabledUseCase,
     private val getRelockTimeoutFlowUseCase: GetRelockTimeoutFlowUseCase,
@@ -74,6 +80,8 @@ class SettingsViewModel @Inject constructor(
             selectedPriceChangePeriod = null,
             startScreenOptions = SettingsStartScreenUi.entries.toImmutableList(),
             selectedStartScreen = null,
+            numberFormatOptions = SettingsNumberFormatUi.entries.toImmutableList(),
+            selectedNumberFormat = null,
             currencyOptions = SettingsCurrencyUi.entries.toImmutableList(),
             selectedCurrency = null,
             themeModeOptions = SettingsThemeModeUi.entries.toImmutableList(),
@@ -94,6 +102,7 @@ class SettingsViewModel @Inject constructor(
     private var pureBlackFlowJob: Job? = null
     private var pureWhiteFlowJob: Job? = null
     private var startScreenFlowJob: Job? = null
+    private var numberFormatFlowJob: Job? = null
     private var appLockFlowJob: Job? = null
     private var relockTimeoutFlowJob: Job? = null
 
@@ -107,6 +116,7 @@ class SettingsViewModel @Inject constructor(
         initPureBlackFlowCollection()
         initPureWhiteFlowCollection()
         initStartScreenFlowCollection()
+        initNumberFormatFlowCollection()
         initAppLockFlowCollection()
         initRelockTimeoutFlowCollection()
     }
@@ -121,6 +131,8 @@ class SettingsViewModel @Inject constructor(
         pureWhiteFlowJob = null
         startScreenFlowJob?.cancel()
         startScreenFlowJob = null
+        numberFormatFlowJob?.cancel()
+        numberFormatFlowJob = null
         appLockFlowJob?.cancel()
         appLockFlowJob = null
         relockTimeoutFlowJob?.cancel()
@@ -278,6 +290,35 @@ class SettingsViewModel @Inject constructor(
             }.catch {
                 Timber.e("getStartScreenFlowUseCase ERROR: $it")
             }.launchIn(viewModelScope)
+    }
+
+    private fun initNumberFormatFlowCollection() {
+        numberFormatFlowJob?.cancel()
+
+        numberFormatFlowJob = getNumberFormatFlowUseCase()
+            .onEach { numberFormat ->
+                state = state.copy(
+                    selectedNumberFormat = SettingsNumberFormatUi.entries.first { it.numberFormat == numberFormat }
+                )
+            }
+            .catch { Timber.e("getNumberFormatFlowUseCase ERROR: $it") }
+            .launchIn(viewModelScope)
+    }
+
+    fun onNumberFormatSelected(numberFormatUi: SettingsNumberFormatUi) {
+        // Used right away, also before the stored setting is read back
+        AppFormatting.numberFormatStyle = numberFormatUi.numberFormat
+        viewModelScope.launch {
+            setNumberFormatUseCase(numberFormatUi.numberFormat)
+        }
+    }
+
+    /** Example of the numbers with the system language and region, e.g. "1.234,56". */
+    fun systemNumberFormatExample(): String {
+        return java.text.NumberFormat.getNumberInstance(AppFormatting.regionalLocale()).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = 2
+        }.format(1234.56)
     }
 
     fun onStartScreenSelected(startScreenUi: SettingsStartScreenUi) {

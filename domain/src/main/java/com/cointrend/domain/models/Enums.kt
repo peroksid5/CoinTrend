@@ -61,3 +61,15 @@ enum class PortfolioSort {
     /** Order chosen by the user by dragging the coins. */
     Custom
 }
+
+/** Decimal and thousands separators of numbers. */
+enum class NumberFormatStyle {
+    /** From the system language and region */
+    System,
+    /** 1.234,56 */
+    CommaDecimal,
+    /** 1,234.56 */
+    DotDecimal,
+    /** 1 234,56 */
+    SpaceGrouping
+}

@@ -1,15 +1,9 @@
 package com.cointrend.presentation.commoncomposables
 
+import com.cointrend.presentation.formatting.AppFormatting
+
 /**
- * Parses a number typed by the user. Accepts both "1234.5" and "1234,5".
- * If both separators are present, commas are considered thousands separators (e.g. "1,234.5").
+ * Parses a number typed by the user. Accepts "1234.5", "1234,5", "1,234.5" and "1.234,5"
+ * (see [AppFormatting.parseNumber]).
  */
-fun parseDecimalInput(text: String): Double? {
-    val trimmed = text.trim()
-    val normalized = if (trimmed.contains('.') && trimmed.contains(',')) {
-        trimmed.replace(",", "")
-    } else {
-        trimmed.replace(',', '.')
-    }
-    return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
-}
+fun parseDecimalInput(text: String): Double? = AppFormatting.parseNumber(text)

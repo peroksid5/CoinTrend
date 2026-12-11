@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.RelockTimeout
 import com.cointrend.domain.models.StartScreen
@@ -96,6 +97,16 @@ enum class SettingsThemeModeUi(
     System(ThemeMode.System, "System default"),
     Light(ThemeMode.Light, "Light"),
     Dark(ThemeMode.Dark, "Dark")
+}
+
+enum class SettingsNumberFormatUi(
+    val numberFormat: NumberFormatStyle,
+    val uiString: String
+) {
+    System(NumberFormatStyle.System, "System"),
+    CommaDecimal(NumberFormatStyle.CommaDecimal, "1.234,56"),
+    DotDecimal(NumberFormatStyle.DotDecimal, "1,234.56"),
+    SpaceGrouping(NumberFormatStyle.SpaceGrouping, "1 234,56")
 }
 
 enum class SettingsRelockTimeoutUi(

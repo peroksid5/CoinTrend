@@ -3,6 +3,7 @@ package com.cointrend.domain.features.app
 import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
+import com.cointrend.domain.models.NumberFormatStyle
 import kotlinx.coroutines.flow.Flow
 
 interface AppRepository {
@@ -19,6 +20,9 @@ interface AppRepository {
     /** Pure black dark theme for OLED screens. */
     fun getPureBlackFlow(): Flow<Boolean>
     suspend fun setPureBlack(enabled: Boolean)
+
+    fun getNumberFormatFlow(): Flow<NumberFormatStyle>
+    suspend fun setNumberFormat(numberFormat: NumberFormatStyle)
 
     /** Pure white light theme for e-ink screens. */
     fun getPureWhiteFlow(): Flow<Boolean>

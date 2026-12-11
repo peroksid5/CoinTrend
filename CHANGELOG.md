@@ -53,6 +53,7 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 - Three tabs: Market, Portfolio and Settings. Search is opened with the round search button on
   Market, and Favourites are merged into the Portfolio. Swipe left or right to switch tabs.
 - Back from Settings returns to the default tab instead of closing the app.
+- **Number format** setting (Settings → General): System, 1.234,56, 1,234.56 or 1 234,56.
 - Settings reorganised into cards (Market data, General, Appearance, Security, Backup): currency
   from a drop-down menu, price change period, default screen and theme with segmented controls,
   and the time before locking again with a slider.
@@ -65,6 +66,12 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Fixed
 
+- Numbers and dates follow the system language **and region**: on Android 16+ the region can be
+  set separately (e.g. English with region Slovenia), which apps receive as an extension that
+  Java's formatters ignore, so the app showed US separators (1,234.56) instead of 1.234,56.
+  Coin amounts, buy prices and dates (previously always US style) are formatted the same way,
+  times follow the system 24-hour setting, and typed numbers are read as the locale writes them
+  ("1.234,5" and "1,234.5" are both 1234.5).
 - Portfolio values, totals, profit and loss and the portfolio chart showed up to 6 decimals; they
   now use 2 decimals (none for JPY, up to 8 for BTC). Coin prices keep more decimals for cheap
   coins.

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cointrend.domain.features.app.AppRepository
 import com.cointrend.domain.models.PortfolioSort
+import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,7 @@ class DataStoreAppRepository @Inject constructor(
     private val portfolioSortKey = stringPreferencesKey("PORTFOLIO_SORT_KEY")
     private val pureBlackKey = booleanPreferencesKey("PURE_BLACK_KEY")
     private val pureWhiteKey = booleanPreferencesKey("PURE_WHITE_KEY")
+    private val numberFormatKey = stringPreferencesKey("NUMBER_FORMAT_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -93,6 +95,25 @@ class DataStoreAppRepository @Inject constructor(
     override suspend fun setPureBlack(enabled: Boolean) {
         preferencesDataStore.edit {
             it[pureBlackKey] = enabled
+        }
+    }
+
+    override fun getNumberFormatFlow(): Flow<NumberFormatStyle> {
+        return preferencesDataStore.data
+            .map { preferences ->
+                NumberFormatStyle.entries.firstOrNull { it.name == preferences[numberFormatKey] }
+                    ?: NumberFormatStyle.System
+            }
+            .catch {
+                Timber.e("getNumberFormatFlow ERROR: $it")
+                emit(NumberFormatStyle.System)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setNumberFormat(numberFormat: NumberFormatStyle) {
+        preferencesDataStore.edit {
+            it[numberFormatKey] = numberFormat.name
         }
     }
 

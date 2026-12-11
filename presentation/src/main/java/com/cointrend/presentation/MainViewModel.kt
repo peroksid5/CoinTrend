@@ -1,11 +1,13 @@
 package com.cointrend.presentation
 
+import com.cointrend.presentation.formatting.AppFormatting
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.app.GetNumberFormatFlowUseCase
 import com.cointrend.domain.features.app.GetPureBlackFlowUseCase
 import com.cointrend.domain.features.app.GetPureWhiteFlowUseCase
 import com.cointrend.domain.features.app.GetStartScreenFlowUseCase
@@ -19,6 +21,7 @@ import com.cointrend.domain.features.security.LockVaultUseCase
 import com.cointrend.domain.features.security.UnlockVaultUseCase
 import com.cointrend.domain.features.security.VaultState
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
+import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.RelockTimeout
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.presentation.security.AppLockGuard
@@ -41,6 +44,7 @@ class MainViewModel @Inject constructor(
     getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
     getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
     getPureWhiteFlowUseCase: GetPureWhiteFlowUseCase,
+    private val getNumberFormatFlowUseCase: GetNumberFormatFlowUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
     getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
@@ -126,6 +130,18 @@ class MainViewModel @Inject constructor(
             }.firstOrNull()
 
             Timber.d("Initial SettingsConfiguration SUCCESS: $initialSettings")
+
+            // Number format for the first prices shown
+            AppFormatting.numberFormatStyle = getNumberFormatFlowUseCase().catch {
+                Timber.e("Initial number format ERROR: $it")
+            }.firstOrNull() ?: NumberFormatStyle.System
+        }
+
+        // Later changes from the settings
+        viewModelScope.launch {
+            getNumberFormatFlowUseCase().catch {
+                Timber.e("getNumberFormatFlowUseCase ERROR: $it")
+            }.collect { AppFormatting.numberFormatStyle = it }
         }
     }
 

@@ -18,9 +18,6 @@ import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
-import com.cointrend.presentation.di.DateAndTimeFormatter
-import com.cointrend.presentation.di.DateOnlyFormatter
-import com.cointrend.presentation.di.TimeOnlyFormatter
 import com.cointrend.presentation.models.BaseCoinWithMarketDataUiItem
 import com.cointrend.presentation.models.CoinMarketUiData
 import com.cointrend.presentation.models.CoinUiItem
@@ -34,57 +31,26 @@ import com.cointrend.presentation.models.MarketChartUiData
 import com.cointrend.presentation.models.TopCoinUiData
 import com.cointrend.presentation.theme.NegativeTrend
 import com.cointrend.presentation.theme.PositiveTrend
-import com.github.davidepanidev.kotlinextensions.formatToCurrency
-import com.github.davidepanidev.kotlinextensions.formatToPercentage
 import com.github.davidepanidev.kotlinextensions.isToday
 import com.github.davidepanidev.kotlinextensions.roundToNDecimals
 import com.github.davidepanidev.kotlinextensions.toFormattedString
-import com.github.davidepanidev.kotlinextensions.utils.currencyformatter.CurrencyFormatter
-import com.github.davidepanidev.kotlinextensions.utils.currencyformatter.LocalizedCurrencyFormatter
-import com.github.davidepanidev.kotlinextensions.utils.numberformatter.NumberFormatter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.annotations.VisibleForTesting
 import timber.log.Timber
 import java.io.IOException
-import java.math.BigDecimal
-import java.math.RoundingMode
-import java.util.Locale
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.time.format.DateTimeFormatter
+import com.cointrend.presentation.formatting.AppFormatting
 import javax.inject.Inject
 
+// Numbers and dates are formatted by AppFormatting, which follows the system locale (including the
+// separate region setting of Android 16+) or the number format chosen in the settings
 class UiMapper @Inject constructor(
-    private val currencyFormatter: CurrencyFormatter,
-    private val numberFormatter: NumberFormatter,
-    @param:DateAndTimeFormatter private val dateTimeFormatter: DateTimeFormatter,
-    @param:DateOnlyFormatter private val dateOnlyFormatter: DateTimeFormatter,
-    @param:TimeOnlyFormatter private val timeOnlyFormatter: DateTimeFormatter,
     private val settingsConfiguration: GlobalSettingsConfiguration
 ) {
-
-    // Amounts in BTC need up to 8 decimals (1 satoshi), also for values above 1 BTC
-    private val btcCurrencyFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
-        currency = java.util.Currency.getInstance(Locale.US),
-        minimumFractionDigits = 2,
-        maximumFractionDigits = 8
-    )
-
-    // Money amounts (values, totals, profit and loss) use the currency's usual decimals
-    private val moneyFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
-        currency = java.util.Currency.getInstance(Locale.US),
-        minimumFractionDigits = 2,
-        maximumFractionDigits = 2
-    )
-
-    private val moneyWithoutDecimalsFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
-        currency = java.util.Currency.getInstance(Locale.US),
-        minimumFractionDigits = 0,
-        maximumFractionDigits = 0
-    )
 
     fun mapCoin(coinUiItem: CoinUiItem): Coin {
         return with(coinUiItem) {
@@ -123,9 +89,9 @@ class UiMapper @Inject constructor(
             topCoins = mapCoinWithMarketDataUiItemsList(topCoinData.topCoins),
             lastUpdate = with(topCoinData.lastUpdate) {
                 if (isToday()) {
-                    toFormattedString(timeOnlyFormatter)
+                    toFormattedString(AppFormatting.timeFormatter())
                 } else {
-                    toFormattedString(dateTimeFormatter)
+                    toFormattedString(AppFormatting.dateTimeFormatter())
                 }
             }
         )
@@ -148,10 +114,10 @@ class UiMapper @Inject constructor(
             summary = PortfolioSummaryUiData(
                 totalValue = summary.totalValue.toFormattedCurrency(isMoney = true),
                 profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency(),
-                profitAndLossPercentage = summary.profitAndLossPercentage?.formatToPercentage(numberFormatter),
+                profitAndLossPercentage = summary.profitAndLossPercentage?.toFormattedPercentage(),
                 trendColor = summary.profitAndLoss?.correspondingTrendColor().orNeutral(),
                 periodChange = summary.periodChange?.toSignedFormattedCurrency(),
-                periodChangePercentage = summary.periodChangePercentage?.formatToPercentage(numberFormatter),
+                periodChangePercentage = summary.periodChangePercentage?.toFormattedPercentage(),
                 periodTrendColor = summary.periodChangePercentage?.correspondingTrendColor().orNeutral(),
                 periodLabel = mapPeriodLabel(settingsConfiguration.getDefaultTimeRange()),
                 note = note
@@ -163,9 +129,9 @@ class UiMapper @Inject constructor(
             hasOwnedHoldings = hasOwnedHoldings,
             lastUpdate = with(portfolioData.lastUpdate) {
                 if (isToday()) {
-                    toFormattedString(timeOnlyFormatter)
+                    toFormattedString(AppFormatting.timeFormatter())
                 } else {
-                    toFormattedString(dateTimeFormatter)
+                    toFormattedString(AppFormatting.dateTimeFormatter())
                 }
             }
         )
@@ -185,14 +151,14 @@ class UiMapper @Inject constructor(
                     marketCapRank = rank?.toString().orNA()
                 )
             },
-            amount = "${formatAmount(holding.amount)} ${holding.coin.symbol.uppercase()}",
+            amount = "${AppFormatting.formatAmount(holding.amount)} ${holding.coin.symbol.uppercase()}",
             value = holding.currentValue?.toFormattedCurrency(isMoney = true).orNA(),
             price = holding.coin.marketData?.price?.toFormattedCurrency().orNA(),
             profitAndLoss = pnl?.toSignedFormattedCurrency(),
-            profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.formatToPercentage(numberFormatter),
+            profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.toFormattedPercentage(),
             trendColor = pnl?.correspondingTrendColor().orNeutral(),
             periodChangePercentage = holding.coin.marketData?.priceChangePercentage
-                ?.formatToPercentage(numberFormatter).orNA(),
+                ?.toFormattedPercentage().orNA(),
             periodTrendColor = holding.coin.marketData?.priceChangePercentage
                 ?.correspondingTrendColor().orNeutral(),
             isMarketDataMissing = holding.coin.marketData == null,
@@ -211,13 +177,10 @@ class UiMapper @Inject constructor(
         }
     }
 
-    /** Formats a coin amount with up to 8 decimals and without trailing zeros, e.g. 0.25 */
-    fun formatAmount(amount: Double): String {
-        return BigDecimal.valueOf(amount)
-            .setScale(8, RoundingMode.HALF_UP)
-            .stripTrailingZeros()
-            .toPlainString()
-    }
+    /** Formats a coin amount or a price for a text field, e.g. "0.25" or "0,25" */
+    fun formatAmount(amount: Double): String = AppFormatting.formatForInput(amount)
+
+    private fun Number.toFormattedPercentage(): String = AppFormatting.formatPercentage(this)
 
     /** Signed money amount, e.g. +$12.34, for profit and loss and value changes. */
     private fun Double.toSignedFormattedCurrency(): String {
@@ -239,14 +202,12 @@ class UiMapper @Inject constructor(
                 imageUrl = coin.image,
                 price = marketData.price?.toFormattedCurrency().orNA(),
                 marketCapRank = coin.rank?.toString().orNA(),
-                priceChangePercentage = marketData.priceChangePercentage?.formatToPercentage(
-                    numberFormatter
-                ).orNA(),
+                priceChangePercentage = marketData.priceChangePercentage?.toFormattedPercentage().orNA(),
                 trendColor = marketData.priceChangePercentage?.correspondingTrendColor().orNeutral(),
                 sparklineData = coin.marketData?.sparklineData?.mapIndexed { _, d ->
                     DataPoint(y = d, xLabel = null, yLabel = null)
                 }?.toImmutableList() ?: persistentListOf(),
-                lastUpdate = marketData.lastUpdate.toFormattedString(formatter = dateTimeFormatter)
+                lastUpdate = marketData.lastUpdate.toFormattedString(formatter = AppFormatting.dateTimeFormatter())
             )
         } ?: CoinWithShimmeringMarketDataUiItem(
             id = coin.id,
@@ -275,10 +236,10 @@ class UiMapper @Inject constructor(
                     Pair("Total Supply", totalSupply?.toFormattedCurrency(withoutSymbol = true).orNotAvailable()),
                     Pair("Max Supply", totalSupply?.toFormattedCurrency(withoutSymbol = true).orNotAvailable()),
                     Pair("All-Time High Price", ath?.toFormattedCurrency().orNotAvailable()),
-                    Pair("All-Time High Date", athDate?.toFormattedString(dateOnlyFormatter).orNotAvailable()),
+                    Pair("All-Time High Date", athDate?.toFormattedString(AppFormatting.dateFormatter()).orNotAvailable()),
                     Pair("All-Time Low Price", atl?.toFormattedCurrency().orNotAvailable()),
-                    Pair("All-Time Low Date", atlDate?.toFormattedString(dateOnlyFormatter).orNotAvailable()),
-                    Pair("Last updated", remoteLastUpdate?.toFormattedString(dateTimeFormatter).orNotAvailable())
+                    Pair("All-Time Low Date", atlDate?.toFormattedString(AppFormatting.dateFormatter()).orNotAvailable()),
+                    Pair("Last updated", remoteLastUpdate?.toFormattedString(AppFormatting.dateTimeFormatter()).orNotAvailable())
                 )
             )
         }
@@ -318,12 +279,12 @@ class UiMapper @Inject constructor(
                 )
             }.toImmutableList(),
             startPrice = startPrice.toFormattedCurrency(isMoney = isMoney),
-            startPriceDate = startPriceDate.toFormattedString(dateOnlyFormatter),
+            startPriceDate = startPriceDate.toFormattedString(AppFormatting.dateFormatter()),
             lowestPrice = lowestPrice.toFormattedCurrency(isMoney = isMoney),
-            lowestPriceDate = lowestPriceDate.toFormattedString(dateOnlyFormatter),
+            lowestPriceDate = lowestPriceDate.toFormattedString(AppFormatting.dateFormatter()),
             highestPrice = highestPrice.toFormattedCurrency(isMoney = isMoney),
-            highestPriceDate = highestPriceDate.toFormattedString(dateOnlyFormatter),
-            priceChangePercentage = priceChangePercentage.formatToPercentage(numberFormatter),
+            highestPriceDate = highestPriceDate.toFormattedString(AppFormatting.dateFormatter()),
+            priceChangePercentage = priceChangePercentage.toFormattedPercentage(),
             trendColor = priceChangePercentage.correspondingTrendColor()
         )
     }
@@ -377,11 +338,13 @@ class UiMapper @Inject constructor(
         val currency = settingsConfiguration.getCurrency()
         val isBtc = currency == Currency.BTC
 
-        val formatter = when {
-            isBtc -> btcCurrencyFormatter
-            isMoney && currency == Currency.JPY -> moneyWithoutDecimalsFormatter
-            isMoney -> moneyFormatter
-            else -> currencyFormatter
+        // Decimals: up to 8 in BTC (1 satoshi); for money the currency's usual ones (none for
+        // JPY); for prices up to 6, so that cheap coins stay readable
+        val (minimumDecimals, maximumDecimals) = when {
+            isBtc -> 2 to 8
+            isMoney && currency == Currency.JPY -> 0 to 0
+            isMoney -> 2 to 2
+            else -> 2 to 6
         }
 
         val number = if (this is Double && !isBtc && !isMoney) {
@@ -394,20 +357,16 @@ class UiMapper @Inject constructor(
             Currency.BTC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
             Currency.JPY -> "¥"
             Currency.CNY -> "CN¥"
-            Currency.CHF -> "CHF "
+            Currency.CHF -> "CHF"
             Currency.GBP -> "£"
         }
 
-        val formattedCurrency = number.formatToCurrency(
-            formatter,
-            customCurrencySymbol = symbol
+        return AppFormatting.formatCurrency(
+            amount = number,
+            symbol = if (withoutSymbol) null else symbol,
+            minimumFractionDigits = minimumDecimals,
+            maximumFractionDigits = maximumDecimals
         )
-
-        return if (!withoutSymbol) {
-            formattedCurrency
-        } else {
-            formattedCurrency.replace(symbol, "").trim()
-        }
     }
 
     private fun Double.roundTo2DecimalsIfTooLong(): Double {
