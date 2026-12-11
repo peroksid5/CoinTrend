@@ -61,6 +61,9 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Fixed
 
+- Portfolio values, totals, profit and loss and the portfolio chart showed up to 6 decimals; they
+  now use 2 decimals (none for JPY, up to 8 for BTC). Coin prices keep more decimals for cheap
+  coins.
 - Light theme: the CoinGecko logo on Market was invisible, and the status bar icons (clock,
   battery) were white after launch until the theme was changed.
 - Dialogs and menus open when the app locked again stayed visible above the lock screen. The

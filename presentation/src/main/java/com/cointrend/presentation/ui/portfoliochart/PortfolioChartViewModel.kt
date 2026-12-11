@@ -76,7 +76,7 @@ class PortfolioChartViewModel @Inject constructor(
                     } else {
                         CoinMarketChartState.Success(
                             data = withContext(dispatcherProvider.default) {
-                                mapper.mapMarketChartUiData(dataPoints)
+                                mapper.mapMarketChartUiData(dataPoints, isMoney = true)
                             }
                         )
                     }

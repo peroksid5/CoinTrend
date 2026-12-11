@@ -73,6 +73,19 @@ class UiMapper @Inject constructor(
         maximumFractionDigits = 8
     )
 
+    // Money amounts (values, totals, profit and loss) use the currency's usual decimals
+    private val moneyFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
+        currency = java.util.Currency.getInstance(Locale.US),
+        minimumFractionDigits = 2,
+        maximumFractionDigits = 2
+    )
+
+    private val moneyWithoutDecimalsFormatter: CurrencyFormatter = LocalizedCurrencyFormatter(
+        currency = java.util.Currency.getInstance(Locale.US),
+        minimumFractionDigits = 0,
+        maximumFractionDigits = 0
+    )
+
     fun mapCoin(coinUiItem: CoinUiItem): Coin {
         return with(coinUiItem) {
             Coin(
@@ -133,7 +146,7 @@ class UiMapper @Inject constructor(
 
         return PortfolioUiData(
             summary = PortfolioSummaryUiData(
-                totalValue = summary.totalValue.toFormattedCurrency(),
+                totalValue = summary.totalValue.toFormattedCurrency(isMoney = true),
                 profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency(),
                 profitAndLossPercentage = summary.profitAndLossPercentage?.formatToPercentage(numberFormatter),
                 trendColor = summary.profitAndLoss?.correspondingTrendColor().orNeutral(),
@@ -173,7 +186,7 @@ class UiMapper @Inject constructor(
                 )
             },
             amount = "${formatAmount(holding.amount)} ${holding.coin.symbol.uppercase()}",
-            value = holding.currentValue?.toFormattedCurrency().orNA(),
+            value = holding.currentValue?.toFormattedCurrency(isMoney = true).orNA(),
             price = holding.coin.marketData?.price?.toFormattedCurrency().orNA(),
             profitAndLoss = pnl?.toSignedFormattedCurrency(),
             profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.formatToPercentage(numberFormatter),
@@ -206,8 +219,10 @@ class UiMapper @Inject constructor(
             .toPlainString()
     }
 
+    /** Signed money amount, e.g. +$12.34, for profit and loss and value changes. */
     private fun Double.toSignedFormattedCurrency(): String {
-        return if (this > 0) "+${toFormattedCurrency()}" else toFormattedCurrency()
+        val formatted = toFormattedCurrency(isMoney = true)
+        return if (this > 0) "+$formatted" else formatted
     }
 
     /**
@@ -274,7 +289,11 @@ class UiMapper @Inject constructor(
         return coinsList.map { mapCoinWithMarketDataUiItem(it) }.toImmutableList()
     }
 
-    fun mapMarketChartUiData(marketChartDataPoints: List<MarketChartDataPoint>): MarketChartUiData {
+    /** @param isMoney true for the portfolio value chart, whose values are money amounts, not prices */
+    fun mapMarketChartUiData(
+        marketChartDataPoints: List<MarketChartDataPoint>,
+        isMoney: Boolean = false
+    ): MarketChartUiData {
         val startPrice = marketChartDataPoints.first().price
         val lastPrice = marketChartDataPoints.last().price
 
@@ -295,14 +314,14 @@ class UiMapper @Inject constructor(
                 DataPoint(
                     y = marketChartDataPoint.price,
                     xLabel = null,
-                    yLabel = marketChartDataPoint.price.toFormattedCurrency()
+                    yLabel = marketChartDataPoint.price.toFormattedCurrency(isMoney = isMoney)
                 )
             }.toImmutableList(),
-            startPrice = startPrice.toFormattedCurrency(),
+            startPrice = startPrice.toFormattedCurrency(isMoney = isMoney),
             startPriceDate = startPriceDate.toFormattedString(dateOnlyFormatter),
-            lowestPrice = lowestPrice.toFormattedCurrency(),
+            lowestPrice = lowestPrice.toFormattedCurrency(isMoney = isMoney),
             lowestPriceDate = lowestPriceDate.toFormattedString(dateOnlyFormatter),
-            highestPrice = highestPrice.toFormattedCurrency(),
+            highestPrice = highestPrice.toFormattedCurrency(isMoney = isMoney),
             highestPriceDate = highestPriceDate.toFormattedString(dateOnlyFormatter),
             priceChangePercentage = priceChangePercentage.formatToPercentage(numberFormatter),
             trendColor = priceChangePercentage.correspondingTrendColor()
@@ -347,11 +366,25 @@ class UiMapper @Inject constructor(
         return if (this >= 0) PositiveTrend else NegativeTrend
     }
 
-    private fun Number.toFormattedCurrency(withoutSymbol: Boolean = false): String {
+    /**
+     * @param isMoney true for money amounts (values, totals, profit and loss), shown with the
+     * currency's usual decimals. Prices keep more decimals so that cheap coins stay readable.
+     */
+    private fun Number.toFormattedCurrency(
+        withoutSymbol: Boolean = false,
+        isMoney: Boolean = false
+    ): String {
         val currency = settingsConfiguration.getCurrency()
         val isBtc = currency == Currency.BTC
 
-        val number = if (this is Double && !isBtc) {
+        val formatter = when {
+            isBtc -> btcCurrencyFormatter
+            isMoney && currency == Currency.JPY -> moneyWithoutDecimalsFormatter
+            isMoney -> moneyFormatter
+            else -> currencyFormatter
+        }
+
+        val number = if (this is Double && !isBtc && !isMoney) {
             this.roundTo2DecimalsIfTooLong()
         } else this
 
@@ -366,7 +399,7 @@ class UiMapper @Inject constructor(
         }
 
         val formattedCurrency = number.formatToCurrency(
-            if (isBtc) btcCurrencyFormatter else currencyFormatter,
+            formatter,
             customCurrencySymbol = symbol
         )
 
