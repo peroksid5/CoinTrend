@@ -63,8 +63,8 @@ object AppFormatting {
     }
 
     /**
-     * Formats a money amount or a price with the given currency symbol, placed before or after
-     * the number as usual in the locale, e.g. "$1,234.56" or "1.234,56 $".
+     * Formats a money amount or a price with the given currency symbol. The position of the symbol,
+     * the spaces and the minus sign follow the locale: "$1,234.56", "1.234,56 $", "$ 1.234,56"...
      * Without a symbol only the number is formatted.
      */
     fun formatCurrency(
@@ -74,31 +74,50 @@ object AppFormatting {
         maximumFractionDigits: Int
     ): String {
         val locale = numberLocale()
+        val trimmedSymbol = symbol?.trim().orEmpty()
         val value = amount.toDouble()
-        val digits = NumberFormat.getNumberInstance(locale).apply {
-            this.minimumFractionDigits = minimumFractionDigits
-            this.maximumFractionDigits = maximumFractionDigits
-        }.format(abs(value))
+
+        val format: NumberFormat = if (trimmedSymbol.isEmpty()) {
+            NumberFormat.getNumberInstance(locale)
+        } else {
+            NumberFormat.getCurrencyInstance(locale).also { currencyFormat ->
+                // The locale's currency pattern, with the app's own symbol (e.g. ₿, CN¥)
+                currencyFormat.currency = java.util.Currency.getInstance("USD")
+                (currencyFormat as? DecimalFormat)?.let { decimalFormat ->
+                    decimalFormat.decimalFormatSymbols = decimalFormat.decimalFormatSymbols.apply {
+                        currencySymbol = trimmedSymbol
+                    }
+                }
+            }
+        }
+        // After the currency, which resets the number of decimals
+        format.minimumFractionDigits = minimumFractionDigits
+        format.maximumFractionDigits = maximumFractionDigits
 
         // No minus sign for amounts that round to zero
-        val sign = if (value < 0 && digits.any { it in '1'..'9' }) "-" else ""
-        val trimmedSymbol = symbol?.trim().orEmpty()
+        val roundsToZero = format.format(abs(value)).none { it in '1'..'9' }
+        val formatted = format.format(if (roundsToZero) 0.0 else value)
 
-        return when {
-            trimmedSymbol.isEmpty() -> "$sign$digits"
-            isSymbolBeforeAmount(locale) -> {
-                // "CHF 12.00" but "$12.00" and "CN¥12.00"
-                val space = if (trimmedSymbol.last().isLetter()) " " else ""
-                "$sign$trimmedSymbol$space$digits"
-            }
-            else -> "$sign$digits\u00A0$trimmedSymbol"
-        }
+        return if (trimmedSymbol.isEmpty()) formatted else separateLetterSymbol(formatted, trimmedSymbol)
     }
 
-    private fun isSymbolBeforeAmount(locale: Locale): Boolean {
-        val pattern = (NumberFormat.getCurrencyInstance(locale) as? DecimalFormat)?.toPattern()
-            ?: return true
-        return pattern.substringBefore(';').trimStart().startsWith('¤')
+    /**
+     * Symbols ending or starting with a letter ("CHF") are kept apart from the digits: Android adds
+     * the space itself, other Java versions don't.
+     */
+    private fun separateLetterSymbol(text: String, symbol: String): String {
+        val start = text.indexOf(symbol)
+        if (start < 0) return text
+
+        var result = text
+        val end = start + symbol.length
+        if (symbol.last().isLetter() && end < result.length && (result[end].isDigit() || result[end] == '-')) {
+            result = result.substring(0, end) + "\u00A0" + result.substring(end)
+        }
+        if (symbol.first().isLetter() && start > 0 && result[start - 1].isDigit()) {
+            result = result.substring(0, start) + "\u00A0" + result.substring(start)
+        }
+        return result
     }
 
     /** Formats a percentage given in percent (2.41 = 2.41%), with the sign, e.g. "+2.41%". */

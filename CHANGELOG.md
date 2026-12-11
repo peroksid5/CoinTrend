@@ -72,6 +72,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   Coin amounts, buy prices and dates (previously always US style) are formatted the same way,
   times follow the system 24-hour setting, and typed numbers are read as the locale writes them
   ("1.234,5" and "1,234.5" are both 1234.5).
+- The currency symbol is placed as in the locale, with its spacing: "$1,234.56", "1.234,56 $",
+  "$ 1.234,56" (it was always placed before the number on some devices).
 - Portfolio values, totals, profit and loss and the portfolio chart showed up to 6 decimals; they
   now use 2 decimals (none for JPY, up to 8 for BTC). Coin prices keep more decimals for cheap
   coins.

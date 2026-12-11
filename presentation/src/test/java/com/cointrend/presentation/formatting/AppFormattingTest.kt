@@ -48,8 +48,16 @@ class AppFormattingTest {
 
         expectThat(AppFormatting.formatCurrency(1234.5, "$", 2, 2)).isEqualTo("$1,234.50")
         expectThat(AppFormatting.formatCurrency(-12.3, "$", 2, 2)).isEqualTo("-$12.30")
-        expectThat(AppFormatting.formatCurrency(1234.5, "CHF", 2, 2)).isEqualTo("CHF 1,234.50")
+        expectThat(AppFormatting.formatCurrency(1234.5, "CHF", 2, 2)).isEqualTo("CHF\u00A01,234.50")
         expectThat(AppFormatting.formatCurrency(1234.5, null, 0, 0)).isEqualTo("1,234")
+    }
+
+    @Test
+    fun `formatCurrency with region Slovenia puts the symbol after the number`() {
+        Locale.setDefault(Locale.forLanguageTag("en-US-u-rg-sizzzz"))
+
+        expectThat(AppFormatting.formatCurrency(1234.5, "$", 2, 2)).isEqualTo("1.234,50\u00A0$")
+        expectThat(AppFormatting.formatCurrency(-0.001, "$", 2, 2)).isEqualTo("0,00\u00A0$")
     }
 
     @Test
