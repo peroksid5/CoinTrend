@@ -36,6 +36,7 @@
 > - **Backups**: export and import settings and portfolio as a password-protected file, with password manager support.
 > - **Appearance**: light, dark or system theme, a pure black (OLED) option for the dark theme,
 >   with a black launch screen in dark mode, and a pure white (e-ink) option for the light theme.
+> - **Themed app icon** (Android 13+).
 > - **Settings**: currencies GBP, CHF, JPY and CNY besides USD and EUR; default screen (Market or Portfolio).
 > - **Navigation**: three tabs (Market, Portfolio, Settings), search from a button on Market, confirmation before exiting.
 > - **Fewer API calls**: price charts cached on the device, and only outdated prices refreshed.

@@ -251,7 +251,8 @@ private fun CoinTrend(
                 .requiredHeight(120.dp),
             contentDescription = "CoinTrend logo icon",
             contentScale = ContentScale.Fit,
-            painter = painterResource(id = R.drawable.ic_launcher),
+            // Vector copy of the launcher icon: painterResource can't draw adaptive icons
+            painter = painterResource(id = R.drawable.ic_launcher_square),
         )
         Text(
             modifier = Modifier.padding(top = 2.dp),
