@@ -52,6 +52,9 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 - Three tabs: Market, Portfolio and Settings. Search is opened with the round search button on
   Market, and Favourites are merged into the Portfolio. Swipe left or right to switch tabs.
 - Back from Settings returns to the default tab instead of closing the app.
+- Settings reorganised into cards (Market data, General, Appearance, Security, Backup): currency
+  from a drop-down menu, price change period, default screen and theme with segmented controls,
+  and the time before locking again with a slider.
 - About shows that the app is an unofficial fork, and Contact links to this fork's GitHub
   issues instead of the original developers' email and issues.
 - Price charts are cached on the device and reused for 10 minutes (24h chart) up to 24 hours

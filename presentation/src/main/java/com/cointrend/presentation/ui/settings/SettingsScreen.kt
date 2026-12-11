@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
+import com.cointrend.presentation.models.SettingsRelockTimeoutUi
 import com.cointrend.presentation.models.SettingsThemeModeUi
 import com.cointrend.presentation.security.AppLockGuard
 import com.cointrend.presentation.security.AppLockPrompt
@@ -11,27 +13,16 @@ import com.cointrend.presentation.security.findFragmentActivity
 import timber.log.Timber
 import java.time.LocalDate
 import com.cointrend.presentation.theme.CoinTrendTheme
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,12 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cointrend.presentation.commoncomposables.SectionTitle
 import com.cointrend.presentation.models.BottomNavigationItem
@@ -139,109 +126,52 @@ fun SettingsScreen(
         ) {
             item {
                 SectionTitle(
-                    title = "Price Change Percentage Period",
+                    title = "Market Data",
                     modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
                 )
             }
 
             item {
+                SettingsCard {
+                    SettingsDropdownItem(
+                        title = "Currency",
+                        description = "For prices and portfolio values",
+                        options = viewModel.state.currencyOptions,
+                        selected = viewModel.state.selectedCurrency,
+                        label = { it.uiString },
+                        onSelected = { viewModel.onCurrencySelected(currencyUi = it) }
+                    )
 
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
+                    SettingsDivider()
 
-                    val priceChangePeriodOptions = viewModel.state.priceChangePeriodOptions
-
-                    priceChangePeriodOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedPriceChangePeriod,
-                                onClick = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = item) },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedPriceChangePeriod,
-                            showDivider = index != priceChangePeriodOptions.lastIndex
-                        )
-                    }
+                    SettingsSegmentedItem(
+                        title = "Price change period",
+                        description = "Shown for each coin and for the whole portfolio",
+                        options = viewModel.state.priceChangePeriodOptions,
+                        selected = viewModel.state.selectedPriceChangePeriod,
+                        label = { it.shortUiString() },
+                        onSelected = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = it) }
+                    )
                 }
             }
 
             item {
                 SectionTitle(
-                    title = "Default Screen",
+                    title = "General",
                     modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
                 )
             }
 
             item {
-
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val startScreenOptions = viewModel.state.startScreenOptions
-
-                    startScreenOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedStartScreen,
-                                onClick = { viewModel.onStartScreenSelected(startScreenUi = item) },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedStartScreen,
-                            showDivider = index != startScreenOptions.lastIndex
-                        )
-                    }
-                }
-            }
-
-            item {
-                SectionTitle(
-                    title = "Currency",
-                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
-                )
-            }
-
-            item {
-
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val currencyOptions = viewModel.state.currencyOptions
-
-                    currencyOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedCurrency,
-                                onClick = { viewModel.onCurrencySelected(currencyUi = item) },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedCurrency,
-                            showDivider = index != currencyOptions.lastIndex
-                        )
-                    }
+                SettingsCard {
+                    SettingsSegmentedItem(
+                        title = "Default screen",
+                        description = "The tab shown when the app opens",
+                        options = viewModel.state.startScreenOptions,
+                        selected = viewModel.state.selectedStartScreen,
+                        label = { it.uiString },
+                        onSelected = { viewModel.onStartScreenSelected(startScreenUi = it) }
+                    )
                 }
             }
 
@@ -253,55 +183,33 @@ fun SettingsScreen(
             }
 
             item {
+                SettingsCard {
+                    SettingsSegmentedItem(
+                        title = "Theme",
+                        description = null,
+                        options = viewModel.state.themeModeOptions,
+                        selected = viewModel.state.selectedThemeMode,
+                        label = { it.shortUiString() },
+                        onSelected = { viewModel.onThemeModeSelected(themeModeUi = it) }
+                    )
 
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = CoinTrendTheme.colors.cardBackground,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val themeModeOptions = viewModel.state.themeModeOptions
-
-                    themeModeOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedThemeMode,
-                                onClick = { viewModel.onThemeModeSelected(themeModeUi = item) },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedThemeMode,
-                            showDivider = index != themeModeOptions.lastIndex
-                        )
-                    }
-                }
-            }
-
-            // Only meaningful when the dark theme can be active
-            if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Light) {
-                item {
-                    SettingsCard {
+                    // Only meaningful when the dark theme can be active
+                    if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Light) {
+                        SettingsDivider()
                         SettingsSwitchItem(
                             title = "Pure black (OLED)",
-                            description = "Use black backgrounds in the dark theme. Saves battery on OLED screens.",
+                            description = "Black backgrounds in the dark theme. Saves battery on OLED screens.",
                             checked = viewModel.state.isPureBlackEnabled,
                             onCheckedChange = { viewModel.onPureBlackChanged(it) }
                         )
                     }
-                }
-            }
 
-            // Only meaningful when the light theme can be active
-            if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Dark) {
-                item {
-                    SettingsCard {
+                    // Only meaningful when the light theme can be active
+                    if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Dark) {
+                        SettingsDivider()
                         SettingsSwitchItem(
                             title = "Pure white (e-ink)",
-                            description = "Use white backgrounds and black text in the light theme, for the best contrast on e-ink screens.",
+                            description = "White backgrounds and black text in the light theme, for the best contrast on e-ink screens.",
                             checked = viewModel.state.isPureWhiteEnabled,
                             onCheckedChange = { viewModel.onPureWhiteChanged(it) }
                         )
@@ -324,35 +232,16 @@ fun SettingsScreen(
                         checked = viewModel.state.isAppLockEnabled,
                         onCheckedChange = { enable -> onAppLockChange(enable) }
                     )
-                }
-            }
 
-            if (viewModel.state.isAppLockEnabled) {
-                item {
-                    SectionTitle(
-                        title = "Lock Again When Leaving the App",
-                        modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
-                    )
-                }
-
-                item {
-                    SettingsCard {
-                        Column(modifier = Modifier.selectableGroup()) {
-                            val timeoutOptions = viewModel.state.relockTimeoutOptions
-
-                            timeoutOptions.forEachIndexed { index, item ->
-                                SectionSettingItem(
-                                    modifier = Modifier.selectable(
-                                        selected = item == viewModel.state.selectedRelockTimeout,
-                                        onClick = { viewModel.onRelockTimeoutSelected(timeoutUi = item) },
-                                        role = Role.RadioButton
-                                    ),
-                                    name = item.uiString,
-                                    selected = item == viewModel.state.selectedRelockTimeout,
-                                    showDivider = index != timeoutOptions.lastIndex
-                                )
-                            }
-                        }
+                    if (viewModel.state.isAppLockEnabled) {
+                        SettingsDivider()
+                        SettingsSliderItem(
+                            title = "Lock again after leaving",
+                            options = viewModel.state.relockTimeoutOptions,
+                            selected = viewModel.state.selectedRelockTimeout,
+                            label = { it.shortUiString() },
+                            onSelected = { viewModel.onRelockTimeoutSelected(timeoutUi = it) }
+                        )
                     }
                 }
             }
@@ -426,47 +315,25 @@ fun SettingsScreen(
     }
 }
 
-@Composable
-fun SectionSettingItem(
-    modifier: Modifier = Modifier,
-    name: String,
-    selected: Boolean,
-    showDivider: Boolean
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(defaultHorizontalPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = name,
-            fontWeight = FontWeight.SemiBold,
-            color = CoinTrendTheme.colors.primaryText,
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-        Spacer(modifier = Modifier.size(8.dp))
-
-        RadioButton(
-            selected = selected,
-            colors = RadioButtonDefaults.colors(
-                unselectedColor = CoinTrendTheme.colors.secondaryText,
-                selectedColor = CoinTrendTheme.colors.primaryText
-            ),
-            onClick = null // null recommended for accessibility with screenreaders
-        )
-
-    }
-
-    if (showDivider) {
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .alpha(.2f),
-            color = CoinTrendTheme.colors.secondaryText
-        )
-    }
+/** Short labels for the segmented controls and the slider. */
+private fun SettingsPriceChangePeriodUi.shortUiString(): String = when (this) {
+    SettingsPriceChangePeriodUi.Day -> "24H"
+    SettingsPriceChangePeriodUi.Week -> "1W"
+    SettingsPriceChangePeriodUi.Month -> "1M"
+    SettingsPriceChangePeriodUi.SixMonths -> "6M"
+    SettingsPriceChangePeriodUi.Year -> "1Y"
 }
 
+private fun SettingsThemeModeUi.shortUiString(): String = when (this) {
+    SettingsThemeModeUi.System -> "System"
+    SettingsThemeModeUi.Light -> "Light"
+    SettingsThemeModeUi.Dark -> "Dark"
+}
+
+private fun SettingsRelockTimeoutUi.shortUiString(): String = when (this) {
+    SettingsRelockTimeoutUi.Immediately -> "Immediately"
+    SettingsRelockTimeoutUi.Seconds30 -> "30 seconds"
+    SettingsRelockTimeoutUi.Minute1 -> "1 minute"
+    SettingsRelockTimeoutUi.Minutes5 -> "5 minutes"
+    SettingsRelockTimeoutUi.Minutes15 -> "15 minutes"
+}
