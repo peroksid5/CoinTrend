@@ -18,7 +18,8 @@ class HoldingsCsvTest {
         coin = Coin(id = "bitcoin", name = "Bitcoin", symbol = "btc", image = "https://example.com/btc.png", rank = 1),
         amount = 0.25,
         averageBuyPrice = 42000.5,
-        buyPriceCurrency = Currency.EUR
+        buyPriceCurrency = Currency.EUR,
+        note = "Ledger, \"cold\" wallet"
     )
 
     private val watched = Holding(

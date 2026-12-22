@@ -16,10 +16,11 @@ import java.math.BigDecimal
 object HoldingsCsv {
 
     private val HEADER = listOf(
-        "coin_id", "symbol", "name", "amount", "average_buy_price", "buy_price_currency", "image", "rank"
+        "coin_id", "symbol", "name", "amount", "average_buy_price", "buy_price_currency", "image", "rank", "note"
     )
 
     private const val MAX_ROWS = 5000
+    private const val MAX_NOTE_LENGTH = 200
 
     fun write(holdings: List<Holding>): String {
         val lines = mutableListOf(HEADER.joinToString(","))
@@ -33,7 +34,8 @@ object HoldingsCsv {
                 holding.averageBuyPrice?.toPlainNumber().orEmpty(),
                 holding.buyPriceCurrency?.name.orEmpty(),
                 holding.coin.image,
-                holding.coin.rank?.toString().orEmpty()
+                holding.coin.rank?.toString().orEmpty(),
+                holding.note.orEmpty()
             ).joinToString(",") { it.escaped() }
         }
 
@@ -63,6 +65,7 @@ object HoldingsCsv {
         val currencyColumn = column("buy_price_currency", "currency")
         val imageColumn = column("image", "image_url")
         val rankColumn = column("rank", "market_cap_rank")
+        val noteColumn = column("note", "notes", "comment")
 
         val dataRows = rows.drop(1)
         if (dataRows.size > MAX_ROWS) {
@@ -103,7 +106,8 @@ object HoldingsCsv {
                 buyPriceCurrency = buyPrice?.let {
                     val currencyName = value(currencyColumn).uppercase()
                     Currency.entries.firstOrNull { it.name == currencyName }
-                }
+                },
+                note = value(noteColumn).take(MAX_NOTE_LENGTH).ifEmpty { null }
             )
         }
 

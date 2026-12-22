@@ -40,6 +40,24 @@ class SecurityCryptoTest {
     }
 
     @Test
+    fun `HoldingPayload encodes and decodes a note with separators`() {
+        val payload = HoldingPayload(
+            amount = 1.5,
+            averageBuyPrice = null,
+            buyPriceCurrency = null,
+            note = "Ledger | cold wallet, 100% mine %7C"
+        )
+
+        expectThat(HoldingPayload.decode(payload.encode())).isEqualTo(payload)
+    }
+
+    @Test
+    fun `HoldingPayload decodes the format without note`() {
+        expectThat(HoldingPayload.decode("1|2.0|100.0|USD"))
+            .isEqualTo(HoldingPayload(amount = 2.0, averageBuyPrice = 100.0, buyPriceCurrency = "USD"))
+    }
+
+    @Test
     fun `HoldingPayload encodes and decodes missing buy price`() {
         val payload = HoldingPayload(amount = 3.0, averageBuyPrice = null, buyPriceCurrency = null)
 

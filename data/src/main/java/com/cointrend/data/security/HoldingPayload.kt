@@ -7,7 +7,8 @@ package com.cointrend.data.security
 data class HoldingPayload(
     val amount: Double,
     val averageBuyPrice: Double?,
-    val buyPriceCurrency: String?
+    val buyPriceCurrency: String?,
+    val note: String? = null
 ) {
 
     fun encode(): String {
@@ -15,18 +16,23 @@ data class HoldingPayload(
             VERSION,
             amount.toString(),
             averageBuyPrice?.toString().orEmpty(),
-            buyPriceCurrency.orEmpty()
+            buyPriceCurrency.orEmpty(),
+            note?.let { escape(it) }.orEmpty()
         ).joinToString(SEPARATOR)
     }
 
     companion object {
-        private const val VERSION = "1"
+        /** 1: amount, buy price and currency; 2: also the note. */
+        private const val VERSION = "2"
+        private const val VERSION_WITHOUT_NOTE = "1"
         private const val SEPARATOR = "|"
 
         /** Returns null if the text is not a valid payload. */
         fun decode(text: String): HoldingPayload? {
             val parts = text.split(SEPARATOR)
-            if (parts.size != 4 || parts[0] != VERSION) return null
+            val isValid = (parts.size == 4 && parts[0] == VERSION_WITHOUT_NOTE) ||
+                (parts.size == 5 && parts[0] == VERSION)
+            if (!isValid) return null
 
             val amount = parts[1].toDoubleOrNull() ?: return null
             val averageBuyPrice = if (parts[2].isEmpty()) null else (parts[2].toDoubleOrNull() ?: return null)
@@ -34,9 +40,15 @@ data class HoldingPayload(
             return HoldingPayload(
                 amount = amount,
                 averageBuyPrice = averageBuyPrice,
-                buyPriceCurrency = parts[3].ifEmpty { null }
+                buyPriceCurrency = parts[3].ifEmpty { null },
+                note = parts.getOrNull(4)?.ifEmpty { null }?.let { unescape(it) }
             )
         }
+
+        // The separator can't appear in the note
+        private fun escape(note: String): String = note.replace("%", "%25").replace("|", "%7C")
+
+        private fun unescape(note: String): String = note.replace("%7C", "|").replace("%25", "%")
     }
 
 }

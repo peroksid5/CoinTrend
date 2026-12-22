@@ -54,21 +54,40 @@ class SaveHoldingUseCase @Inject constructor(
     private val settingsConfiguration: GlobalSettingsConfiguration
 ) {
 
-    suspend operator fun invoke(coin: Coin, amount: Double, averageBuyPrice: Double?): Result<Unit> {
+    /**
+     * @param note the note of the holding: null keeps the current one, an empty text removes it.
+     */
+    suspend operator fun invoke(
+        coin: Coin,
+        amount: Double,
+        averageBuyPrice: Double?,
+        note: String? = null
+    ): Result<Unit> {
         if (amount < 0.0 || amount.isNaN()) {
             return Result.failure(IllegalArgumentException("The amount can't be negative"))
         }
 
         val validBuyPrice = averageBuyPrice?.takeIf { it >= 0.0 && amount > 0.0 }
 
+        val newNote = if (note == null) {
+            portfolioRepository.getHolding(coin.id).getOrNull()?.note
+        } else {
+            note.trim().take(MAX_NOTE_LENGTH).ifEmpty { null }
+        }
+
         return portfolioRepository.saveHolding(
             holding = Holding(
                 coin = coin,
                 amount = amount,
                 averageBuyPrice = validBuyPrice,
-                buyPriceCurrency = validBuyPrice?.let { settingsConfiguration.currency }
+                buyPriceCurrency = validBuyPrice?.let { settingsConfiguration.currency },
+                note = newNote
             )
         )
+    }
+
+    companion object {
+        const val MAX_NOTE_LENGTH = 200
     }
 
 }

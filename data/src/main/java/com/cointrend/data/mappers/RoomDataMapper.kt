@@ -206,7 +206,8 @@ class RoomDataMapper @Inject constructor(
         return HoldingPayload(
             amount = holding.amount,
             averageBuyPrice = holding.averageBuyPrice,
-            buyPriceCurrency = holding.buyPriceCurrency?.name
+            buyPriceCurrency = holding.buyPriceCurrency?.name,
+            note = holding.note
         )
     }
 
@@ -222,7 +223,8 @@ class RoomDataMapper @Inject constructor(
                 ),
                 amount = payload.amount,
                 averageBuyPrice = payload.averageBuyPrice,
-                buyPriceCurrency = mapCurrency(payload.buyPriceCurrency)
+                buyPriceCurrency = mapCurrency(payload.buyPriceCurrency),
+                note = payload.note
             )
         }
     }
@@ -250,7 +252,8 @@ class RoomDataMapper @Inject constructor(
             amount = payload.amount,
             averageBuyPrice = payload.averageBuyPrice,
             buyPriceCurrency = mapCurrency(payload.buyPriceCurrency),
-            position = holdingWithMarketDataEntity.holding.position
+            position = holdingWithMarketDataEntity.holding.position,
+            note = payload.note
         )
     }
 

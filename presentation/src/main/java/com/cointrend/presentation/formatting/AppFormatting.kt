@@ -160,6 +160,14 @@ object AppFormatting {
         }
     }
 
+    /** Formats a share in percent without sign, e.g. "42.5%". */
+    fun formatPercentageUnsigned(percent: Number): String {
+        return NumberFormat.getPercentInstance(numberLocale()).apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 1
+        }.format(percent.toDouble() / 100)
+    }
+
     /** Formats a coin amount with up to 8 decimals, for display, e.g. "1,234.5" or "0,25". */
     fun formatAmount(amount: Double): String {
         return NumberFormat.getNumberInstance(numberLocale()).apply {

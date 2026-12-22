@@ -11,6 +11,12 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Added
 
+- **Allocation chart** on the portfolio value screen (tap the total on Portfolio): a donut chart
+  and a list with each coin's share and value, the smallest coins grouped as "Other". With hidden
+  values only the shares are shown.
+- **Notes per holding**: an optional note in the holding dialog (e.g. hardware wallet, exchange),
+  shown under the coin on the Portfolio tab. Stored encrypted with the amount, and included in the
+  backup and the CSV files (column note).
 - **Personal CoinGecko API key** (optional, Settings → Market data): a free Demo key from the
   CoinGecko Developer Dashboard, sent as the `x-cg-demo-api-key` header, gives the app its own rate
   limit instead of the one shared by everyone on the same IP (mobile data, VPN). A rejected key

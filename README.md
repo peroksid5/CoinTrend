@@ -28,6 +28,8 @@
 >   - Add coins from the + button or from a coin page (star to watch, wallet to set the amount).
 >   - Sort by value, price change, name or a custom order (long press and drag).
 >   - Chart of the portfolio value over time (today's amounts at past prices).
+>   - Allocation chart: each coin's share of the portfolio.
+>   - Notes per holding, e.g. which wallet a coin is kept in.
 >   - Hide amounts and values with the eye button (privacy mode); percentages stay visible.
 >   - Export and import the portfolio as CSV, for spreadsheets or other apps.
 > - **Privacy and security**

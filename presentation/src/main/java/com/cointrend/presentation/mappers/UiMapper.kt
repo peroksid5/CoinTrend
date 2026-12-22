@@ -1,5 +1,7 @@
 package com.cointrend.presentation.mappers
 
+import com.cointrend.presentation.models.AllocationUiItem
+import com.cointrend.domain.features.portfolio.AllocationSlice
 import android.os.Build
 import androidx.compose.ui.graphics.Color
 import com.cointrend.domain.exceptions.InvalidApiKeyException
@@ -171,7 +173,8 @@ class UiMapper @Inject constructor(
             periodTrendColor = holding.coin.marketData?.priceChangePercentage
                 ?.correspondingTrendColor().orNeutral(),
             isMarketDataMissing = holding.coin.marketData == null,
-            isWatched = holding.isWatched
+            isWatched = holding.isWatched,
+            note = holding.note
         )
     }
 
@@ -262,6 +265,19 @@ class UiMapper @Inject constructor(
     }
 
     /** @param isMoney true for the portfolio value chart, whose values are money amounts, not prices */
+    /** Allocation chart; with [hideValues] only the percentages are shown. */
+    fun mapAllocationUiItems(slices: List<AllocationSlice>, hideValues: Boolean): ImmutableList<AllocationUiItem> {
+        return slices.map { slice ->
+            AllocationUiItem(
+                name = slice.name,
+                symbol = slice.symbol,
+                percentage = AppFormatting.formatPercentageUnsigned(slice.percentage),
+                value = slice.value.toFormattedCurrency(isMoney = true).hiddenIf(hideValues),
+                fraction = (slice.percentage / 100).toFloat()
+            )
+        }.toImmutableList()
+    }
+
     /** @param hideValues privacy mode for the portfolio chart: values hidden, the shape stays. */
     fun mapMarketChartUiData(
         marketChartDataPoints: List<MarketChartDataPoint>,

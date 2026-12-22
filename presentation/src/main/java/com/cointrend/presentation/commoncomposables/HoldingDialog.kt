@@ -1,5 +1,6 @@
 package com.cointrend.presentation.commoncomposables
 
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,12 +31,13 @@ fun HoldingDialog(
     coinSymbol: String,
     currencyLabel: String,
     holding: HoldingDetailUiData?,
-    onSave: (amount: String, averageBuyPrice: String) -> Boolean,
+    onSave: (amount: String, averageBuyPrice: String, note: String) -> Boolean,
     onRemove: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     var amount by rememberSaveable { mutableStateOf(holding?.amount.orEmpty()) }
     var averageBuyPrice by rememberSaveable { mutableStateOf(holding?.averageBuyPrice.orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(holding?.note.orEmpty()) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
     val supportingMessage: String? = when {
@@ -86,18 +88,31 @@ fun HoldingDialog(
                     colors = textFieldColors,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done
+                        imeAction = ImeAction.Next
                     ),
                     supportingText = if (supportingMessage != null) {
                         { Text(supportingMessage) }
                     } else null
+                )
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(MAX_NOTE_LENGTH) },
+                    label = { Text("Note (optional)") },
+                    placeholder = { Text("e.g. hardware wallet, exchange") },
+                    singleLine = true,
+                    colors = textFieldColors,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done
+                    )
                 )
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
-                    if (!onSave(amount, averageBuyPrice)) {
+                    if (!onSave(amount, averageBuyPrice, note)) {
                         showError = true
                     }
                 }
@@ -119,3 +134,6 @@ fun HoldingDialog(
         }
     )
 }
+
+/** Same limit as SaveHoldingUseCase.MAX_NOTE_LENGTH. */
+private const val MAX_NOTE_LENGTH = 200

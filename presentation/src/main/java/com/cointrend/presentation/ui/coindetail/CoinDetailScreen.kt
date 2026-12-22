@@ -134,8 +134,8 @@ fun CoinDetailScreen(
             coinSymbol = coinDetailMainUiData.symbol.uppercase(),
             currencyLabel = viewModel.state.currencyLabel,
             holding = viewModel.state.holding,
-            onSave = { amount, averageBuyPrice ->
-                if (viewModel.onSaveHolding(amountText = amount, averageBuyPriceText = averageBuyPrice)) {
+            onSave = { amount, averageBuyPrice, note ->
+                if (viewModel.onSaveHolding(amountText = amount, averageBuyPriceText = averageBuyPrice, noteText = note)) {
                     showHoldingDialog = false
                     true
                 } else false

@@ -47,7 +47,9 @@ data class HoldingDetailUiData(
     val amount: String, // Empty for watched coins
     val isOwned: Boolean, // False for watched coins (amount zero)
     val averageBuyPrice: String,
-    val buyPriceInOtherCurrency: Boolean
+    val buyPriceInOtherCurrency: Boolean,
+    /** Optional note, empty if none. */
+    val note: String = ""
 )
 
 sealed interface CoinMarketChartState {
@@ -61,3 +63,15 @@ sealed interface CoinMarketDataState {
     data class Error(val message: String) : CoinMarketDataState
     data class Success(val data: CoinMarketUiData) : CoinMarketDataState
 }
+
+/** A coin's share of the portfolio value, for the allocation chart. */
+data class AllocationUiItem(
+    val name: String,
+    val symbol: String,
+    /** e.g. "42.5%" */
+    val percentage: String,
+    /** e.g. "$1,234.56", or hidden */
+    val value: String,
+    /** From 0 to 1, for the chart. */
+    val fraction: Float
+)

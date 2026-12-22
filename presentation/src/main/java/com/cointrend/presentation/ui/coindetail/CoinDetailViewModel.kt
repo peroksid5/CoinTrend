@@ -234,7 +234,7 @@ class CoinDetailViewModel @Inject constructor(
      * Saves the holding of this coin. Returns false if the inputs are not valid numbers,
      * so that the UI can keep the dialog open.
      */
-    fun onSaveHolding(amountText: String, averageBuyPriceText: String): Boolean {
+    fun onSaveHolding(amountText: String, averageBuyPriceText: String, noteText: String): Boolean {
         val amount = parseDecimalInput(amountText) ?: return false
         if (amount < 0.0) return false
 
@@ -248,7 +248,8 @@ class CoinDetailViewModel @Inject constructor(
             saveHoldingUseCase(
                 coin = mapper.mapCoin(coinUiItem = coinDetailMainUiData),
                 amount = amount,
-                averageBuyPrice = averageBuyPrice
+                averageBuyPrice = averageBuyPrice,
+                note = noteText
             ).onFailure {
                 Timber.e("Cannot save holding: $it")
             }
@@ -285,7 +286,8 @@ class CoinDetailViewModel @Inject constructor(
                             averageBuyPrice = if (it.buyPriceCurrency == currentCurrency) {
                                 it.averageBuyPrice?.let { price -> mapper.formatAmount(price) }.orEmpty()
                             } else "",
-                            buyPriceInOtherCurrency = it.averageBuyPrice != null && it.buyPriceCurrency != currentCurrency
+                            buyPriceInOtherCurrency = it.averageBuyPrice != null && it.buyPriceCurrency != currentCurrency,
+                            note = it.note.orEmpty()
                         )
                     }
                 )

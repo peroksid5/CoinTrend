@@ -49,8 +49,8 @@ fun AddHoldingScreen(
             coinSymbol = coin.symbol.uppercase(),
             currencyLabel = viewModel.state.currencyLabel,
             holding = viewModel.state.existingHolding,
-            onSave = { amount, averageBuyPrice ->
-                viewModel.onSaveHolding(amountText = amount, averageBuyPriceText = averageBuyPrice)
+            onSave = { amount, averageBuyPrice, note ->
+                viewModel.onSaveHolding(amountText = amount, averageBuyPriceText = averageBuyPrice, noteText = note)
             },
             // Removing is done from the coin page or by saving an amount of 0
             onRemove = null,

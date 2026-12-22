@@ -60,7 +60,8 @@ class AddHoldingViewModel @Inject constructor(
                     averageBuyPrice = if (it.buyPriceCurrency == currentCurrency) {
                         it.averageBuyPrice?.let { price -> mapper.formatAmount(price) }.orEmpty()
                     } else "",
-                    buyPriceInOtherCurrency = it.averageBuyPrice != null && it.buyPriceCurrency != currentCurrency
+                    buyPriceInOtherCurrency = it.averageBuyPrice != null && it.buyPriceCurrency != currentCurrency,
+                    note = it.note.orEmpty()
                 )
             }
 
@@ -77,7 +78,7 @@ class AddHoldingViewModel @Inject constructor(
     }
 
     /** Returns false if the inputs are not valid numbers, so that the dialog stays open. */
-    fun onSaveHolding(amountText: String, averageBuyPriceText: String): Boolean {
+    fun onSaveHolding(amountText: String, averageBuyPriceText: String, noteText: String): Boolean {
         val coin = state.selectedCoin ?: return false
 
         val amount = parseDecimalInput(amountText) ?: return false
@@ -93,7 +94,8 @@ class AddHoldingViewModel @Inject constructor(
             saveHoldingUseCase(
                 coin = mapper.mapCoin(coinUiItem = coin),
                 amount = amount,
-                averageBuyPrice = averageBuyPrice
+                averageBuyPrice = averageBuyPrice,
+                note = noteText
             ).onSuccess {
                 state = state.copy(selectedCoin = null, isSaved = true)
             }.onFailure {

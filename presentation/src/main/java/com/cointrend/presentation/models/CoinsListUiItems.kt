@@ -33,7 +33,9 @@ data class HoldingUiItem(
     val periodTrendColor: Color,
     val isMarketDataMissing: Boolean,
     /** Coin in the portfolio without an amount (formerly a favourite coin). */
-    val isWatched: Boolean
+    val isWatched: Boolean,
+    /** Optional note of the holding, null if none. */
+    val note: String? = null
 )
 
 data class PortfolioSummaryUiData(

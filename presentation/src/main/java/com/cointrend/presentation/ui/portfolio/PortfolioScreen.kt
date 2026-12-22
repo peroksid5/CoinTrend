@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.portfolio
 
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
 import com.cointrend.presentation.theme.einkCardBorder
@@ -445,6 +446,17 @@ private fun HoldingItem(
                         text = "P&L $pnlText",
                         style = MaterialTheme.typography.bodySmall,
                         color = item.trendColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                item.note?.let { note ->
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontStyle = FontStyle.Italic,
+                        color = CoinTrendTheme.colors.secondaryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

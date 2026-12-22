@@ -203,6 +203,33 @@ fun PortfolioChartScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = CoinTrendTheme.colors.secondaryText
             )
+
+            if (viewModel.state.allocation.isNotEmpty()) {
+                Spacer(modifier = Modifier.size(24.dp))
+
+                Text(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    text = "Allocation",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = CoinTrendTheme.colors.primaryText
+                )
+
+                Spacer(modifier = Modifier.size(12.dp))
+
+                AllocationChart(
+                    items = viewModel.state.allocation,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .cardSurface(
+                            colors = CoinTrendTheme.colors,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .padding(16.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.size(32.dp))
         }
     }
 }

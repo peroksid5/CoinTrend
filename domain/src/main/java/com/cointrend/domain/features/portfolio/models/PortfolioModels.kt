@@ -18,7 +18,9 @@ data class Holding(
     val coin: Coin,
     val amount: Double,
     val averageBuyPrice: Double?,
-    val buyPriceCurrency: Currency?
+    val buyPriceCurrency: Currency?,
+    /** Optional note, e.g. where the coin is kept. Stored encrypted with the amount. */
+    val note: String? = null
 )
 
 data class HoldingWithMarketData(
@@ -27,7 +29,9 @@ data class HoldingWithMarketData(
     val averageBuyPrice: Double?,
     val buyPriceCurrency: Currency?,
     /** Position in the custom order chosen by the user. */
-    val position: Int = 0
+    val position: Int = 0,
+    /** Optional note, e.g. where the coin is kept. */
+    val note: String? = null
 ) {
 
     /** True if the coin is only watched, without an amount. */

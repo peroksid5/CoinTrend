@@ -88,6 +88,7 @@ class BackupRepositoryImpl @Inject constructor(
                         .put("amount", payload.amount)
                         .putOpt("averageBuyPrice", payload.averageBuyPrice)
                         .putOpt("buyPriceCurrency", payload.buyPriceCurrency)
+                        .putOpt("note", payload.note)
                         .put("position", entity.holding.position)
                 )
             }
@@ -196,7 +197,9 @@ class BackupRepositoryImpl @Inject constructor(
                     },
                     amount = update.amount,
                     averageBuyPrice = update.averageBuyPrice,
-                    buyPriceCurrency = update.buyPriceCurrency
+                    buyPriceCurrency = update.buyPriceCurrency,
+                    // A file without notes keeps the current ones
+                    note = update.note ?: holding.note
                 )
             } + imported.filter { it.coin.id !in existingIds }
 
@@ -299,7 +302,8 @@ class BackupRepositoryImpl @Inject constructor(
                 ),
                 amount = amount,
                 averageBuyPrice = item.optDouble("averageBuyPrice").takeIf { !it.isNaN() && it >= 0.0 },
-                buyPriceCurrency = item.optEnum(Currency.entries, "buyPriceCurrency")
+                buyPriceCurrency = item.optEnum(Currency.entries, "buyPriceCurrency"),
+                note = item.optString("note").takeIf { item.has("note") && it.isNotBlank() }
             ) to position
         }
 
