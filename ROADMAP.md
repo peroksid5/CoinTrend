@@ -12,8 +12,6 @@ Finished work is listed in [CHANGELOG.md](./CHANGELOG.md).
   (mobile data, VPN), so fewer "too many requests" errors. Stored on the device and in the
   password-protected backup; a clear message when the key is rejected or the monthly cap is
   reached.
-- **"You appear to be offline" at app start** (#23): check whether it happens in this fork and
-  why.
 - **Auto refresh** (#21): refresh prices periodically while the app is open.
 
 ## Features
