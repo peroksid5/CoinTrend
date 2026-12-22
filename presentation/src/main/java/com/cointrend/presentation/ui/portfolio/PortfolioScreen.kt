@@ -2,7 +2,6 @@ package com.cointrend.presentation.ui.portfolio
 
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
-import com.cointrend.presentation.commoncomposables.AutoRefreshEffect
 import com.cointrend.presentation.theme.einkCardBorder
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -96,8 +95,6 @@ fun PortfolioScreen(
             viewModel.state.state == CoinsListUiState.Refreshing(isAutomaticRefresh = false)
         }
     }
-
-    AutoRefreshEffect { viewModel.onAutoRefresh() }
 
     val automaticRefreshState = remember {
         derivedStateOf {

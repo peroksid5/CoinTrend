@@ -1,6 +1,6 @@
 package com.cointrend.presentation
 
-import com.cointrend.presentation.commoncomposables.AutoRefreshState
+import com.cointrend.presentation.commoncomposables.AppVisibility
 import android.animation.ObjectAnimator
 import android.os.Build
 import android.os.Bundle
@@ -382,13 +382,13 @@ class MainActivity : FragmentActivity() {
         super.onStart()
         // The clock format can be changed in the system settings while the app is in background
         AppFormatting.is24HourClock = android.text.format.DateFormat.is24HourFormat(this)
-        AutoRefreshState.isAppVisible = true
+        AppVisibility.onVisibilityChanged(isVisible = true)
         viewModel.onAppForegrounded()
     }
 
     override fun onStop() {
         super.onStop()
-        AutoRefreshState.isAppVisible = false
+        AppVisibility.onVisibilityChanged(isVisible = false)
         viewModel.onAppBackgrounded()
     }
 

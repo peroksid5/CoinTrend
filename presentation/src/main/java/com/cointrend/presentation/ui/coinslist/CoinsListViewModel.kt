@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coinslist
 
+import com.cointrend.presentation.commoncomposables.AutoRefreshTimer
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CoinsListViewModel @Inject constructor(
     private val getTopCoinsFlowUseCase: GetTopCoinsFlowUseCase,
+    private val autoRefreshTimer: AutoRefreshTimer,
     private val refreshTopCoinsUseCase: RefreshTopCoinsUseCase,
     private val getTrendingCoinsFlowUseCase: GetTrendingCoinsFlowUseCase,
     private val refreshTrendingCoinsUseCase: RefreshTrendingCoinsUseCase,
@@ -49,6 +51,7 @@ class CoinsListViewModel @Inject constructor(
     private set
 
     private var topCoinsFlowJob: Job? = null
+    private var autoRefreshJob: Job? = null
 
     private val isTopCoinsFlowInterrupted get() = topCoinsFlowJob == null
     private var isTrendingCoinsFlowInterrupted = false
@@ -61,10 +64,21 @@ class CoinsListViewModel @Inject constructor(
 
     fun init() {
         initTopCoinsFlowCollection()
+        startAutoRefresh()
     }
 
     fun onDispose() {
         cancelTopCoinsFlowCollection()
+        autoRefreshJob?.cancel()
+        autoRefreshJob = null
+    }
+
+    /** Auto refresh while the Market screen is shown. */
+    private fun startAutoRefresh() {
+        autoRefreshJob?.cancel()
+        autoRefreshJob = viewModelScope.launch {
+            autoRefreshTimer.run { onAutoRefresh() }
+        }
     }
 
     /**
@@ -230,8 +244,15 @@ class CoinsListViewModel @Inject constructor(
      * Periodic refresh of the prices (auto refresh setting). Only the top coins are refreshed,
      * as the trending coins change slowly. Errors are not shown: the next refresh tries again.
      */
-    fun onAutoRefresh() {
-        if (state.state is CoinsListUiState.Refreshing || isTopCoinsFlowInterrupted) return
+    private fun onAutoRefresh() {
+        // Not while the user is refreshing
+        if (state.state == CoinsListUiState.Refreshing(isAutomaticRefresh = false)) return
+
+        // After an error the data flow must be collected again, as with the retry button
+        if (isTopCoinsFlowInterrupted) {
+            initTopCoinsFlowCollection()
+            return
+        }
 
         viewModelScope.launch {
             state = state.copy(state = CoinsListUiState.Refreshing(isAutomaticRefresh = true))

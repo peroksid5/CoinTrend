@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.portfolio
 
+import com.cointrend.presentation.commoncomposables.AutoRefreshTimer
 import com.cointrend.domain.features.app.SetHideValuesUseCase
 import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ class PortfolioViewModel @Inject constructor(
     getPortfolioSortFlowUseCase: GetPortfolioSortFlowUseCase,
     private val setPortfolioSortUseCase: SetPortfolioSortUseCase,
     private val reorderHoldingsUseCase: ReorderHoldingsUseCase,
+    private val autoRefreshTimer: AutoRefreshTimer,
     getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
     private val setHideValuesUseCase: SetHideValuesUseCase,
     private val mapper: UiMapper
@@ -63,6 +65,7 @@ class PortfolioViewModel @Inject constructor(
     private set
 
     private var portfolioFlowJob: Job? = null
+    private var autoRefreshJob: Job? = null
 
     /** Last data received, kept to sort it again when the sort changes. */
     private var lastPortfolioData: PortfolioData? = null
@@ -153,11 +156,22 @@ class PortfolioViewModel @Inject constructor(
     fun init() {
         Timber.d("init()")
         initPortfolioFlowCollection()
+        startAutoRefresh()
     }
 
     fun onDispose() {
         Timber.d("onDispose()")
         cancelPortfolioFlowCollection()
+        autoRefreshJob?.cancel()
+        autoRefreshJob = null
+    }
+
+    /** Auto refresh while the Portfolio screen is shown. */
+    private fun startAutoRefresh() {
+        autoRefreshJob?.cancel()
+        autoRefreshJob = viewModelScope.launch {
+            autoRefreshTimer.run { onAutoRefresh() }
+        }
     }
 
     private fun initPortfolioFlowCollection() {
@@ -237,8 +251,15 @@ class PortfolioViewModel @Inject constructor(
     }
 
     /** Periodic refresh of the prices (auto refresh setting). Errors are not shown. */
-    fun onAutoRefresh() {
-        if (state.state is CoinsListUiState.Refreshing || isPortfolioFlowInterrupted) return
+    private fun onAutoRefresh() {
+        // Not while the user is refreshing
+        if (state.state == CoinsListUiState.Refreshing(isAutomaticRefresh = false)) return
+
+        // After an error the data flow must be collected again, as with the retry button
+        if (isPortfolioFlowInterrupted) {
+            initPortfolioFlowCollection()
+            return
+        }
 
         viewModelScope.launch {
             state = state.copy(state = CoinsListUiState.Refreshing(isAutomaticRefresh = true))
