@@ -15,9 +15,10 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
   CoinGecko Developer Dashboard, sent as the `x-cg-demo-api-key` header, gives the app its own rate
   limit instead of the one shared by everyone on the same IP (mobile data, VPN). A rejected key
   shows a clear message. Included in the password-protected backup.
-- **Auto refresh** (Settings → Market data): updates prices every 1, 2, 5, 10 or 15 minutes while
-  the Market or Portfolio tab is open and the app is in the foreground. Off by default. Errors of
-  an automatic refresh are not shown; the next one tries again.
+- **Auto refresh** (Settings → Market data): refreshes the prices of the Market or Portfolio tab
+  once they are older than 1, 2, 5, 10 or 15 minutes, while the tab is open and the app is in the
+  foreground. Switching tabs doesn't restart the countdown, and a manual refresh counts too.
+  Off by default. Errors of an automatic refresh are not shown; it tries again after the interval.
 - **CSV export and import** of the portfolio, including watched coins (Settings → Backup): columns
   coin_id, symbol, name, amount, average_buy_price, buy_price_currency, image and rank. Import
   accepts commas, semicolons or tabs and decimal dots or commas; only coin_id (the CoinGecko id) is
@@ -81,6 +82,8 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Fixed
 
+- Coins that dropped out of the top list stayed in the Market list with old prices, which also
+  kept its "Last update" time old. The list is now replaced at each refresh.
 - Numbers and dates follow the system language **and region**: on Android 16+ the region can be
   set separately (e.g. English with region Slovenia), which apps receive as an extension that
   Java's formatters ignore, so the app showed US separators (1,234.56) instead of 1.234,56.

@@ -170,7 +170,11 @@ class PortfolioViewModel @Inject constructor(
     private fun startAutoRefresh() {
         autoRefreshJob?.cancel()
         autoRefreshJob = viewModelScope.launch {
-            autoRefreshTimer.run { onAutoRefresh() }
+            autoRefreshTimer.run(
+                key = "portfolio",
+                lastUpdate = { lastPortfolioData?.lastUpdate },
+                onRefresh = { onAutoRefresh() }
+            )
         }
     }
 

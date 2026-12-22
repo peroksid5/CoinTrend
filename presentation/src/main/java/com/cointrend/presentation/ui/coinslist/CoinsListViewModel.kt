@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coinslist
 
+import java.time.LocalDateTime
 import com.cointrend.presentation.commoncomposables.AutoRefreshTimer
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
@@ -53,6 +54,9 @@ class CoinsListViewModel @Inject constructor(
     private var topCoinsFlowJob: Job? = null
     private var autoRefreshJob: Job? = null
 
+    /** Time of the oldest price shown, for the auto refresh. */
+    private var lastPricesUpdate: LocalDateTime? = null
+
     private val isTopCoinsFlowInterrupted get() = topCoinsFlowJob == null
     private var isTrendingCoinsFlowInterrupted = false
 
@@ -77,7 +81,11 @@ class CoinsListViewModel @Inject constructor(
     private fun startAutoRefresh() {
         autoRefreshJob?.cancel()
         autoRefreshJob = viewModelScope.launch {
-            autoRefreshTimer.run { onAutoRefresh() }
+            autoRefreshTimer.run(
+                key = "market",
+                lastUpdate = { lastPricesUpdate },
+                onRefresh = { onAutoRefresh() }
+            )
         }
     }
 
@@ -124,6 +132,8 @@ class CoinsListViewModel @Inject constructor(
 
     private suspend fun handleGetTopCoinsState(result: Resultat<TopCoinsData>) {
         result.onSuccess {
+            lastPricesUpdate = it.lastUpdate
+
             val uiData = withContext(dispatcherProvider.default) {
                 mapper.mapTopCoinUiData(it)
             }

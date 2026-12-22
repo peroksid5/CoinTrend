@@ -29,7 +29,7 @@ class RoomTopCoinsLocalDataSource @Inject constructor(
         val coinsMarketData = mapper.mapCoinMarketDataEntityList(coinsList)
 
         withContext(dispatchers.io) {
-            topCoinsDao.insertCoins(
+            topCoinsDao.replaceCoins(
                 coinsMarketData = coinsMarketData,
                 coins = topCoins,
             )

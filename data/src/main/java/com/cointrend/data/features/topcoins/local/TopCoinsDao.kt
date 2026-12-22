@@ -19,4 +19,15 @@ abstract class TopCoinsDao {
     @Query("DELETE FROM top_coins")
     abstract suspend fun deleteAllCoins()
 
+    /**
+     * Replaces the list with the new top coins, so that coins no longer in the top list don't
+     * stay in it with old prices (which also kept the "Last update" time of Market old).
+     * The market data of the removed coins is kept, as other screens may use it.
+     */
+    @Transaction
+    open suspend fun replaceCoins(coinsMarketData: List<CoinMarketDataEntity>, coins: List<TopCoinEntity>) {
+        deleteAllCoins()
+        insertCoins(coinsMarketData = coinsMarketData, coins = coins)
+    }
+
 }
