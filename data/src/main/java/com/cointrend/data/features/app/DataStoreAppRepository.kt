@@ -34,6 +34,7 @@ class DataStoreAppRepository @Inject constructor(
     private val autoRefreshKey = booleanPreferencesKey("AUTO_REFRESH_KEY")
     private val autoRefreshIntervalKey = stringPreferencesKey("AUTO_REFRESH_INTERVAL_KEY")
     private val hideValuesKey = booleanPreferencesKey("HIDE_VALUES_KEY")
+    private val wallpaperColorsKey = booleanPreferencesKey("WALLPAPER_COLORS_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -186,6 +187,22 @@ class DataStoreAppRepository @Inject constructor(
     override suspend fun setAutoRefreshInterval(interval: AutoRefreshInterval) {
         preferencesDataStore.edit {
             it[autoRefreshIntervalKey] = interval.name
+        }
+    }
+
+    override fun getWallpaperColorsFlow(): Flow<Boolean> {
+        return preferencesDataStore.data
+            .map { it[wallpaperColorsKey] ?: false }
+            .catch {
+                Timber.e("getWallpaperColorsFlow ERROR: $it")
+                emit(false)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setWallpaperColors(enabled: Boolean) {
+        preferencesDataStore.edit {
+            it[wallpaperColorsKey] = enabled
         }
     }
 

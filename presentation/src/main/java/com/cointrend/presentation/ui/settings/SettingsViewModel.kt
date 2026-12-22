@@ -1,5 +1,7 @@
 package com.cointrend.presentation.ui.settings
 
+import com.cointrend.domain.features.app.SetWallpaperColorsUseCase
+import com.cointrend.domain.features.app.GetWallpaperColorsFlowUseCase
 import com.cointrend.presentation.models.SettingsAutoRefreshIntervalUi
 import com.cointrend.domain.features.app.SetHideValuesUseCase
 import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
@@ -91,6 +93,8 @@ class SettingsViewModel @Inject constructor(
     private val getAutoRefreshIntervalFlowUseCase: GetAutoRefreshIntervalFlowUseCase,
     private val setAutoRefreshIntervalUseCase: SetAutoRefreshIntervalUseCase,
     private val getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
+    private val getWallpaperColorsFlowUseCase: GetWallpaperColorsFlowUseCase,
+    private val setWallpaperColorsUseCase: SetWallpaperColorsUseCase,
     private val setHideValuesUseCase: SetHideValuesUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
@@ -194,6 +198,11 @@ class SettingsViewModel @Inject constructor(
                     }
             }
             launch {
+                getWallpaperColorsFlowUseCase()
+                    .catch { Timber.e("getWallpaperColorsFlowUseCase ERROR: $it") }
+                    .collect { state = state.copy(isWallpaperColorsEnabled = it) }
+            }
+            launch {
                 getHideValuesFlowUseCase()
                     .catch { Timber.e("getHideValuesFlowUseCase ERROR: $it") }
                     .collect { state = state.copy(isHideValuesEnabled = it) }
@@ -216,6 +225,12 @@ class SettingsViewModel @Inject constructor(
     fun onAutoRefreshIntervalSelected(intervalUi: SettingsAutoRefreshIntervalUi) {
         viewModelScope.launch {
             setAutoRefreshIntervalUseCase(intervalUi.interval)
+        }
+    }
+
+    fun onWallpaperColorsChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            setWallpaperColorsUseCase(enabled)
         }
     }
 

@@ -1,5 +1,7 @@
 package com.cointrend.presentation.commoncomposables
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.cointrend.presentation.theme.trendBoxStyle
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -29,7 +31,9 @@ fun PriceChangeBox(
     val style = trendBoxStyle(color)
 
     Card(
-        modifier = modifier.requiredWidth(width),
+        modifier = modifier
+            .requiredWidth(width)
+            .clearAndSetSemantics { contentDescription = trendDescription(text) },
         shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
             containerColor = style.container,
@@ -47,5 +51,16 @@ fun PriceChangeBox(
             textAlign = TextAlign.End,
             maxLines = 1
         )
+    }
+}
+
+/** Spoken description of a price change for screen readers, e.g. "up 2.41%". */
+fun trendDescription(change: String): String {
+    val trimmed = change.trim()
+    return when {
+        trimmed.startsWith("+") -> "up " + trimmed.removePrefix("+")
+        trimmed.startsWith("-") -> "down " + trimmed.removePrefix("-")
+        trimmed.startsWith("\u2212") -> "down " + trimmed.removePrefix("\u2212")
+        else -> trimmed
     }
 }

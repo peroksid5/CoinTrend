@@ -40,7 +40,9 @@ data class CoinDetailState(
     /** True if the coin is in the portfolio, owned or only watched. */
     val isInPortfolio: Boolean,
     val holding: HoldingDetailUiData?, // null if the coin is not in the portfolio
-    val currencyLabel: String
+    val currencyLabel: String,
+    /** Amount, value and P&L of the coin, shown on the page when it is owned. */
+    val holdingSummary: HoldingUiItem? = null
 )
 
 data class HoldingDetailUiData(

@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.settings
 
+import android.os.Build
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -254,8 +255,22 @@ fun SettingsScreen(
                         onSelected = { viewModel.onThemeModeSelected(themeModeUi = it) }
                     )
 
+                    // Material You colors are available on Android 12+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        SettingsDivider()
+                        SettingsSwitchItem(
+                            title = "Wallpaper colors",
+                            description = "Tint the app with the colors of your wallpaper, like the themed icon.",
+                            checked = viewModel.state.isWallpaperColorsEnabled,
+                            onCheckedChange = { viewModel.onWallpaperColorsChanged(it) }
+                        )
+                    }
+
+                    val isWallpaperColorsActive = viewModel.state.isWallpaperColorsEnabled &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
                     // Only meaningful when the dark theme can be active
-                    if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Light) {
+                    if (!isWallpaperColorsActive && viewModel.state.selectedThemeMode != SettingsThemeModeUi.Light) {
                         SettingsDivider()
                         SettingsSwitchItem(
                             title = "Pure black (OLED)",
@@ -266,7 +281,7 @@ fun SettingsScreen(
                     }
 
                     // Only meaningful when the light theme can be active
-                    if (viewModel.state.selectedThemeMode != SettingsThemeModeUi.Dark) {
+                    if (!isWallpaperColorsActive && viewModel.state.selectedThemeMode != SettingsThemeModeUi.Dark) {
                         SettingsDivider()
                         SettingsSwitchItem(
                             title = "Pure white (e-ink)",

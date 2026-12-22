@@ -148,7 +148,7 @@ class UiMapper @Inject constructor(
         )
     }
 
-    private fun mapHoldingUiItem(holding: HoldingWithMarketData, hideValues: Boolean): HoldingUiItem {
+    fun mapHoldingUiItem(holding: HoldingWithMarketData, hideValues: Boolean): HoldingUiItem {
         val currency = settingsConfiguration.getCurrency()
         val pnl = holding.profitAndLoss(currency)
 

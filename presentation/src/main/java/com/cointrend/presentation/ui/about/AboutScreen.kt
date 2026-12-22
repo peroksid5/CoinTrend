@@ -249,7 +249,7 @@ fun AboutScreen(
  * Number of the last patch of this fork included in the app (e.g. 30 = 0030).
  * Raised by every patch that changes the app (not by documentation-only patches).
  */
-private const val FORK_PATCH_LEVEL = 37
+private const val FORK_PATCH_LEVEL = 38
 
 /** App version, fork patch level and git commit, e.g. "1.3.5-fork · patch 29 · 77fd229". */
 @Composable

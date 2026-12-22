@@ -63,3 +63,23 @@ class SetPureWhiteUseCase @Inject constructor(
     }
 
 }
+
+class GetWallpaperColorsFlowUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    operator fun invoke(): Flow<Boolean> {
+        return repository.getWallpaperColorsFlow()
+    }
+
+}
+
+class SetWallpaperColorsUseCase @Inject constructor(
+    private val repository: AppRepository
+) {
+
+    suspend operator fun invoke(enabled: Boolean) {
+        repository.setWallpaperColors(enabled)
+    }
+
+}

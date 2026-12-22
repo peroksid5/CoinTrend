@@ -66,6 +66,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("portfolioSort", appRepository.getPortfolioSortFlow().first().name)
                 .put("pureBlack", appRepository.getPureBlackFlow().first())
                 .put("pureWhite", appRepository.getPureWhiteFlow().first())
+                .put("wallpaperColors", appRepository.getWallpaperColorsFlow().first())
                 .put("numberFormat", appRepository.getNumberFormatFlow().first().name)
                 .put("autoRefresh", appRepository.getAutoRefreshFlow().first())
                 .put("autoRefreshInterval", appRepository.getAutoRefreshIntervalFlow().first().name)
@@ -259,6 +260,9 @@ class BackupRepositoryImpl @Inject constructor(
         settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
         if (settingsJson.has("pureBlack")) {
             appRepository.setPureBlack(settingsJson.optBoolean("pureBlack"))
+        }
+        if (settingsJson.has("wallpaperColors")) {
+            appRepository.setWallpaperColors(settingsJson.optBoolean("wallpaperColors"))
         }
         if (settingsJson.has("pureWhite")) {
             appRepository.setPureWhite(settingsJson.optBoolean("pureWhite"))

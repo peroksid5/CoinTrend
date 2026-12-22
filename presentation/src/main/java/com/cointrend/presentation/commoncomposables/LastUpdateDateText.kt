@@ -1,5 +1,7 @@
 package com.cointrend.presentation.commoncomposables
 
+import com.cointrend.presentation.theme.CoinTrendTheme
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,3 +61,40 @@ fun LastUpdateDateText(
     }
 }
 
+
+/** Screen title with the last update date (or "Updating…") in small text under it. */
+@Composable
+fun TitleWithLastUpdate(
+    title: String,
+    lastUpdateDate: String,
+    isRefreshing: Boolean
+) {
+    Column {
+        Text(text = title)
+
+        val subtitle = when {
+            isRefreshing -> "Updating…"
+            lastUpdateDate.isNotEmpty() -> "Updated $lastUpdateDate"
+            else -> null
+        }
+
+        if (subtitle != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CoinTrendTheme.colors.secondaryText
+                )
+                if (isRefreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .size(12.dp),
+                        strokeWidth = 1.5.dp,
+                        color = CoinTrendTheme.colors.secondaryText
+                    )
+                }
+            }
+        }
+    }
+}

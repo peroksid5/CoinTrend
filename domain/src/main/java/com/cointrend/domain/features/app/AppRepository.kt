@@ -25,6 +25,10 @@ interface AppRepository {
     fun getNumberFormatFlow(): Flow<NumberFormatStyle>
     suspend fun setNumberFormat(numberFormat: NumberFormatStyle)
 
+    /** Colors taken from the wallpaper (Material You, Android 12+). */
+    fun getWallpaperColorsFlow(): Flow<Boolean>
+    suspend fun setWallpaperColors(enabled: Boolean)
+
     /** Pure white light theme for e-ink screens. */
     fun getPureWhiteFlow(): Flow<Boolean>
     suspend fun setPureWhite(enabled: Boolean)

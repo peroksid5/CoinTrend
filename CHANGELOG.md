@@ -11,6 +11,10 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Added
 
+- **Wallpaper colors** (Settings → Appearance, Android 12+): the app takes its colors from the
+  wallpaper (Material You), like the themed icon. Pure black and pure white don't apply then.
+- **Your holding** on the coin page: amount, value, profit/loss and note of an owned coin; tap it
+  to edit.
 - **Allocation chart** on the portfolio value screen (tap the total on Portfolio): a donut chart
   and a list with each coin's share and value, the smallest coins grouped as "Other". With hidden
   values only the shares are shown.
@@ -71,6 +75,16 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Changed
 
+- Design tweaks:
+  - Tabular figures everywhere, so digits line up in lists and don't jump during refreshes.
+  - Portfolio summary card: the total value as headline, the period change and the profit/loss
+    as colored chips, and a "Chart ›" hint for the value chart and allocation.
+  - The Portfolio "Last update" moved under the title, leaving room for the buttons.
+  - Long values (large system fonts, BTC amounts) get smaller instead of being cut off.
+  - Consistent section titles and spacing on the coin page and the portfolio chart.
+  - Predictive back animations enabled on Android 14 and 15 (default on Android 16+).
+  - Haptic feedback when moving coins in the custom order.
+  - Screen readers describe price changes as "up 2.41%" / "down 1.20%" and summarize the charts.
 - Three tabs: Market, Portfolio and Settings. Search is opened with the round search button on
   Market, and Favourites are merged into the Portfolio. Swipe left or right to switch tabs.
 - Back from Settings returns to the default tab instead of closing the app.

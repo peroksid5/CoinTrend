@@ -16,6 +16,8 @@ data class SettingsState(
     val selectedThemeMode: SettingsThemeModeUi?,
     val isPureBlackEnabled: Boolean,
     val isPureWhiteEnabled: Boolean,
+    /** Wallpaper colors (Material You), Android 12+. */
+    val isWallpaperColorsEnabled: Boolean = false,
     /** Personal CoinGecko API key, empty when not set. */
     val coinGeckoApiKey: String,
     val isAutoRefreshEnabled: Boolean,

@@ -1,5 +1,6 @@
 package com.cointrend.presentation.theme
 
+import androidx.compose.material3.ColorScheme
 import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -169,11 +170,23 @@ fun CoinTrendTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    // Wallpaper colors (Material You) take precedence over pure black and pure white
+    val wallpaperScheme: ColorScheme? = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        val scheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        // Same roles as the app's own schemes: primary and secondary are the background
+        scheme.copy(
+            primary = scheme.surface,
+            secondary = scheme.surface,
+            background = scheme.surface,
+            surfaceVariant = scheme.secondaryContainer,
+            tertiary = scheme.surfaceContainerHighest,
+            primaryContainer = scheme.surfaceContainerHighest
+        )
+    } else null
+
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+        wallpaperScheme != null -> wallpaperScheme
         darkTheme && pureBlack -> StocksOledColorScheme
         darkTheme -> StocksDarkColorScheme
         pureWhite -> StocksEinkColorScheme
@@ -181,6 +194,16 @@ fun CoinTrendTheme(
     }
 
     val coinTrendColors = when {
+        wallpaperScheme != null -> CoinTrendColors(
+            background = wallpaperScheme.surface,
+            primaryText = wallpaperScheme.onSurface,
+            secondaryText = wallpaperScheme.onSurfaceVariant,
+            navigationBar = wallpaperScheme.surfaceContainer,
+            selectedChip = wallpaperScheme.secondaryContainer,
+            selectedCard = wallpaperScheme.surfaceContainerHighest,
+            cardBackground = wallpaperScheme.surfaceContainerHigh,
+            isDark = darkTheme
+        )
         darkTheme && pureBlack -> OledCoinTrendColors
         darkTheme -> DarkCoinTrendColors
         pureWhite -> EinkCoinTrendColors

@@ -1,5 +1,10 @@
 package com.cointrend.presentation.ui.coindetail
 
+import com.cointrend.presentation.commoncomposables.trendDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import com.cointrend.presentation.theme.cardSurface
 import com.cointrend.presentation.theme.trendBoxStyle
 import com.cointrend.presentation.theme.CoinTrendTheme
@@ -303,7 +308,12 @@ fun CoinDetailScreen(
                                 LineChart(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .fillMaxHeight(),
+                                        .fillMaxHeight()
+                                        .semantics {
+                                            contentDescription = "Price chart: from ${state.data.startPrice}, " +
+                                                "${trendDescription(state.data.priceChangePercentage)}; " +
+                                                "highest ${state.data.highestPrice}, lowest ${state.data.lowestPrice}"
+                                        },
                                     data = state.data.chartData,
                                     graphColor = state.data.trendColor,
                                     showDashedLine = true,
@@ -369,11 +379,53 @@ fun CoinDetailScreen(
                 }
             }
 
+            // The user's holding of this coin; tapping it opens the holding dialog
+            viewModel.state.holdingSummary?.let { holding ->
+                item {
+                    Spacer(modifier = Modifier.size(16.dp))
+                    SectionTitle(
+                        title = "Your Holding",
+                        modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                    )
+                }
+
+                item {
+                    val rows = listOfNotNull(
+                        "Amount" to holding.amount,
+                        "Value" to holding.value,
+                        holding.profitAndLoss?.let { pnl ->
+                            "Profit/loss" to listOfNotNull(pnl, holding.profitAndLossPercentage?.let { "($it)" })
+                                .joinToString(" ")
+                        },
+                        holding.note?.let { "Note" to it }
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp)
+                            .cardSurface(
+                                colors = CoinTrendTheme.colors,
+                                shape = MaterialTheme.shapes.large
+                            )
+                            .clip(MaterialTheme.shapes.large)
+                            .clickable(onClickLabel = "Edit holding") { showHoldingDialog = true }
+                    ) {
+                        rows.forEachIndexed { index, (name, value) ->
+                            SectionInfoItem(
+                                name = name,
+                                value = value,
+                                showDivider = index != rows.lastIndex
+                            )
+                        }
+                    }
+                }
+            }
+
             item {
                 Spacer(modifier = Modifier.size(16.dp))
                 SectionTitle(
                     title = "Market Data",
-                    modifier = Modifier.padding(defaultHorizontalPadding)
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
                 )
             }
 

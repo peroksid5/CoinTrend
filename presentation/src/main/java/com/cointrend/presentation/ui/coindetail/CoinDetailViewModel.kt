@@ -1,5 +1,8 @@
 package com.cointrend.presentation.ui.coindetail
 
+import kotlinx.coroutines.flow.firstOrNull
+import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
+import com.cointrend.domain.features.portfolio.GetHoldingWithMarketDataUseCase
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,6 +55,8 @@ class CoinDetailViewModel @Inject constructor(
     private val getMarketChartDataUseCase: GetMarketChartDataUseCase,
     private val watchCoinUseCase: WatchCoinUseCase,
     private val getHoldingUseCase: GetHoldingUseCase,
+    private val getHoldingWithMarketDataUseCase: GetHoldingWithMarketDataUseCase,
+    private val getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
     private val saveHoldingUseCase: SaveHoldingUseCase,
     private val removeHoldingUseCase: RemoveHoldingUseCase,
     private val mapper: UiMapper,
@@ -290,6 +295,15 @@ class CoinDetailViewModel @Inject constructor(
                             note = it.note.orEmpty()
                         )
                     }
+                )
+
+                // Amount, value and P&L for the card on the page (owned coins only)
+                val hideValues = getHideValuesFlowUseCase().firstOrNull() ?: false
+                val holdingWithMarketData = getHoldingWithMarketDataUseCase(coinDetailMainUiData.id).getOrNull()
+                state = state.copy(
+                    holdingSummary = holdingWithMarketData
+                        ?.takeIf { !it.isWatched }
+                        ?.let { mapper.mapHoldingUiItem(it, hideValues) }
                 )
             }.onFailure {
                 Timber.e("Cannot retrieve holding: $it")

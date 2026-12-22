@@ -1,5 +1,9 @@
 package com.cointrend.presentation.ui.portfoliochart
 
+import com.cointrend.presentation.commoncomposables.trendDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.cointrend.presentation.commoncomposables.SectionTitle
 import com.cointrend.presentation.theme.cardSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -122,7 +126,12 @@ fun PortfolioChartScreen(
                         LineChart(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .weight(1f),
+                                .weight(1f)
+                                .semantics {
+                                    contentDescription = "Portfolio value chart: from ${data.startPrice}, " +
+                                        "${trendDescription(data.priceChangePercentage)}; " +
+                                        "highest ${data.highestPrice}, lowest ${data.lowestPrice}"
+                                },
                             data = data.chartData,
                             graphColor = data.trendColor,
                             showDashedLine = true,
@@ -205,17 +214,12 @@ fun PortfolioChartScreen(
             )
 
             if (viewModel.state.allocation.isNotEmpty()) {
-                Spacer(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.size(8.dp))
 
-                Text(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    text = "Allocation",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CoinTrendTheme.colors.primaryText
+                SectionTitle(
+                    title = "Allocation",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
-
-                Spacer(modifier = Modifier.size(12.dp))
 
                 AllocationChart(
                     items = viewModel.state.allocation,

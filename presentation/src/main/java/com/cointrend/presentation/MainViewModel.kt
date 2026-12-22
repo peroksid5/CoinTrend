@@ -1,5 +1,6 @@
 package com.cointrend.presentation
 
+import com.cointrend.domain.features.app.GetWallpaperColorsFlowUseCase
 import com.cointrend.presentation.formatting.AppFormatting
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ class MainViewModel @Inject constructor(
     getThemeModeFlowUseCase: GetThemeModeFlowUseCase,
     getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
     getPureWhiteFlowUseCase: GetPureWhiteFlowUseCase,
+    getWallpaperColorsFlowUseCase: GetWallpaperColorsFlowUseCase,
     private val getNumberFormatFlowUseCase: GetNumberFormatFlowUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
@@ -94,6 +96,14 @@ class MainViewModel @Inject constructor(
 
     /** Pure black dark theme for OLED screens. */
     val isPureBlack: StateFlow<Boolean> = getPureBlackFlowUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
+        )
+
+    /** Colors from the wallpaper (Android 12+). */
+    val isWallpaperColors: StateFlow<Boolean> = getWallpaperColorsFlowUseCase()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,

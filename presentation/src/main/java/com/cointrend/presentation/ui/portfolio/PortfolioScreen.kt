@@ -1,5 +1,13 @@
 package com.cointrend.presentation.ui.portfolio
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.cointrend.presentation.commoncomposables.TitleWithLastUpdate
+import com.cointrend.presentation.commoncomposables.AutoShrinkText
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
@@ -109,6 +117,7 @@ fun PortfolioScreen(
     val isCustomOrder = viewModel.state.sort == PortfolioSortUi.Custom
 
     val lazyListState = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
 
     // Only the coins are wrapped in ReorderableItem: the other items (summary, hints) can't be moved
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -116,6 +125,8 @@ fun PortfolioScreen(
         val toId = to.key as? String
         if (fromId != null && toId != null) {
             viewModel.onHoldingMoved(fromCoinId = fromId, toCoinId = toId)
+            // A light tick each time the coin passes another
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
 
@@ -148,13 +159,15 @@ fun PortfolioScreen(
         },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(id = BottomNavigationItem.Portfolio.title)) },
-                actions = {
-                    LastUpdateDateText(
-                        modifier = Modifier.padding(end = 8.dp),
+                title = {
+                    // The last update goes under the title, leaving room for the buttons
+                    TitleWithLastUpdate(
+                        title = stringResource(id = BottomNavigationItem.Portfolio.title),
                         lastUpdateDate = viewModel.state.lastUpdateDate,
                         isRefreshing = automaticRefreshState.value
                     )
+                },
+                actions = {
 
                     IconButton(onClick = { viewModel.onHideValuesToggled() }) {
                         Icon(
@@ -268,6 +281,11 @@ fun PortfolioScreen(
                     ReorderableItem(reorderableState, key = item.coin.id) { isItemDragging ->
                         val elevation = animateDpAsState(if (isItemDragging) 16.dp else 0.dp, label = "elevation")
 
+                        // Haptic feedback when the coin is picked up
+                        LaunchedEffect(isItemDragging) {
+                            if (isItemDragging) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+
                         HoldingItem(
                             modifier = Modifier
                                 .padding(horizontal = MainHorizontalPadding)
@@ -327,58 +345,59 @@ private fun PortfolioSummaryCard(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
-                text = "Total value · tap for chart",
-                style = MaterialTheme.typography.bodyMedium,
-                color = CoinTrendTheme.colors.secondaryText
-            )
-
+            // The card opens the value chart and the allocation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
-                    text = summary.totalValue,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    text = "Total value",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CoinTrendTheme.colors.secondaryText
                 )
+                Text(
+                    text = "Chart",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CoinTrendTheme.colors.secondaryText
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = CoinTrendTheme.colors.secondaryText
+                )
+            }
 
-                if (summary.periodChangePercentage != null) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        PriceChangeBox(
-                            text = summary.periodChangePercentage,
-                            color = summary.periodTrendColor,
-                            width = 80.dp
-                        )
-                        Text(
-                            text = listOfNotNull(summary.periodChange, summary.periodLabel).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = CoinTrendTheme.colors.secondaryText,
-                            maxLines = 1
-                        )
-                    }
-                }
+            AutoShrinkText(
+                text = summary.totalValue,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (summary.periodChangePercentage != null) {
+                SummaryChip(
+                    text = listOfNotNull(
+                        summary.periodChange,
+                        "(${summary.periodChangePercentage})",
+                        summary.periodLabel
+                    ).joinToString(" "),
+                    color = summary.periodTrendColor
+                )
             }
 
             if (summary.profitAndLoss != null) {
-                Text(
+                SummaryChip(
                     text = "P&L " + listOfNotNull(
                         summary.profitAndLoss,
                         summary.profitAndLossPercentage?.let { "($it)" }
                     ).joinToString(" "),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
                     color = summary.trendColor
                 )
             }
 
             if (summary.note != null) {
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = summary.note,
                     style = MaterialTheme.typography.bodySmall,
@@ -387,6 +406,34 @@ private fun PortfolioSummaryCard(
             }
         }
     }
+}
+
+/** A change (period or P&L) in the color of its trend, on a light tint of the same color. */
+@Composable
+private fun SummaryChip(text: String, color: Color) {
+    val isEink = CoinTrendTheme.colors.isEink
+
+    Text(
+        modifier = Modifier
+            .background(
+                color = if (isEink) Color.Transparent else color.copy(alpha = 0.14f),
+                shape = MaterialTheme.shapes.small
+            )
+            .then(
+                if (isEink) {
+                    Modifier.border(1.dp, CoinTrendTheme.colors.primaryText, MaterialTheme.shapes.small)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = if (isEink) CoinTrendTheme.colors.primaryText else color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 /**
@@ -426,13 +473,11 @@ private fun HoldingItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                AutoShrinkText(
                     text = if (item.isWatched) item.coin.symbol.uppercase() else "${item.amount} @ ${item.price}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = CoinTrendTheme.colors.secondaryText,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    fontWeight = FontWeight.Medium
                 )
 
                 val pnlText = listOfNotNull(
