@@ -28,6 +28,8 @@
 >   - Add coins from the + button or from a coin page (star to watch, wallet to set the amount).
 >   - Sort by value, price change, name or a custom order (long press and drag).
 >   - Chart of the portfolio value over time (today's amounts at past prices).
+>   - Hide amounts and values with the eye button (privacy mode); percentages stay visible.
+>   - Export and import the portfolio as CSV, for spreadsheets or other apps.
 > - **Privacy and security**
 >   - Amounts and buy prices stored encrypted (AES-256-GCM, key protected by the Android Keystore).
 >   - Optional app lock with fingerprint, face or screen lock, and a choice of when to lock again
@@ -39,6 +41,8 @@
 > - **Themed app icon** (Android 13+).
 > - **Settings**: currencies GBP, CHF, JPY, CNY and BTC besides USD and EUR; default screen (Market or Portfolio); number format, following the system language and region by default.
 > - **Navigation**: three tabs (Market, Portfolio, Settings) that you can swipe between, search from a button on Market, confirmation before exiting.
+> - **Market data**: optional auto refresh of prices while the app is open (1–15 minutes), and an
+>   optional personal CoinGecko API key for your own rate limit.
 > - **Fewer API calls**: price charts cached on the device, and only outdated prices refreshed.
 > - **Fixes**: price change of some periods cleared by opening a coin page, and other smaller issues.
 >
@@ -148,7 +152,10 @@ The User Interface has been designed by following the latest Google's Material D
 
 ### Contributors
 
-- [ZineeEddine](https://github.com/ZineeEddine) & [beastboym](https://github.com/beastboym): thanks for working on the AboutScreen.
+- [ZineeEddine](https://github.com/ZineeEddine) & [beastboym](https://github.com/beastboym): thanks
+  for working on the AboutScreen [[#14](https://github.com/CoinTrend/CoinTrend/pull/14)].
+- [ZineeEddine](https://github.com/ZineeEddine): thanks for working on the Launching Page
+  settings [[#36](https://github.com/CoinTrend/CoinTrend/pull/36)].
 
 
 ### Libraries

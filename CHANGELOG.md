@@ -11,6 +11,20 @@ This fork is based on [CoinTrend](https://github.com/CoinTrend/CoinTrend) 1.3.5
 
 ### Added
 
+- **Personal CoinGecko API key** (optional, Settings → Market data): a free Demo key from the
+  CoinGecko Developer Dashboard, sent as the `x-cg-demo-api-key` header, gives the app its own rate
+  limit instead of the one shared by everyone on the same IP (mobile data, VPN). A rejected key
+  shows a clear message. Included in the password-protected backup.
+- **Auto refresh** (Settings → Market data): updates prices every 1, 2, 5, 10 or 15 minutes while
+  the Market or Portfolio tab is open and the app is in the foreground. Off by default. Errors of
+  an automatic refresh are not shown; the next one tries again.
+- **CSV export and import** of the portfolio, including watched coins (Settings → Backup): columns
+  coin_id, symbol, name, amount, average_buy_price, buy_price_currency, image and rank. Import
+  accepts commas, semicolons or tabs and decimal dots or commas; only coin_id (the CoinGecko id) is
+  required. Coins already in the portfolio are updated, new ones are added at the end.
+- **Hide values** (privacy mode): the eye button on the Portfolio tab, or Settings → Security,
+  replaces amounts, values and profit/loss with •••• on the Portfolio tab and the portfolio chart.
+  Percentages and coin prices stay visible.
 - **Portfolio** tab, replacing Favourites: add how much you own of a coin, with an optional
   average buy price, from the wallet icon on a coin page or the round + button on the Portfolio
   screen. Coins with amount 0 are watched, like the former favourites; the star on a coin page

@@ -4,16 +4,6 @@ Ideas and planned changes for this fork, roughly in order of priority. Numbers l
 to issues of the [original project](https://github.com/CoinTrend/CoinTrend/issues).
 Finished work is listed in [CHANGELOG.md](./CHANGELOG.md).
 
-## Next
-
-- **Personal CoinGecko API key** (optional): a field in Settings → Market data for a free Demo
-  key from the CoinGecko Developer Dashboard, sent as the `x-cg-demo-api-key` header. Gives the
-  app its own rate limit instead of the IP-based limit shared with everyone on the same network
-  (mobile data, VPN), so fewer "too many requests" errors. Stored on the device and in the
-  password-protected backup; a clear message when the key is rejected or the monthly cap is
-  reached.
-- **Auto refresh** (#21): refresh prices periodically while the app is open.
-
 ## Features
 
 - **Price alerts** (#16, #30): notify when a coin goes above or below a price, or changes more
@@ -26,7 +16,5 @@ Finished work is listed in [CHANGELOG.md](./CHANGELOG.md).
   holdings.
 - **Allocation chart**: share of each coin in the portfolio.
 - **Multiple portfolios** (e.g. long term and trading, or one per wallet).
-- **CSV import and export** of holdings.
-- **Privacy toggle**: hide or blur values, e.g. when showing the screen to someone.
 - **Notes per holding** (where it is kept, which wallet).
 - **Fallback price source** (#24, #28): a second data source for when CoinGecko is unavailable.
