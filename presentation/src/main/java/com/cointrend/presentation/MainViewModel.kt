@@ -1,5 +1,8 @@
 package com.cointrend.presentation
 
+import com.cointrend.presentation.commoncomposables.AutoRefreshState
+import com.cointrend.domain.features.app.GetAutoRefreshIntervalFlowUseCase
+import com.cointrend.domain.features.app.GetAutoRefreshFlowUseCase
 import com.cointrend.presentation.formatting.AppFormatting
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -45,6 +48,8 @@ class MainViewModel @Inject constructor(
     getPureBlackFlowUseCase: GetPureBlackFlowUseCase,
     getPureWhiteFlowUseCase: GetPureWhiteFlowUseCase,
     private val getNumberFormatFlowUseCase: GetNumberFormatFlowUseCase,
+    private val getAutoRefreshFlowUseCase: GetAutoRefreshFlowUseCase,
+    private val getAutoRefreshIntervalFlowUseCase: GetAutoRefreshIntervalFlowUseCase,
     private val getStartScreenFlowUseCase: GetStartScreenFlowUseCase,
     isAppLockEnabledUseCase: IsAppLockEnabledUseCase,
     getAppLockEnabledFlowUseCase: GetAppLockEnabledFlowUseCase,
@@ -142,6 +147,18 @@ class MainViewModel @Inject constructor(
             getNumberFormatFlowUseCase().catch {
                 Timber.e("getNumberFormatFlowUseCase ERROR: $it")
             }.collect { AppFormatting.numberFormatStyle = it }
+        }
+
+        viewModelScope.launch {
+            getAutoRefreshFlowUseCase().catch {
+                Timber.e("getAutoRefreshFlowUseCase ERROR: $it")
+            }.collect { AutoRefreshState.isEnabled = it }
+        }
+
+        viewModelScope.launch {
+            getAutoRefreshIntervalFlowUseCase().catch {
+                Timber.e("getAutoRefreshIntervalFlowUseCase ERROR: $it")
+            }.collect { AutoRefreshState.intervalMinutes = it.minutes }
         }
     }
 

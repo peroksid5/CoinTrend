@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cointrend.domain.features.app.AppRepository
 import com.cointrend.domain.models.PortfolioSort
+import com.cointrend.domain.models.AutoRefreshInterval
 import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
@@ -29,6 +30,10 @@ class DataStoreAppRepository @Inject constructor(
     private val pureBlackKey = booleanPreferencesKey("PURE_BLACK_KEY")
     private val pureWhiteKey = booleanPreferencesKey("PURE_WHITE_KEY")
     private val numberFormatKey = stringPreferencesKey("NUMBER_FORMAT_KEY")
+    private val coinGeckoApiKeyKey = stringPreferencesKey("COINGECKO_API_KEY")
+    private val autoRefreshKey = booleanPreferencesKey("AUTO_REFRESH_KEY")
+    private val autoRefreshIntervalKey = stringPreferencesKey("AUTO_REFRESH_INTERVAL_KEY")
+    private val hideValuesKey = booleanPreferencesKey("HIDE_VALUES_KEY")
 
 
     override suspend fun isPlayStoreReviewAlertAlreadyShown(): Boolean {
@@ -133,6 +138,73 @@ class DataStoreAppRepository @Inject constructor(
         }
     }
 
+    override fun getCoinGeckoApiKeyFlow(): Flow<String> {
+        return preferencesDataStore.data
+            .map { it[coinGeckoApiKeyKey].orEmpty() }
+            .catch {
+                Timber.e("getCoinGeckoApiKeyFlow ERROR: $it")
+                emit("")
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setCoinGeckoApiKey(apiKey: String) {
+        preferencesDataStore.edit {
+            if (apiKey.isEmpty()) it.remove(coinGeckoApiKeyKey) else it[coinGeckoApiKeyKey] = apiKey
+        }
+    }
+
+    override fun getAutoRefreshFlow(): Flow<Boolean> {
+        return preferencesDataStore.data
+            .map { it[autoRefreshKey] ?: false }
+            .catch {
+                Timber.e("getAutoRefreshFlow ERROR: $it")
+                emit(false)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setAutoRefresh(enabled: Boolean) {
+        preferencesDataStore.edit {
+            it[autoRefreshKey] = enabled
+        }
+    }
+
+    override fun getAutoRefreshIntervalFlow(): Flow<AutoRefreshInterval> {
+        return preferencesDataStore.data
+            .map { preferences ->
+                AutoRefreshInterval.entries.firstOrNull { it.name == preferences[autoRefreshIntervalKey] }
+                    ?: DEFAULT_AUTO_REFRESH_INTERVAL
+            }
+            .catch {
+                Timber.e("getAutoRefreshIntervalFlow ERROR: $it")
+                emit(DEFAULT_AUTO_REFRESH_INTERVAL)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setAutoRefreshInterval(interval: AutoRefreshInterval) {
+        preferencesDataStore.edit {
+            it[autoRefreshIntervalKey] = interval.name
+        }
+    }
+
+    override fun getHideValuesFlow(): Flow<Boolean> {
+        return preferencesDataStore.data
+            .map { it[hideValuesKey] ?: false }
+            .catch {
+                Timber.e("getHideValuesFlow ERROR: $it")
+                emit(false)
+            }
+            .distinctUntilChanged()
+    }
+
+    override suspend fun setHideValues(hidden: Boolean) {
+        preferencesDataStore.edit {
+            it[hideValuesKey] = hidden
+        }
+    }
+
     override fun getPortfolioSortFlow(): Flow<PortfolioSort> {
         return preferencesDataStore.data
             .map { preferences ->
@@ -155,6 +227,7 @@ class DataStoreAppRepository @Inject constructor(
         val DEFAULT_PORTFOLIO_SORT = PortfolioSort.Value
         val DEFAULT_THEME_MODE = ThemeMode.System
         val DEFAULT_START_SCREEN = StartScreen.Market
+        val DEFAULT_AUTO_REFRESH_INTERVAL = AutoRefreshInterval.Minutes5
     }
 
 }

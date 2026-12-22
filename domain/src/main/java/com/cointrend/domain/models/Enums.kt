@@ -73,3 +73,12 @@ enum class NumberFormatStyle {
     /** 1 234,56 */
     SpaceGrouping
 }
+
+/** How often prices are refreshed automatically while the app is open. */
+enum class AutoRefreshInterval(val minutes: Int) {
+    Minute1(1),
+    Minutes2(2),
+    Minutes5(5),
+    Minutes10(10),
+    Minutes15(15)
+}

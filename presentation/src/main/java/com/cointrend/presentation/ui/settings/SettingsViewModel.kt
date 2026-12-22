@@ -1,5 +1,16 @@
 package com.cointrend.presentation.ui.settings
 
+import com.cointrend.presentation.models.SettingsAutoRefreshIntervalUi
+import com.cointrend.domain.features.app.SetHideValuesUseCase
+import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
+import com.cointrend.domain.features.app.SetAutoRefreshIntervalUseCase
+import com.cointrend.domain.features.app.GetAutoRefreshIntervalFlowUseCase
+import com.cointrend.domain.features.app.SetAutoRefreshUseCase
+import com.cointrend.domain.features.app.GetAutoRefreshFlowUseCase
+import com.cointrend.domain.features.app.SetCoinGeckoApiKeyUseCase
+import com.cointrend.domain.features.app.GetCoinGeckoApiKeyFlowUseCase
+import com.cointrend.domain.features.backup.ImportHoldingsCsvUseCase
+import com.cointrend.domain.features.backup.ExportHoldingsCsvUseCase
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -71,6 +82,16 @@ class SettingsViewModel @Inject constructor(
     private val setRelockTimeoutUseCase: SetRelockTimeoutUseCase,
     private val exportBackupUseCase: ExportBackupUseCase,
     private val importBackupUseCase: ImportBackupUseCase,
+    private val exportHoldingsCsvUseCase: ExportHoldingsCsvUseCase,
+    private val importHoldingsCsvUseCase: ImportHoldingsCsvUseCase,
+    private val getCoinGeckoApiKeyFlowUseCase: GetCoinGeckoApiKeyFlowUseCase,
+    private val setCoinGeckoApiKeyUseCase: SetCoinGeckoApiKeyUseCase,
+    private val getAutoRefreshFlowUseCase: GetAutoRefreshFlowUseCase,
+    private val setAutoRefreshUseCase: SetAutoRefreshUseCase,
+    private val getAutoRefreshIntervalFlowUseCase: GetAutoRefreshIntervalFlowUseCase,
+    private val setAutoRefreshIntervalUseCase: SetAutoRefreshIntervalUseCase,
+    private val getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
+    private val setHideValuesUseCase: SetHideValuesUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
 
@@ -88,6 +109,11 @@ class SettingsViewModel @Inject constructor(
             selectedThemeMode = null,
             isPureBlackEnabled = false,
             isPureWhiteEnabled = false,
+            coinGeckoApiKey = "",
+            isAutoRefreshEnabled = false,
+            autoRefreshIntervalOptions = SettingsAutoRefreshIntervalUi.entries.toImmutableList(),
+            selectedAutoRefreshInterval = null,
+            isHideValuesEnabled = false,
             isAppLockEnabled = false,
             relockTimeoutOptions = SettingsRelockTimeoutUi.entries.toImmutableList(),
             selectedRelockTimeout = null,
@@ -105,6 +131,7 @@ class SettingsViewModel @Inject constructor(
     private var numberFormatFlowJob: Job? = null
     private var appLockFlowJob: Job? = null
     private var relockTimeoutFlowJob: Job? = null
+    private var dataPreferencesFlowJob: Job? = null
 
     /** Password chosen for the export, kept until the file is created. */
     private var pendingExportPassword: CharArray? = null
@@ -119,6 +146,7 @@ class SettingsViewModel @Inject constructor(
         initNumberFormatFlowCollection()
         initAppLockFlowCollection()
         initRelockTimeoutFlowCollection()
+        initDataPreferencesFlowCollection()
     }
 
     fun onDispose() {
@@ -137,6 +165,128 @@ class SettingsViewModel @Inject constructor(
         appLockFlowJob = null
         relockTimeoutFlowJob?.cancel()
         relockTimeoutFlowJob = null
+        dataPreferencesFlowJob?.cancel()
+        dataPreferencesFlowJob = null
+    }
+
+    /** API key, auto refresh and hidden values. */
+    private fun initDataPreferencesFlowCollection() {
+        dataPreferencesFlowJob?.cancel()
+
+        dataPreferencesFlowJob = viewModelScope.launch {
+            launch {
+                getCoinGeckoApiKeyFlowUseCase()
+                    .catch { Timber.e("getCoinGeckoApiKeyFlowUseCase ERROR: $it") }
+                    .collect { state = state.copy(coinGeckoApiKey = it) }
+            }
+            launch {
+                getAutoRefreshFlowUseCase()
+                    .catch { Timber.e("getAutoRefreshFlowUseCase ERROR: $it") }
+                    .collect { state = state.copy(isAutoRefreshEnabled = it) }
+            }
+            launch {
+                getAutoRefreshIntervalFlowUseCase()
+                    .catch { Timber.e("getAutoRefreshIntervalFlowUseCase ERROR: $it") }
+                    .collect { interval ->
+                        state = state.copy(
+                            selectedAutoRefreshInterval = SettingsAutoRefreshIntervalUi.entries.first { it.interval == interval }
+                        )
+                    }
+            }
+            launch {
+                getHideValuesFlowUseCase()
+                    .catch { Timber.e("getHideValuesFlowUseCase ERROR: $it") }
+                    .collect { state = state.copy(isHideValuesEnabled = it) }
+            }
+        }
+    }
+
+    fun onCoinGeckoApiKeySaved(apiKey: String) {
+        viewModelScope.launch {
+            setCoinGeckoApiKeyUseCase(apiKey)
+        }
+    }
+
+    fun onAutoRefreshChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            setAutoRefreshUseCase(enabled)
+        }
+    }
+
+    fun onAutoRefreshIntervalSelected(intervalUi: SettingsAutoRefreshIntervalUi) {
+        viewModelScope.launch {
+            setAutoRefreshIntervalUseCase(intervalUi.interval)
+        }
+    }
+
+    fun onHideValuesChanged(hidden: Boolean) {
+        viewModelScope.launch {
+            setHideValuesUseCase(hidden)
+        }
+    }
+
+    fun onCsvExportFileCreated(uri: Uri?, contentResolver: ContentResolver) {
+        if (uri == null) return
+
+        viewModelScope.launch {
+            state = state.copy(isWorking = true)
+
+            val result = exportHoldingsCsvUseCase().mapCatching { bytes ->
+                withContext(Dispatchers.IO) {
+                    val outputStream = contentResolver.openOutputStream(uri)
+                        ?: throw IllegalStateException("The file can't be written")
+                    outputStream.use { it.write(bytes) }
+                }
+            }
+
+            state = state.copy(
+                isWorking = false,
+                message = result.fold(
+                    onSuccess = { "Portfolio exported as CSV. The file is not encrypted: keep it in a safe place." },
+                    onFailure = {
+                        Timber.e("CSV export ERROR: $it")
+                        "The CSV file couldn't be saved. Please try again."
+                    }
+                )
+            )
+        }
+    }
+
+    fun onCsvImportFileChosen(uri: Uri?, contentResolver: ContentResolver) {
+        if (uri == null) return
+
+        viewModelScope.launch {
+            state = state.copy(isWorking = true)
+
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val inputStream = contentResolver.openInputStream(uri)
+                        ?: throw IllegalStateException("The file can't be read")
+                    inputStream.use { it.readBytes() }
+                }
+            }.mapCatching { bytes ->
+                if (bytes.size > MAX_BACKUP_SIZE_BYTES) {
+                    throw InvalidBackupFileException("The file is too big.")
+                }
+                importHoldingsCsvUseCase(bytes).getOrThrow()
+            }
+
+            state = state.copy(
+                isWorking = false,
+                message = result.fold(
+                    onSuccess = {
+                        "CSV imported: ${it.holdingsCount} coins owned and ${it.watchedCount} watched."
+                    },
+                    onFailure = {
+                        Timber.e("CSV import ERROR: $it")
+                        when (it) {
+                            is InvalidBackupFileException -> it.message ?: "This is not a valid CSV file."
+                            else -> "The CSV file couldn't be imported. Please try again."
+                        }
+                    }
+                )
+            )
+        }
     }
 
     private fun initRelockTimeoutFlowCollection() {

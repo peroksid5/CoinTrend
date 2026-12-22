@@ -63,5 +63,7 @@ data class PortfolioState(
     /** The encryption key of the holdings can't be recovered: only a reset or an import is possible. */
     val isKeyLost: Boolean,
     val sort: PortfolioSortUi,
-    val hasOwnedHoldings: Boolean
+    val hasOwnedHoldings: Boolean,
+    /** Privacy mode: amounts and values hidden. */
+    val isValuesHidden: Boolean = false
 )

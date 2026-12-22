@@ -1,5 +1,12 @@
 package com.cointrend.presentation.ui.settings
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -216,4 +223,97 @@ fun <T : Any> SettingsSliderItem(
             )
         )
     }
+}
+
+/** A setting with a value that opens a dialog when tapped, e.g. the API key. */
+@Composable
+fun SettingsValueItem(
+    title: String,
+    description: String?,
+    value: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            SettingsItemTitle(title = title, description = description)
+        }
+
+        Spacer(modifier = Modifier.size(8.dp))
+
+        Text(
+            text = value,
+            color = CoinTrendTheme.colors.primaryText,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+/** Shows only the end of an API key, e.g. "•••• 9f2c". */
+fun maskApiKey(apiKey: String): String {
+    return if (apiKey.isEmpty()) "Not set" else "•••• " + apiKey.takeLast(4)
+}
+
+/** Asks the personal CoinGecko API key; an empty key removes it. */
+@Composable
+fun ApiKeyDialog(
+    currentKey: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var apiKey by remember { mutableStateOf(currentKey) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = "CoinGecko API key") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Optional. With a free Demo key the app gets its own rate limit instead of " +
+                            "sharing one with everyone on the same network, so there are fewer " +
+                            "\"service at capacity\" errors. Create one in the Developer Dashboard " +
+                            "on coingecko.com (free Demo plan). Pro keys are not supported.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it.trim() },
+                    label = { Text("Demo API key") },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CoinTrendTheme.colors.primaryText,
+                        focusedLabelColor = CoinTrendTheme.colors.primaryText,
+                        cursorColor = CoinTrendTheme.colors.primaryText
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                        autoCorrectEnabled = false
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(apiKey) }) {
+                Text(text = "Save", color = CoinTrendTheme.colors.primaryText)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (currentKey.isNotEmpty()) {
+                    TextButton(onClick = { onSave("") }) {
+                        Text(text = "Remove", color = CoinTrendTheme.colors.secondaryText)
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = "Cancel", color = CoinTrendTheme.colors.secondaryText)
+                }
+            }
+        }
+    )
 }

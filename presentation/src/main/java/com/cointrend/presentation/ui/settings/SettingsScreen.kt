@@ -78,6 +78,20 @@ fun SettingsScreen(
         if (uri != null) pendingImportUri = uri
     }
 
+    var showApiKeyDialog by remember { mutableStateOf(false) }
+
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        viewModel.onCsvExportFileCreated(uri, context.contentResolver)
+    }
+
+    val csvImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        viewModel.onCsvImportFileChosen(uri, context.contentResolver)
+    }
+
     // Changing the app lock requires the user to authenticate
     val onAppLockChange: (Boolean) -> Unit = { enable ->
         val activity = context.findFragmentActivity()
@@ -152,6 +166,35 @@ fun SettingsScreen(
                         selected = viewModel.state.selectedPriceChangePeriod,
                         label = { it.shortUiString() },
                         onSelected = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = it) }
+                    )
+
+                    SettingsDivider()
+
+                    SettingsSwitchItem(
+                        title = "Auto refresh",
+                        description = "Update prices regularly while the Market or Portfolio tab is open.",
+                        checked = viewModel.state.isAutoRefreshEnabled,
+                        onCheckedChange = { viewModel.onAutoRefreshChanged(it) }
+                    )
+
+                    if (viewModel.state.isAutoRefreshEnabled) {
+                        SettingsDivider()
+                        SettingsSliderItem(
+                            title = "Refresh every",
+                            options = viewModel.state.autoRefreshIntervalOptions,
+                            selected = viewModel.state.selectedAutoRefreshInterval,
+                            label = { it.uiString },
+                            onSelected = { viewModel.onAutoRefreshIntervalSelected(intervalUi = it) }
+                        )
+                    }
+
+                    SettingsDivider()
+
+                    SettingsValueItem(
+                        title = "CoinGecko API key",
+                        description = "Optional free key for fewer \"service at capacity\" errors",
+                        value = maskApiKey(viewModel.state.coinGeckoApiKey),
+                        onClick = { showApiKeyDialog = true }
                     )
                 }
             }
@@ -245,6 +288,15 @@ fun SettingsScreen(
             item {
                 SettingsCard {
                     SettingsSwitchItem(
+                        title = "Hide portfolio values",
+                        description = "Show •••• instead of amounts and values; percentages stay visible. Also with the eye button on the Portfolio tab.",
+                        checked = viewModel.state.isHideValuesEnabled,
+                        onCheckedChange = { viewModel.onHideValuesChanged(it) }
+                    )
+
+                    SettingsDivider()
+
+                    SettingsSwitchItem(
                         title = "App lock",
                         description = "Ask for fingerprint, face or screen lock when opening CoinTrend. Your portfolio amounts are always stored encrypted.",
                         checked = viewModel.state.isAppLockEnabled,
@@ -282,10 +334,28 @@ fun SettingsScreen(
                     SettingsActionItem(
                         title = "Import backup",
                         description = "Replace settings and portfolio with a backup file.",
-                        showDivider = false,
+                        showDivider = true,
                         onClick = {
                             AppLockGuard.onSystemScreenOpening()
                             importFileLauncher.launch(arrayOf("*/*"))
+                        }
+                    )
+                    SettingsActionItem(
+                        title = "Export portfolio as CSV",
+                        description = "Coins, amounts and buy prices, including watched coins, for spreadsheets or other apps. Not encrypted.",
+                        showDivider = true,
+                        onClick = {
+                            AppLockGuard.onSystemScreenOpening()
+                            csvExportLauncher.launch("CoinTrend-portfolio-${LocalDate.now()}.csv")
+                        }
+                    )
+                    SettingsActionItem(
+                        title = "Import portfolio from CSV",
+                        description = "Add the coins of a CSV file (column coin_id with the CoinGecko id, optional amount and buy price). Coins already in the portfolio are updated.",
+                        showDivider = false,
+                        onClick = {
+                            AppLockGuard.onSystemScreenOpening()
+                            csvImportLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream"))
                         }
                     )
                 }
@@ -318,6 +388,17 @@ fun SettingsScreen(
                 viewModel.onImportConfirmed(uri, password, context.contentResolver)
             },
             onDismiss = { pendingImportUri = null }
+        )
+    }
+
+    if (showApiKeyDialog) {
+        ApiKeyDialog(
+            currentKey = viewModel.state.coinGeckoApiKey,
+            onSave = {
+                showApiKeyDialog = false
+                viewModel.onCoinGeckoApiKeySaved(it)
+            },
+            onDismiss = { showApiKeyDialog = false }
         )
     }
 

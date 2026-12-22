@@ -20,6 +20,15 @@ interface BackupRepository {
     /** Replaces settings and portfolio with the content of the backup. */
     suspend fun importBackup(data: ByteArray, password: CharArray): Result<BackupSummary>
 
+    /** Returns the portfolio, including watched coins, as CSV (not encrypted). */
+    suspend fun exportHoldingsCsv(): Result<ByteArray>
+
+    /**
+     * Adds the coins of a CSV file to the portfolio. Coins already in the portfolio get the
+     * amount and buy price of the file; the others are added at the end.
+     */
+    suspend fun importHoldingsCsv(data: ByteArray): Result<BackupSummary>
+
 }
 
 class WrongBackupPasswordException : Exception("The password is wrong or the file is damaged.")
@@ -55,4 +64,16 @@ class ImportBackupUseCase @Inject constructor(
         return result
     }
 
+}
+
+class ExportHoldingsCsvUseCase @Inject constructor(
+    private val repository: BackupRepository
+) {
+    suspend operator fun invoke(): Result<ByteArray> = repository.exportHoldingsCsv()
+}
+
+class ImportHoldingsCsvUseCase @Inject constructor(
+    private val repository: BackupRepository
+) {
+    suspend operator fun invoke(data: ByteArray): Result<BackupSummary> = repository.importHoldingsCsv(data)
 }

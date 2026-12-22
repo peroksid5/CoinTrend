@@ -1,5 +1,6 @@
 package com.cointrend.domain.features.app
 
+import com.cointrend.domain.models.AutoRefreshInterval
 import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
@@ -30,5 +31,20 @@ interface AppRepository {
 
     fun getPortfolioSortFlow(): Flow<PortfolioSort>
     suspend fun setPortfolioSort(sort: PortfolioSort)
+
+    /** Personal CoinGecko Demo API key, empty when not set. */
+    fun getCoinGeckoApiKeyFlow(): Flow<String>
+    suspend fun setCoinGeckoApiKey(apiKey: String)
+
+    /** Periodic refresh of the prices while the app is open. */
+    fun getAutoRefreshFlow(): Flow<Boolean>
+    suspend fun setAutoRefresh(enabled: Boolean)
+
+    fun getAutoRefreshIntervalFlow(): Flow<AutoRefreshInterval>
+    suspend fun setAutoRefreshInterval(interval: AutoRefreshInterval)
+
+    /** Portfolio values hidden (privacy mode). */
+    fun getHideValuesFlow(): Flow<Boolean>
+    suspend fun setHideValues(hidden: Boolean)
 
 }

@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coinslist
 
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -223,6 +224,24 @@ class CoinsListViewModel @Inject constructor(
     fun onSwipeRefresh() {
         refreshTopCoins()
         refreshTrendingCoins()
+    }
+
+    /**
+     * Periodic refresh of the prices (auto refresh setting). Only the top coins are refreshed,
+     * as the trending coins change slowly. Errors are not shown: the next refresh tries again.
+     */
+    fun onAutoRefresh() {
+        if (state.state is CoinsListUiState.Refreshing || isTopCoinsFlowInterrupted) return
+
+        viewModelScope.launch {
+            state = state.copy(state = CoinsListUiState.Refreshing(isAutomaticRefresh = true))
+            refreshTopCoinsUseCase.forceRefresh(Unit).onFailure {
+                Timber.w("Auto refresh of the top coins failed: $it")
+            }
+            if (state.state is CoinsListUiState.Refreshing) {
+                state = state.copy(state = CoinsListUiState.Idle)
+            }
+        }
     }
 
     private fun cancelTopCoinsFlowCollection() {

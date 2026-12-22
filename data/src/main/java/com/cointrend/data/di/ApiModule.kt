@@ -2,13 +2,17 @@ package com.cointrend.data.di
 
 import android.content.Context
 import com.cointrend.data.api.coingecko.CoinGeckoApiService
+import com.cointrend.domain.exceptions.InvalidApiKeyException
 import com.cointrend.domain.exceptions.TemporarilyUnavailableNetworkServiceException
+import com.cointrend.domain.features.app.AppRepository
 import com.github.davidepanidev.kotlinextensions.minutesBetween
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -22,16 +26,43 @@ import javax.inject.Singleton
 object ApiModule {
 
     private const val MINUTES_TO_WAIT_WHEN_REACHED_MAX_REQUESTS = 1
+    private const val COINGECKO_DEMO_API_KEY_HEADER = "x-cg-demo-api-key"
     private var timeWhenMaxRequestsLimitIsReached: LocalDateTime? = null
 
     @Provides
     @Singleton
     fun provideCoinGeckoApiService(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        appRepository: AppRepository
     ): CoinGeckoApiService {
         val cacheSize = 10 * 1024 * 1024L // 10MB
         val cache = Cache(context.cacheDir, cacheSize)
         val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                // Personal CoinGecko Demo API key set in the settings (optional). With a key the
+                // app has its own rate limit instead of the one shared by everyone on the same IP.
+                // DataStore keeps the preferences in memory after the first read.
+                val apiKey = runBlocking { appRepository.getCoinGeckoApiKeyFlow().first() }
+
+                if (apiKey.isEmpty()) {
+                    chain.proceed(chain.request())
+                } else {
+                    val response = chain.proceed(
+                        chain.request().newBuilder()
+                            .header(COINGECKO_DEMO_API_KEY_HEADER, apiKey)
+                            .build()
+                    )
+
+                    when (response.code()) {
+                        // Wrong, revoked or Pro key
+                        400, 401, 403 -> {
+                            response.close()
+                            throw InvalidApiKeyException(serviceName = "CoinGecko", httpCode = response.code())
+                        }
+                        else -> response
+                    }
+                }
+            }
             .addNetworkInterceptor { chain ->
                 // This interceptor tracks the number of network requests performed in a given time range
                 // to limit them in case they exceed the maximum number set.

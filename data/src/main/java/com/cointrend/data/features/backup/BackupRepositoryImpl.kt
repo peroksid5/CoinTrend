@@ -21,6 +21,7 @@ import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.Ordering
 import com.cointrend.domain.models.PortfolioSort
+import com.cointrend.domain.models.AutoRefreshInterval
 import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.StartScreen
 import com.cointrend.domain.models.ThemeMode
@@ -66,6 +67,11 @@ class BackupRepositoryImpl @Inject constructor(
                 .put("pureBlack", appRepository.getPureBlackFlow().first())
                 .put("pureWhite", appRepository.getPureWhiteFlow().first())
                 .put("numberFormat", appRepository.getNumberFormatFlow().first().name)
+                .put("autoRefresh", appRepository.getAutoRefreshFlow().first())
+                .put("autoRefreshInterval", appRepository.getAutoRefreshIntervalFlow().first().name)
+                .put("hideValues", appRepository.getHideValuesFlow().first())
+                // The backup file is encrypted with the backup password
+                .put("coinGeckoApiKey", appRepository.getCoinGeckoApiKeyFlow().first())
 
             val holdingsJson = JSONArray()
             withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.forEach { entity ->
@@ -163,6 +169,67 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun exportHoldingsCsv(): Result<ByteArray> = withContext(dispatchers.default) {
+        Result.runCatching {
+            HoldingsCsv.write(readAllHoldings()).toByteArray(Charsets.UTF_8)
+        }
+    }
+
+    override suspend fun importHoldingsCsv(data: ByteArray): Result<BackupSummary> = withContext(dispatchers.default) {
+        Result.runCatching {
+            // Everything is parsed before changing anything, so that an invalid file has no effect
+            val imported = HoldingsCsv.read(String(data, Charsets.UTF_8))
+            val importedById = imported.associateBy { it.coin.id }
+
+            val existing = readAllHoldings()
+            val existingIds = existing.map { it.coin.id }.toSet()
+
+            // Coins already in the portfolio keep their place and coin data (an image is added
+            // if missing); new coins go at the end, in the order of the file
+            val merged = existing.map { holding ->
+                val update = importedById[holding.coin.id] ?: return@map holding
+                holding.copy(
+                    coin = if (holding.coin.image.isEmpty()) {
+                        holding.coin.copy(image = update.coin.image)
+                    } else {
+                        holding.coin
+                    },
+                    amount = update.amount,
+                    averageBuyPrice = update.averageBuyPrice,
+                    buyPriceCurrency = update.buyPriceCurrency
+                )
+            } + imported.filter { it.coin.id !in existingIds }
+
+            val encryptedHoldings = merged.mapIndexed { index, holding ->
+                mapper.mapEncryptedHoldingEntity(
+                    holding = holding,
+                    encryptedPayload = vault.encrypt(mapper.mapHoldingPayload(holding).encode()),
+                    position = index
+                )
+            }
+
+            withContext(dispatchers.io) {
+                holdingsDao.replaceAllHoldings(encryptedHoldings)
+            }
+
+            BackupSummary(
+                holdingsCount = imported.count { it.amount > 0.0 },
+                watchedCount = imported.count { it.amount <= 0.0 }
+            )
+        }
+    }
+
+    /** All holdings, decrypted, in the order of the portfolio. */
+    private suspend fun readAllHoldings(): List<Holding> {
+        val key = vault.dekFlow.value ?: throw VaultLockedException()
+
+        return withContext(dispatchers.io) { holdingsDao.getAllHoldings() }.map { entity ->
+            val payload = vault.decrypt(key, entity.holding.payload)?.let { HoldingPayload.decode(it) }
+                ?: throw IllegalStateException("The holding of ${entity.holding.name} cannot be decrypted")
+            mapper.mapHolding(entity.holding, payload)
+        }
+    }
+
     private suspend fun importSettings(settingsJson: JSONObject) {
         val current = globalSettingsConfiguration.toSettingsConfiguration()
 
@@ -176,6 +243,16 @@ class BackupRepositoryImpl @Inject constructor(
         settingsJson.optEnum(ThemeMode.entries, "themeMode")?.let { appRepository.setThemeMode(it) }
         settingsJson.optEnum(StartScreen.entries, "startScreen")?.let { appRepository.setStartScreen(it) }
         settingsJson.optEnum(NumberFormatStyle.entries, "numberFormat")?.let { appRepository.setNumberFormat(it) }
+        settingsJson.optEnum(AutoRefreshInterval.entries, "autoRefreshInterval")?.let { appRepository.setAutoRefreshInterval(it) }
+        if (settingsJson.has("autoRefresh")) {
+            appRepository.setAutoRefresh(settingsJson.optBoolean("autoRefresh"))
+        }
+        if (settingsJson.has("hideValues")) {
+            appRepository.setHideValues(settingsJson.optBoolean("hideValues"))
+        }
+        if (settingsJson.has("coinGeckoApiKey")) {
+            appRepository.setCoinGeckoApiKey(settingsJson.optString("coinGeckoApiKey").trim())
+        }
         settingsJson.optEnum(PortfolioSort.entries, "portfolioSort")?.let { appRepository.setPortfolioSort(it) }
         if (settingsJson.has("pureBlack")) {
             appRepository.setPureBlack(settingsJson.optBoolean("pureBlack"))

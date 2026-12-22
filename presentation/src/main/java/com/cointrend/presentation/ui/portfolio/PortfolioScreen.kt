@@ -1,5 +1,8 @@
 package com.cointrend.presentation.ui.portfolio
 
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Visibility
+import com.cointrend.presentation.commoncomposables.AutoRefreshEffect
 import com.cointrend.presentation.theme.einkCardBorder
 import com.cointrend.presentation.theme.CoinTrendTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -94,6 +97,8 @@ fun PortfolioScreen(
         }
     }
 
+    AutoRefreshEffect { viewModel.onAutoRefresh() }
+
     val automaticRefreshState = remember {
         derivedStateOf {
             viewModel.state.state == CoinsListUiState.Refreshing(isAutomaticRefresh = true)
@@ -152,6 +157,18 @@ fun PortfolioScreen(
                         lastUpdateDate = viewModel.state.lastUpdateDate,
                         isRefreshing = automaticRefreshState.value
                     )
+
+                    IconButton(onClick = { viewModel.onHideValuesToggled() }) {
+                        Icon(
+                            imageVector = if (viewModel.state.isValuesHidden) {
+                                Icons.Default.VisibilityOff
+                            } else {
+                                Icons.Default.Visibility
+                            },
+                            contentDescription = if (viewModel.state.isValuesHidden) "Show values" else "Hide values",
+                            tint = CoinTrendTheme.colors.primaryText
+                        )
+                    }
 
                     Box {
                         IconButton(onClick = { showSortMenu = true }) {

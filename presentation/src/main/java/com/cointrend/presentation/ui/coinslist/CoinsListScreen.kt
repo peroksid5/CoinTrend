@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coinslist
 
+import com.cointrend.presentation.commoncomposables.AutoRefreshEffect
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,8 @@ fun CoinsListScreen(
 ) {
 
     val coinsListState = rememberLazyListState()
+
+    AutoRefreshEffect { viewModel.onAutoRefresh() }
 
     val swipeRefreshState = remember {
         derivedStateOf {

@@ -2,6 +2,7 @@ package com.cointrend.presentation.mappers
 
 import android.os.Build
 import androidx.compose.ui.graphics.Color
+import com.cointrend.domain.exceptions.InvalidApiKeyException
 import com.cointrend.domain.exceptions.TemporarilyUnavailableNetworkServiceException
 import com.cointrend.domain.features.marketchart.models.MarketChartDataPoint
 import com.cointrend.domain.features.portfolio.models.HoldingWithMarketData
@@ -97,7 +98,15 @@ class UiMapper @Inject constructor(
         )
     }
 
-    fun mapPortfolioUiData(portfolioData: PortfolioData, sort: PortfolioSort): PortfolioUiData {
+    /**
+     * @param hideValues privacy mode: amounts, values and profit/loss are replaced by
+     * [HIDDEN_VALUE]; percentages and prices stay visible.
+     */
+    fun mapPortfolioUiData(
+        portfolioData: PortfolioData,
+        sort: PortfolioSort,
+        hideValues: Boolean = false
+    ): PortfolioUiData {
         val currency = settingsConfiguration.getCurrency()
         val summary = portfolioData.summary(currency)
 
@@ -112,11 +121,11 @@ class UiMapper @Inject constructor(
 
         return PortfolioUiData(
             summary = PortfolioSummaryUiData(
-                totalValue = summary.totalValue.toFormattedCurrency(isMoney = true),
-                profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency(),
+                totalValue = summary.totalValue.toFormattedCurrency(isMoney = true).hiddenIf(hideValues),
+                profitAndLoss = summary.profitAndLoss?.toSignedFormattedCurrency()?.hiddenIf(hideValues),
                 profitAndLossPercentage = summary.profitAndLossPercentage?.toFormattedPercentage(),
                 trendColor = summary.profitAndLoss?.correspondingTrendColor().orNeutral(),
-                periodChange = summary.periodChange?.toSignedFormattedCurrency(),
+                periodChange = summary.periodChange?.toSignedFormattedCurrency()?.hiddenIf(hideValues),
                 periodChangePercentage = summary.periodChangePercentage?.toFormattedPercentage(),
                 periodTrendColor = summary.periodChangePercentage?.correspondingTrendColor().orNeutral(),
                 periodLabel = mapPeriodLabel(settingsConfiguration.getDefaultTimeRange()),
@@ -124,7 +133,7 @@ class UiMapper @Inject constructor(
             ),
             holdings = portfolioData.holdings
                 .sortedForPortfolio(sort)
-                .map { mapHoldingUiItem(it) }
+                .map { mapHoldingUiItem(it, hideValues) }
                 .toImmutableList(),
             hasOwnedHoldings = hasOwnedHoldings,
             lastUpdate = with(portfolioData.lastUpdate) {
@@ -137,7 +146,7 @@ class UiMapper @Inject constructor(
         )
     }
 
-    private fun mapHoldingUiItem(holding: HoldingWithMarketData): HoldingUiItem {
+    private fun mapHoldingUiItem(holding: HoldingWithMarketData, hideValues: Boolean): HoldingUiItem {
         val currency = settingsConfiguration.getCurrency()
         val pnl = holding.profitAndLoss(currency)
 
@@ -151,10 +160,10 @@ class UiMapper @Inject constructor(
                     marketCapRank = rank?.toString().orNA()
                 )
             },
-            amount = "${AppFormatting.formatAmount(holding.amount)} ${holding.coin.symbol.uppercase()}",
-            value = holding.currentValue?.toFormattedCurrency(isMoney = true).orNA(),
+            amount = "${AppFormatting.formatAmount(holding.amount).hiddenIf(hideValues)} ${holding.coin.symbol.uppercase()}",
+            value = holding.currentValue?.toFormattedCurrency(isMoney = true)?.hiddenIf(hideValues).orNA(),
             price = holding.coin.marketData?.price?.toFormattedCurrency().orNA(),
-            profitAndLoss = pnl?.toSignedFormattedCurrency(),
+            profitAndLoss = pnl?.toSignedFormattedCurrency()?.hiddenIf(hideValues),
             profitAndLossPercentage = holding.profitAndLossPercentage(currency)?.toFormattedPercentage(),
             trendColor = pnl?.correspondingTrendColor().orNeutral(),
             periodChangePercentage = holding.coin.marketData?.priceChangePercentage
@@ -181,6 +190,8 @@ class UiMapper @Inject constructor(
     fun formatAmount(amount: Double): String = AppFormatting.formatForInput(amount)
 
     private fun Number.toFormattedPercentage(): String = AppFormatting.formatPercentage(this)
+
+    private fun String.hiddenIf(hidden: Boolean): String = if (hidden) HIDDEN_VALUE else this
 
     /** Signed money amount, e.g. +$12.34, for profit and loss and value changes. */
     private fun Double.toSignedFormattedCurrency(): String {
@@ -251,9 +262,11 @@ class UiMapper @Inject constructor(
     }
 
     /** @param isMoney true for the portfolio value chart, whose values are money amounts, not prices */
+    /** @param hideValues privacy mode for the portfolio chart: values hidden, the shape stays. */
     fun mapMarketChartUiData(
         marketChartDataPoints: List<MarketChartDataPoint>,
-        isMoney: Boolean = false
+        isMoney: Boolean = false,
+        hideValues: Boolean = false
     ): MarketChartUiData {
         val startPrice = marketChartDataPoints.first().price
         val lastPrice = marketChartDataPoints.last().price
@@ -275,14 +288,14 @@ class UiMapper @Inject constructor(
                 DataPoint(
                     y = marketChartDataPoint.price,
                     xLabel = null,
-                    yLabel = marketChartDataPoint.price.toFormattedCurrency(isMoney = isMoney)
+                    yLabel = marketChartDataPoint.price.toFormattedCurrency(isMoney = isMoney).hiddenIf(hideValues)
                 )
             }.toImmutableList(),
-            startPrice = startPrice.toFormattedCurrency(isMoney = isMoney),
+            startPrice = startPrice.toFormattedCurrency(isMoney = isMoney).hiddenIf(hideValues),
             startPriceDate = startPriceDate.toFormattedString(AppFormatting.dateFormatter()),
-            lowestPrice = lowestPrice.toFormattedCurrency(isMoney = isMoney),
+            lowestPrice = lowestPrice.toFormattedCurrency(isMoney = isMoney).hiddenIf(hideValues),
             lowestPriceDate = lowestPriceDate.toFormattedString(AppFormatting.dateFormatter()),
-            highestPrice = highestPrice.toFormattedCurrency(isMoney = isMoney),
+            highestPrice = highestPrice.toFormattedCurrency(isMoney = isMoney).hiddenIf(hideValues),
             highestPriceDate = highestPriceDate.toFormattedString(AppFormatting.dateFormatter()),
             priceChangePercentage = priceChangePercentage.toFormattedPercentage(),
             trendColor = priceChangePercentage.correspondingTrendColor()
@@ -296,6 +309,9 @@ class UiMapper @Inject constructor(
             is SocketTimeoutException -> "The service is temporarily unavailable. Please try again later."
 
             is TemporarilyUnavailableNetworkServiceException -> "The ${error.serviceName} service is now at capacity. Please try again in a minute."
+
+            is InvalidApiKeyException -> "${error.serviceName} rejected your API key [HTTP ${error.httpCode}]. " +
+                    "Check it in Settings → Market data, or remove it to use ${error.serviceName} without a key."
 
             is UnknownHostException,
             is SocketException,
@@ -393,6 +409,9 @@ class UiMapper @Inject constructor(
     companion object {
         const val NOT_AVAILABLE = "Not available"
         const val NA = "N.A."
+
+        /** Shown instead of amounts and values when they are hidden. */
+        const val HIDDEN_VALUE = "••••"
     }
 
 }

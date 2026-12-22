@@ -1,5 +1,7 @@
 package com.cointrend.presentation.ui.portfolio
 
+import com.cointrend.domain.features.app.SetHideValuesUseCase
+import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,6 +44,8 @@ class PortfolioViewModel @Inject constructor(
     getPortfolioSortFlowUseCase: GetPortfolioSortFlowUseCase,
     private val setPortfolioSortUseCase: SetPortfolioSortUseCase,
     private val reorderHoldingsUseCase: ReorderHoldingsUseCase,
+    getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
+    private val setHideValuesUseCase: SetHideValuesUseCase,
     private val mapper: UiMapper
 ) : ViewModel() {
 
@@ -70,6 +74,13 @@ class PortfolioViewModel @Inject constructor(
             .onEach { state = state.copy(isKeyLost = it == VaultState.KeyLost) }
             .launchIn(viewModelScope)
 
+        getHideValuesFlowUseCase()
+            .onEach { hidden ->
+                state = state.copy(isValuesHidden = hidden)
+                lastPortfolioData?.let { showPortfolioData(it) }
+            }
+            .launchIn(viewModelScope)
+
         getPortfolioSortFlowUseCase()
             .onEach { sort ->
                 currentSort = sort
@@ -77,6 +88,13 @@ class PortfolioViewModel @Inject constructor(
                 lastPortfolioData?.let { showPortfolioData(it) }
             }
             .launchIn(viewModelScope)
+    }
+
+    /** Eye button: hides or shows amounts and values (also in the settings). */
+    fun onHideValuesToggled() {
+        viewModelScope.launch {
+            setHideValuesUseCase(!state.isValuesHidden)
+        }
     }
 
     fun onSortSelected(sortUi: PortfolioSortUi) {
@@ -110,7 +128,7 @@ class PortfolioViewModel @Inject constructor(
     }
 
     private fun showPortfolioData(portfolioData: PortfolioData) {
-        val uiData = mapper.mapPortfolioUiData(portfolioData, currentSort)
+        val uiData = mapper.mapPortfolioUiData(portfolioData, currentSort, hideValues = state.isValuesHidden)
 
         state = state.copy(
             summary = uiData.summary,
@@ -216,6 +234,21 @@ class PortfolioViewModel @Inject constructor(
 
     fun onSwipeRefresh() {
         refreshPortfolio()
+    }
+
+    /** Periodic refresh of the prices (auto refresh setting). Errors are not shown. */
+    fun onAutoRefresh() {
+        if (state.state is CoinsListUiState.Refreshing || isPortfolioFlowInterrupted) return
+
+        viewModelScope.launch {
+            state = state.copy(state = CoinsListUiState.Refreshing(isAutomaticRefresh = true))
+            refreshPortfolioUseCase.forceRefresh(Unit).onFailure {
+                Timber.w("Auto refresh of the portfolio failed: $it")
+            }
+            if (state.state is CoinsListUiState.Refreshing) {
+                state = state.copy(state = CoinsListUiState.Idle)
+            }
+        }
     }
 
 }

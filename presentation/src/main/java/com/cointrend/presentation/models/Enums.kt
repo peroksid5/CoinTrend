@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.AutoRefreshInterval
 import com.cointrend.domain.models.NumberFormatStyle
 import com.cointrend.domain.models.PortfolioSort
 import com.cointrend.domain.models.RelockTimeout
@@ -107,6 +108,17 @@ enum class SettingsNumberFormatUi(
     CommaDecimal(NumberFormatStyle.CommaDecimal, "1.234,56"),
     DotDecimal(NumberFormatStyle.DotDecimal, "1,234.56"),
     SpaceGrouping(NumberFormatStyle.SpaceGrouping, "1 234,56")
+}
+
+enum class SettingsAutoRefreshIntervalUi(
+    val interval: AutoRefreshInterval,
+    val uiString: String
+) {
+    Minute1(AutoRefreshInterval.Minute1, "1 minute"),
+    Minutes2(AutoRefreshInterval.Minutes2, "2 minutes"),
+    Minutes5(AutoRefreshInterval.Minutes5, "5 minutes"),
+    Minutes10(AutoRefreshInterval.Minutes10, "10 minutes"),
+    Minutes15(AutoRefreshInterval.Minutes15, "15 minutes")
 }
 
 enum class SettingsRelockTimeoutUi(

@@ -16,6 +16,12 @@ data class SettingsState(
     val selectedThemeMode: SettingsThemeModeUi?,
     val isPureBlackEnabled: Boolean,
     val isPureWhiteEnabled: Boolean,
+    /** Personal CoinGecko API key, empty when not set. */
+    val coinGeckoApiKey: String,
+    val isAutoRefreshEnabled: Boolean,
+    val autoRefreshIntervalOptions: ImmutableList<SettingsAutoRefreshIntervalUi>,
+    val selectedAutoRefreshInterval: SettingsAutoRefreshIntervalUi?,
+    val isHideValuesEnabled: Boolean,
     val isAppLockEnabled: Boolean,
     val relockTimeoutOptions: ImmutableList<SettingsRelockTimeoutUi>,
     val selectedRelockTimeout: SettingsRelockTimeoutUi?,

@@ -1,5 +1,7 @@
 package com.cointrend.presentation.ui.portfoliochart
 
+import kotlinx.coroutines.flow.firstOrNull
+import com.cointrend.domain.features.app.GetHideValuesFlowUseCase
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +30,7 @@ data class PortfolioChartState(
 @HiltViewModel
 class PortfolioChartViewModel @Inject constructor(
     private val getPortfolioChartUseCase: GetPortfolioChartUseCase,
+    private val getHideValuesFlowUseCase: GetHideValuesFlowUseCase,
     private val mapper: UiMapper,
     private val dispatcherProvider: DispatcherProvider,
     settingsConfiguration: GlobalSettingsConfiguration
@@ -68,6 +71,7 @@ class PortfolioChartViewModel @Inject constructor(
             state = state.copy(chartState = CoinMarketChartState.Loading)
 
             val result = getPortfolioChartUseCase(timeRange = state.selectedTimeRange.timeRange)
+            val hideValues = getHideValuesFlowUseCase().firstOrNull() ?: false
 
             val newChartState: CoinMarketChartState = result.fold(
                 onSuccess = { dataPoints ->
@@ -76,7 +80,7 @@ class PortfolioChartViewModel @Inject constructor(
                     } else {
                         CoinMarketChartState.Success(
                             data = withContext(dispatcherProvider.default) {
-                                mapper.mapMarketChartUiData(dataPoints, isMoney = true)
+                                mapper.mapMarketChartUiData(dataPoints, isMoney = true, hideValues = hideValues)
                             }
                         )
                     }
